@@ -10,7 +10,7 @@ Aucune installation n'est nécessaire. Il faut seulement un navigateur récent (
 
 - **Mac** : double-cliquer sur `Ouvrir le logiciel.command`. La première fois, si macOS bloque
   le fichier : clic droit → Ouvrir → Ouvrir. On peut aussi double-cliquer directement sur `index.html`.
-- **Windows** : double-cliquer sur `Ouvrir le logiciel.bat` (ou sur `index.html`).
+- **Windows** : double-cliquer sur `Logiciel de soutien.exe` (fichier unique, à copier où l'on veut). Il installe le logiciel dans le dossier de l'utilisateur (`%LOCALAPPDATA%\LogicielSoutien`) et l'ouvre dans le navigateur par défaut. Les données saisies sont conservées d'une ouverture à l'autre. Au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ». Sans le .exe : double-cliquer sur `Ouvrir le logiciel.bat` ou `index.html`.
 
 Les données sont enregistrées automatiquement dans le navigateur de l'ordinateur.
 Pour les garder en sécurité ou les passer à l'autre enseignant : **Paramètres → Exporter une sauvegarde**
@@ -74,3 +74,4 @@ Non testé ici : ouverture réelle dans PowerPoint ou Word (contrôle fait avec 
 ## Régénérer les PowerPoint et Word (enseignant ou développeur)
 
 Nécessite Node.js : dans ce dossier, `npm install` puis `npm run supports`.
+Pour reconstruire le .exe Windows (nécessite Go) : `outils/lanceur-windows/construire.sh`.
