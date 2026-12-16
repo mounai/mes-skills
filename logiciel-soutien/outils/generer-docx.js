@@ -52,7 +52,12 @@ function document(s) {
     ["Prérequis", s.prerequis.map(x => Ffr.puce(x))],
     ["Matériel", s.materiel.map(x => Ffr.puce(x))],
     ["Durée", s.duree + " minutes"]
-  ], [2600, W - 2600]));
+  ].concat(s.programme ? [
+    ["Semaine / créneau", "Semaine " + s.semaine + " · créneau " + s.slot + " · phase " + s.phase + (s.evaluation ? " · " + ({ diagnostic: "évaluation diagnostique", controle: "test de vérification", bilan: "bilan de fin d'année" })[s.evaluation] : "")],
+    ["Enseignant", s.enseignantRole === "ar" ? "Mohamed (arabe)" : "Mounaim (français et mathématiques)"],
+    ["Type de séance", s.typeSeance || ""],
+    ["Difficulté ciblée", s.difficulte || ""]
+  ] : []).concat(s.animation ? [["Animation projetée", [Ffr.p(s.animation.titre + " (" + s.animation.fichier + ")", { bold: true }), Ffr.p("À observer : " + s.animation.observer), Ffr.p("Question : " + s.animation.question), Ffr.p("Réponse attendue : " + s.animation.reponse)]]] : []), [2600, W - 2600]));
   if (s.alignement) {
     enf.push(Ffr.h2("Alignement sur les documents officiels"));
     enf.push(Ffr.p((s.alignement.statut === "verifie" ? "Alignement vérifié avec les références consultées. " : "ALIGNEMENT À VÉRIFIER. ") + s.alignement.note));
@@ -62,10 +67,10 @@ function document(s) {
     const n = s.notion;
     enf.push(Ffr.h2("La notion"));
     enf.push(Ffr.p(n.definition));
-    enf.push(Ffr.tableau(["Vocabulaire (français)", "المصطلح (العربية)"], n.vocabulaire.map(v => [v.fr, [Ffr.p(v.ar, { rtl: true, align: D.AlignmentType.RIGHT })]])));
-    enf.push(Ffr.p("Représentations", { bold: true })); n.representations.forEach(x => enf.push(Ffr.puce(x)));
-    enf.push(Ffr.p("Procédure", { bold: true })); n.procedure.forEach(x => enf.push(Ffr.num(x, "proc")));
-    enf.push(Ffr.p("Conditions d'application", { bold: true })); n.conditions.forEach(x => enf.push(Ffr.puce(x)));
+    if (n.vocabulaire && n.vocabulaire.length) enf.push(Ffr.tableau(["Vocabulaire (français)", "المصطلح (العربية)"], n.vocabulaire.map(v => [v.fr, [Ffr.p(v.ar, { rtl: true, align: D.AlignmentType.RIGHT })]])));
+    if (n.representations) enf.push(Ffr.p("Représentations", { bold: true })); (n.representations || []).forEach(x => enf.push(Ffr.puce(x)));
+    if (n.procedure) enf.push(Ffr.p("Procédure", { bold: true })); (n.procedure || []).forEach(x => enf.push(Ffr.num(x, "proc")));
+    if (n.conditions) enf.push(Ffr.p("Conditions d'application", { bold: true })); (n.conditions || []).forEach(x => enf.push(Ffr.puce(x)));
   }
   if (s.texte) {
     enf.push(Ffr.h2("Texte de lecture (groupes de sens marqués par /)"));
@@ -151,7 +156,7 @@ function document(s) {
 (async () => {
   fs.mkdirSync(SORTIE, { recursive: true });
   for (const s of SEANCES) {
-    if (process.argv[3] && s.id !== process.argv[3]) continue;
+    if (process.argv[3] && !s.id.startsWith(process.argv[3])) continue;
     const f = path.join(SORTIE, s.id + ".docx");
     fs.writeFileSync(f, await D.Packer.toBuffer(document(s)));
     console.log("DOCX :", f);

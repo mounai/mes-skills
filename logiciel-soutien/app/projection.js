@@ -69,6 +69,7 @@ var Projection = (function () {
       '<div class="p-corps' + (sens > 0 ? " va" : sens < 0 ? " vient" : " fixe") + '">' +
       '<div class="p-tete"><div class="p-num">' + (etat.i + 1) + "</div><h1>" + esc(d.titre) + "</h1></div>" +
       (d.consigne ? '<div class="p-consigne">' + icone("cible") + "<span>" + esc(d.consigne) + "</span></div>" : "") +
+      (d.video ? '<div class="p-video"><video src="' + esc(d.video) + '" poster="' + esc(d.video.replace(/\.mp4$/, ".jpg")) + '" controls preload="none" playsinline></video></div>' : "") +
       (d.blocs || []).map(bloc).join("") +
       (d.aide && etat.aide ? '<div class="p-reveal p-aide">' + icone("ampoule") + "<span>" + esc(d.aide) + "</span></div>" : "") +
       (d.correction && etat.corr ? '<div class="p-reveal p-corr">' + icone("ok") + "<span>" + esc(d.correction) + "</span></div>" : "") +

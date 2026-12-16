@@ -9,7 +9,9 @@ var Journal = (function () {
       date: date, creneauId: cr.id, enseignantId: cr.enseignantId, groupeId: cr.groupeId,
       groupe: g.nom || "", niveau: g.niveau || "", discipline: cr.discipline,
       debut: cr.debut, fin: cr.fin, duree: Store.duree(cr),
-      seanceId: s ? s.id : "", titre: s ? s.titre : "",
+      seanceId: s ? s.id : "", titre: s ? s.titre : "", jour: Store.jourDeDate(date) || "", periode: Store.minutes(cr.debut) < 12 * 60 ? "Matin" : "Après-midi",
+      semaine: Programme.semaineDe(date) || "", numero: s && s.programme ? "S" + s.semaine + " · séance " + s.slot : (s ? s.id : ""),
+      enseignant: (Store.enseignant(cr.enseignantId) || {}).nom || "", difficulte: s ? s.difficulte || "" : "",
       competence: s ? s.competence : (comp ? comp.titre : ""),
       objectif: s ? s.objectif : "",
       etapes: s ? s.etapes.map(function (e) { return { phase: e.phase, duree: e.duree }; }) : [],
@@ -24,8 +26,8 @@ var Journal = (function () {
   function entree(date, cr) {
     var e = Store.etat.journal[cle(date, cr.id)];
     if (e) return e;
-    var p = prevu(date, cr, cr.seanceId);
-    p.statut = "prevu"; p.realise = ""; p.difficultes = ""; p.acquis = ""; p.suites = ""; p.observations = "";
+    var p = prevu(date, cr, Programme.seancePour(cr, date));
+    p.statut = "prevu"; p.realise = ""; p.difficultes = ""; p.acquis = ""; p.suites = ""; p.observations = ""; p.taux = "";
     return p;
   }
   function enregistrer(e) {
@@ -48,29 +50,31 @@ var Journal = (function () {
 
   /* ---------------- impression A4 ---------------- */
   var esc = function (s) { return Projection.esc(s); };
+  /* Page A4 sur le modèle « Cahier journal-TARL » de l'école : bandeau vert, quatre cases
+   * Date / Jour / Période / Séance, tableau de la séance, observations (taux), signatures et cachet. */
   function pageHTML(e) {
-    var et = Store.etat.etablissement || {}, ens = Store.enseignant(e.enseignantId) || {};
-    var ar = e.discipline === "ar";
-    return '<section class="page-a4">' +
-      '<div class="entete"><div>' + esc(et.academie) + "<br>" + esc(et.direction) + "<br>" + esc(et.nom) + '</div><div style="text-align:right">Année scolaire ' + esc(et.annee) + "<br>Enseignant : " + esc(ens.nom) + "</div></div>" +
-      "<h1>CAHIER-JOURNAL — SOUTIEN SCOLAIRE</h1>" +
-      "<table>" +
-      "<tr><th>Date</th><td>" + esc(Store.fmtDate(e.date)) + "</td></tr>" +
-      "<tr><th>Créneau · durée</th><td>" + esc(e.debut) + " – " + esc(e.fin) + " · " + esc(Store.fmtDuree(e.duree)) + "</td></tr>" +
-      "<tr><th>Groupe · niveau</th><td>" + esc(e.groupe) + " · " + esc(e.niveau) + "</td></tr>" +
-      "<tr><th>Discipline</th><td>" + esc(Store.discNom(e.discipline)) + "</td></tr>" +
-      "<tr><th>Séance</th><td" + (ar ? ' dir="auto"' : "") + ">" + esc(e.titre || "—") + "</td></tr>" +
-      "<tr><th>Compétence</th><td dir=\"auto\">" + esc(e.competence || "—") + "</td></tr>" +
-      "<tr><th>Objectif</th><td>" + esc(e.objectif || "—") + "</td></tr>" +
-      "<tr><th>Étapes prévues</th><td>" + (e.etapes && e.etapes.length ? e.etapes.map(function (x, i) { return (i + 1) + ". " + esc(x.phase) + " (" + x.duree + " min)"; }).join("<br>") : "—") + "</td></tr>" +
-      "<tr><th>Ressources</th><td>" + ((e.ressources || []).map(esc).join("<br>") || "—") + "</td></tr>" +
+    var et = Store.etat.etablissement || {}, ar = e.discipline === "ar";
+    var jour = e.jour || Store.jourDeDate(e.date) || "", periode = e.periode || "", numero = e.numero || (e.semaine ? "S" + e.semaine : "");
+    var etapes = e.etapes || [], n = etapes.length;
+    var ouverture = n ? etapes[0] : null, cloture = n > 1 ? etapes[n - 1] : null, coeur = etapes.slice(n > 2 ? 1 : 0, n > 2 ? n - 1 : n);
+    function et_(x) { return x ? esc(x.phase) + (x.duree ? " (" + x.duree + " min)" : "") : "—"; }
+    function zone(t, v, h) { return '<tr><th class="cj-lab">' + t + '</th><td class="cj-zone" style="height:' + (h || 16) + 'mm" dir="auto">' + esc(v || "") + "</td></tr>"; }
+    return '<section class="page-a4 cj-tarl">' +
+      '<div class="cj-bandeau"><div>' + esc(et.academie || "AREF") + "<br>" + esc(et.direction || "") + '</div><div class="cj-titre">CAHIER JOURNAL — SOUTIEN PROLONGÉ<small>' + esc(Store.discNom(e.discipline)) + " · " + esc(e.niveau) + '</small></div><div style="text-align:right">Établissement : <b>' + esc(et.nom || "") + "</b><br>Année scolaire " + esc(et.annee || "") + "</div></div>" +
+      '<div class="cj-cases"><div><span>Date</span><b>' + esc(e.date ? e.date.split("-").reverse().join("/") : "") + "</b></div><div><span>Jour</span><b>" + esc(jour) + "</b></div><div><span>Période</span><b>" + esc(periode) + "</b></div><div><span>Séance</span><b>" + esc(numero) + "</b></div></div>" +
+      '<table class="cj-tab">' +
+      "<tr><th>Enseignant</th><td>" + esc(e.enseignant || (Store.enseignant(e.enseignantId) || {}).nom || "") + "</td><th>Groupe · niveau</th><td>" + esc(e.groupe) + " · " + esc(e.niveau) + "</td></tr>" +
+      "<tr><th>Matière</th><td>" + esc(Store.discNom(e.discipline)) + "</td><th>Créneau (Du / À) · durée</th><td>" + esc(e.debut) + " / " + esc(e.fin) + " · " + esc(Store.fmtDuree(e.duree)) + "</td></tr>" +
+      "<tr><th>Séance</th><td colspan=\"3\"" + (ar ? ' dir="auto"' : "") + ">" + esc(e.titre || "—") + (e.semaine ? ' <span class="muted">(semaine ' + e.semaine + " du programme)</span>" : "") + "</td></tr>" +
+      "<tr><th>Objectif(s)</th><td colspan=\"3\">" + esc(e.objectif || "—") + "</td></tr>" +
+      "<tr><th>Rituel d'ouverture</th><td colspan=\"3\" dir=\"auto\">" + et_(ouverture) + "</td></tr>" +
+      "<tr><th>Activité principale (étapes)</th><td colspan=\"3\" dir=\"auto\">" + (coeur.length ? coeur.map(function (x, i) { return (i + 1) + ". " + et_(x); }).join("<br>") : "—") + "</td></tr>" +
+      "<tr><th>Rituel de clôture</th><td colspan=\"3\" dir=\"auto\">" + et_(cloture) + "</td></tr>" +
+      "<tr><th>Ressources</th><td colspan=\"3\">" + ((e.ressources || []).slice(0, 4).map(esc).join("<br>") || "—") + "</td></tr>" +
       "</table>" +
-      '<div class="zone-titre">Ce qui a été réalisé</div><div class="zone">' + esc(e.realise) + "</div>" +
-      '<div class="zone-titre">Difficultés observées</div><div class="zone">' + esc(e.difficultes) + "</div>" +
-      '<div class="zone-titre">Acquis constatés</div><div class="zone">' + esc(e.acquis) + "</div>" +
-      '<div class="zone-titre">Suites à donner (reprises, différenciation)</div><div class="zone">' + esc(e.suites) + "</div>" +
-      '<div class="zone-titre">Observations de l\'inspecteur</div><div class="zone" style="min-height:22mm">' + esc(e.observations) + "</div>" +
-      '<div class="signatures"><div>Signature de l\'enseignant</div><div>Visa du directeur</div><div class="cachet">Signature et cachet de l\'inspecteur</div></div>' +
+      '<table class="cj-tab cj-apres">' + zone("Réalisé", e.realise) + zone("Difficultés", e.difficultes) + zone("Reprises prévues", e.suites) +
+      '<tr><th class="cj-lab">Observations</th><td class="cj-zone" style="height:18mm" dir="auto">' + esc(e.acquis || "") + (e.observations ? "<br>" + esc(e.observations) : "") + '<div class="cj-taux">Taux de réussite : ' + esc(e.taux || "......") + " %</div></td></tr></table>" +
+      '<div class="cj-signatures"><div>Enseignant</div><div>Mr. le directeur</div><div class="cachet">Mr. l\'inspecteur<br><small>signature et cachet</small></div></div>' +
       "</section>";
   }
   function imprimer(entrees) {
@@ -102,7 +106,8 @@ var Journal = (function () {
         p("Année scolaire " + (et.annee || "") + " · Enseignant : " + (ens.nom || ""), { size: 18 }),
         p("CAHIER-JOURNAL — SOUTIEN SCOLAIRE", { bold: true, size: 30, align: D.AlignmentType.CENTER }),
         new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [2900, W - 2900], rows: [
-          ligne("Date", Store.fmtDate(e.date)),
+          ligne("Date · Jour · Période · Séance", (e.date || "").split("-").reverse().join("/") + " · " + (e.jour || Store.jourDeDate(e.date) || "") + " · " + (e.periode || "") + " · " + (e.numero || "")),
+          ligne("Enseignant", e.enseignant || ens.nom || ""),
           ligne("Créneau · durée", e.debut + " – " + e.fin + " · " + Store.fmtDuree(e.duree)),
           ligne("Groupe · niveau", e.groupe + " · " + e.niveau),
           ligne("Discipline", Store.discNom(e.discipline)),
@@ -116,7 +121,8 @@ var Journal = (function () {
         .concat(zone("Ce qui a été réalisé", e.realise))
         .concat(zone("Difficultés observées", e.difficultes))
         .concat(zone("Acquis constatés", e.acquis))
-        .concat(zone("Suites à donner", e.suites))
+        .concat(zone("Reprises prévues", e.suites))
+        .concat([p("Taux de réussite : " + (e.taux || "......") + " %", { bold: true })])
         .concat(zone("Observations de l'inspecteur", e.observations, 1300))
         .concat([p(""), new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: [3000, 3000, 3638], rows: [new D.TableRow({ height: { value: 1500, rule: D.HeightRule.ATLEAST }, children: [
           cell([p("Signature de l'enseignant", { bold: true })], 3000), cell([p("Visa du directeur", { bold: true })], 3000), cell([p("Signature et cachet de l'inspecteur", { bold: true })], 3638)] })] })]);

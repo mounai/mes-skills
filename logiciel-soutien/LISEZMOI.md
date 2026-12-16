@@ -24,9 +24,31 @@ Les données sont enregistrées automatiquement dans le navigateur de l'ordinate
 Pour les garder en sécurité ou les passer à l'autre enseignant : **Paramètres → Exporter une sauvegarde**
 (fichier `.json`), puis **Restaurer** sur l'autre ordinateur. Utiliser toujours le même navigateur.
 
+## Version 3 (décembre 2026) : dispositif complet jusqu'à fin juin
+
+- **Deux espaces** : à l'ouverture, choisir **Mounaim** (français + maths) ou **Mohamed** (arabe).
+  À la première connexion, chacun choisit un code à 4 chiffres (enregistré seulement sur cet ordinateur ;
+  « Changer » en bas du menu pour passer à l'autre espace ; Paramètres → Comptes pour effacer un code oublié).
+  Chaque espace voit les deux groupes, ses créneaux, ses séances, ses diaporamas et son cahier-journal.
+- **Programme annuel** : 24 semaines (phase 1 = guide, semaines 1-12 ; phases 2-3 = adaptation, semaines 13-24),
+  évaluations en semaines 1, 6, 12, 18 et 24. Les lettres A, B, C ouvrent la fiche de chaque séance.
+- **Calendrier** : Paramètres → Calendrier (premier lundi et semaines de vacances). Les dates par défaut
+  (début le 04/01/2027, vacances les semaines du 25/01 et du 22/03) sont à remplacer par les vraies.
+- **Emploi du temps** : chaque créneau porte une lettre (séance A, B ou C de la semaine) ; la séance du jour
+  est choisie automatiquement d'après la semaine du programme.
+- **336 séances** avec fiche Word (fiche enseignant, fiche élève, corrigé) et PowerPoint modifiable ;
+  les séances B de maths contiennent une animation (27 animations dans `ressources/animations/`).
+- **Cahier-journal** au format du modèle TARL de l'école : Date, Jour, Période, Séance en cases séparées,
+  réalisé, difficultés, reprises, taux de réussite, signatures et cachet de l'inspecteur ; impression A4.
+- Documents du dispositif : `ressources/Cahier des charges - soutien prolongé 5AEP-6AEP.docx` et
+  `ressources/Grille de programmation 5AEP-6AEP.xlsx` (dates recalculées depuis la feuille Calendrier).
+- Régénérer les contenus : `node outils/construire-programme.js` (séances), puis
+  `node outils/generer-pptx.js ressources/pptx p-` et `node outils/generer-docx.js ressources/fiches p-` ;
+  animations : `python outils/manim/rendre.py` (Manim Community).
+
 ## Parcours d'une séance
 
-1. **Tableau de bord** : choisir l'enseignant en haut à droite ; les séances de la semaine s'affichent avec leurs dates.
+1. **Tableau de bord** : se connecter à son espace ; les séances de la semaine s'affichent avec leurs dates.
 2. **Ouvrir la séance** depuis le tableau de bord ou l'emploi du temps : fiche enseignant complète.
 3. **Projeter** : plein écran, seulement le contenu élève. Touches : → ou Espace (suivant), ← (précédent),
    **A** (afficher l'aide), **C** (afficher la correction), Échap (quitter).

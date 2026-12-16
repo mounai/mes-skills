@@ -301,3 +301,48 @@ textarea { width: 100%; min-height: 72px; line-height: 1.5; }
 .barre-outils { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; } .barre-outils .btn + .btn { margin: 0; }
 .cr-h { font-weight: 900; font-size: 14px; } .cr-d { font-weight: 800; } .cr.fr .cr-d { color: var(--fr); } .cr.ar .cr-d { color: var(--ar); } .cr.ma .cr-d { color: var(--ma); }
 .cr-m { color: var(--doux); font-size: 12.5px; margin-top: 2px; display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+
+/* ------------------------------------------------------------------ Comptes enseignants */
+.choix-ens { cursor: default; }
+.choix-ens .ce-txt b { color: #fff; font-size: 14px; display: block; }
+.choix-ens #ens-sortir { margin-inline-start: auto; background: rgba(255, 255, 255, .14); color: #fff; border: 0; }
+body.verrouille .appli { filter: blur(6px); pointer-events: none; }
+#connexion { position: fixed; inset: 0; z-index: 90; display: grid; place-items: center; background: radial-gradient(circle at 50% 35%, rgba(19, 121, 123, .92), rgba(8, 63, 65, .97)); animation: monte .35s var(--ease); }
+.cx-boite { background: #fff; border-radius: 22px; padding: 32px 36px; width: min(520px, 92vw); text-align: center; box-shadow: var(--ombre-haut); }
+.cx-boite .logo { width: 56px; height: 56px; } .cx-boite .logo rect { fill: none; stroke: var(--pri); stroke-width: 2.4; } .cx-boite .logo rect + rect { stroke: var(--acc); } .cx-boite .logo circle { fill: var(--acc); }
+.cx-boite h1 { margin: 6px 0 0; }
+.cx-comptes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 18px; }
+.cx-compte { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 10px; border: 2px solid var(--ligne); border-radius: 16px; background: var(--fond); cursor: pointer; font: inherit; transition: transform .15s var(--ease), border-color .15s; }
+.cx-compte:hover { transform: translateY(-2px); border-color: var(--pri); }
+.cx-compte .avatar { width: 54px; height: 54px; font-size: 22px; }
+.cx-compte small { color: var(--doux); }
+.cx-code input { font-size: 26px; letter-spacing: 10px; text-align: center; width: 190px; padding: 8px; margin: 6px auto; display: block; border: 2px solid var(--ligne2); border-radius: 12px; }
+.cx-code .erreur { color: var(--alerte); font-weight: 700; }
+.petit-txt { font-size: 12px; }
+
+/* ------------------------------------------------------------------ Programme annuel */
+.liens-slots { display: flex; gap: 4px; margin-top: 4px; }
+.liens-slots a { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 7px; background: var(--pri-clair); font-weight: 800; font-size: 12px; text-decoration: none; }
+.liens-slots a:hover { background: var(--pri); color: #fff; }
+tr.sem-courante td { background: var(--att-clair); }
+.anim-vignette { position: relative; border-radius: 12px; overflow: hidden; cursor: pointer; background: #fffbf2; aspect-ratio: 16 / 9; }
+.anim-vignette img, .anim-vignette video { width: 100%; height: 100%; object-fit: contain; display: block; }
+.anim-vignette .btn { position: absolute; inset-inline-end: 10px; bottom: 10px; }
+.p-video { display: flex; justify-content: center; margin: 8px 0; }
+.p-video video { max-height: 52vh; max-width: 92%; border-radius: 14px; background: #fffbf2; box-shadow: var(--ombre); }
+
+/* ------------------------------------------------------------------ Cahier-journal (modèle TARL de l'école) */
+.cj-tarl { font-size: 10pt; }
+.cj-bandeau { display: grid; grid-template-columns: 1fr 1.4fr 1fr; gap: 3mm; align-items: center; background: #1b6b3a; color: #fff; padding: 3mm 4mm; border-radius: 2mm; font-size: 8.5pt; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.cj-titre { text-align: center; font-size: 13pt; font-weight: bold; }
+.cj-titre small { display: block; font-size: 9pt; font-weight: normal; }
+.cj-cases { display: grid; grid-template-columns: repeat(4, 1fr); gap: 2mm; margin: 3mm 0; }
+.cj-cases div { border: 1.5px solid #1b6b3a; border-radius: 2mm; padding: 1.5mm 2.5mm; }
+.cj-cases span { display: block; font-size: 8pt; color: #1b6b3a; font-weight: bold; text-transform: uppercase; }
+.cj-cases b { font-size: 11pt; }
+.page-a4 .cj-tab th { background: #e3f1e8; width: 22%; text-align: start; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.page-a4 .cj-tab th, .page-a4 .cj-tab td { border: 1px solid #555; padding: 1.5mm 2mm; vertical-align: top; }
+.cj-taux { text-align: end; font-weight: bold; margin-top: 2mm; }
+.cj-signatures { display: grid; grid-template-columns: 1fr 1fr 1.3fr; gap: 3mm; margin-top: 3mm; }
+.cj-signatures div { border: 1px solid #555; min-height: 24mm; padding: 2mm; font-weight: bold; }
+.cj-signatures .cachet { border-style: dashed; }

@@ -29,15 +29,16 @@
         <a href="#/tableau" data-r="tableau" data-i="accueil">Tableau de bord</a>
         <a href="#/emploi" data-r="emploi" data-i="emploi">Emploi du temps</a>
         <a href="#/groupes" data-r="groupes" data-i="groupes">Groupes et suivi</a>
-        <a href="#/programme" data-r="programme" data-i="programme">Programme</a>
+        <a href="#/programme" data-r="programme" data-i="programme">Programme annuel</a>
         <a href="#/seances" data-r="seances" data-i="seances">Séances et ressources</a>
         <a href="#/journal" data-r="journal" data-i="journal">Cahier-journal</a>
         <a href="#/parametres" data-r="parametres" data-i="parametres">Paramètres</a>
       </nav>
-      <label class="choix-ens">
+      <div class="choix-ens">
         <span class="avatar" id="ens-avatar"></span>
-        <span class="ce-txt"><small>Enseignant</small><select id="ens-actif"></select></span>
-      </label>
+        <span class="ce-txt"><small>Espace de</small><b id="ens-nom"></b><select id="ens-actif" hidden></select></span>
+        <button class="btn sec petit" id="ens-sortir" title="Changer de compte">Changer</button>
+      </div>
     </aside>
     <div class="contenu">
       <div id="bandeau-fictif" class="bandeau" hidden><span class="pastille"></span>Données fictives de démonstration · remplacez-les par vos listes et votre emploi du temps (Groupes et Emploi du temps → Importer).</div>
@@ -55,8 +56,12 @@
   <script src="data/seances.js"></script>
   <script src="data/seances-fr6.js"></script>
   <script src="data/seances-pilotes.js"></script>
+  <script src="data/programme-annuel.js"></script>
+  <script src="data/seances-programme.js"></script>
+  <script src="data/animations.js"></script>
   <script src="data/fictif.js"></script>
   <script src="app/store.js"></script>
+  <script src="app/programme.js"></script>
   <script src="app/import.js"></script>
   <script src="app/projection.js"></script>
   <script src="app/journal.js"></script>

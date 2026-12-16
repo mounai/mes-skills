@@ -132,11 +132,21 @@ async function genererSeance(s) {
     if (d.regles) {
       await dessinerRegles(sl, d.regles, M, y, W - 2 * M, bas - y, { C, P, rtl, police, plan, etape });
     } else {
+      let xB = M, wB0 = W - 2 * M;
+      const vid = d.video && path.join(RACINE, d.video);
+      if (vid && fs.existsSync(vid)) {
+        /* animation Manim intégrée : lecture au clic, affiche = dernière image */
+        const hv = Math.min(bas - y - 0.1, 4.1), wv = hv * 16 / 9, xv = rtl ? W - M - wv : M;
+        const poster = vid.replace(/\.mp4$/, ".jpg");
+        sl.addShape("roundRect", { x: xv - 0.06, y: y - 0.06, w: wv + 0.12, h: hv + 0.12, rectRadius: 0.12, fill: { color: C.background2 }, line: { type: "none" }, objectName: "Cadre video" });
+        sl.addMedia({ type: "video", path: vid, x: xv, y, w: wv, h: hv, cover: fs.existsSync(poster) ? "image/jpeg;base64," + fs.readFileSync(poster).toString("base64") : undefined, objectName: "Animation" });
+        xB = rtl ? M : M + wv + 0.35; wB0 = W - 2 * M - wv - 0.35;
+      }
       const blocs = d.blocs || [];
       const poids = blocs.map(b => b.t === "p" ? 0.45 : 1), total = poids.reduce((a, b) => a + b, 0) || 1;
       for (let k = 0; k < blocs.length; k++) {
         const hb = (bas - y) * poids[k] / total;
-        await dessinerBloc(sl, blocs[k], M, y, W - 2 * M, hb - 0.15, { C, P, rtl, police, plan, etape });
+        await dessinerBloc(sl, blocs[k], xB, y, wB0, hb - 0.15, { C, P, rtl, police, plan, etape });
         y += hb;
       }
     }
@@ -353,7 +363,7 @@ async function ajouterMouvement(fichier, plans) {
 
 (async () => {
   for (const s of SEANCES) {
-    if (seul && s.id !== seul) continue;
+    if (seul && !s.id.startsWith(seul)) continue;
     console.log("PPTX :", await genererSeance(s));
   }
 })().catch(e => { console.error(e); process.exit(1); });
