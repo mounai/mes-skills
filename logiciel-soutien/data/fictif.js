@@ -45,11 +45,11 @@ var SOUTIEN_FICTIF = {
     { id: "c05", jour: "Vendredi", debut: "14:30", fin: "15:45", enseignantId: "ens-ar", groupeId: "g5", discipline: "ar" },
     { id: "c06", jour: "Vendredi", debut: "16:00", fin: "17:15", enseignantId: "ens-ar", groupeId: "g6", discipline: "ar" },
     { id: "c07", jour: "Mardi", debut: "14:30", fin: "15:30", enseignantId: "ens-fm", groupeId: "g5", discipline: "fr", seanceId: "fr5-s1" },
-    { id: "c08", jour: "Mardi", debut: "15:45", fin: "16:45", enseignantId: "ens-fm", groupeId: "g6", discipline: "fr", seanceId: "fr6-s1" },
+    { id: "c08", jour: "Mardi", debut: "15:45", fin: "16:45", enseignantId: "ens-fm", groupeId: "g6", discipline: "fr", seanceId: "fr6-s4" },
     { id: "c09", jour: "Mercredi", debut: "14:30", fin: "15:30", enseignantId: "ens-fm", groupeId: "g5", discipline: "ma", seanceId: "ma5-s1" },
     { id: "c10", jour: "Mercredi", debut: "15:45", fin: "16:45", enseignantId: "ens-fm", groupeId: "g6", discipline: "ma", seanceId: "ma6-s1" },
     { id: "c11", jour: "Jeudi", debut: "14:30", fin: "15:15", enseignantId: "ens-fm", groupeId: "g5", discipline: "fr" },
-    { id: "c12", jour: "Jeudi", debut: "15:30", fin: "16:15", enseignantId: "ens-fm", groupeId: "g6", discipline: "fr" },
+    { id: "c12", jour: "Jeudi", debut: "15:30", fin: "16:15", enseignantId: "ens-fm", groupeId: "g6", discipline: "fr", seanceId: "fr6-s5" },
     { id: "c13", jour: "Samedi", debut: "09:00", fin: "10:00", enseignantId: "ens-fm", groupeId: "g5", discipline: "ma" },
     { id: "c14", jour: "Samedi", debut: "10:15", fin: "11:15", enseignantId: "ens-fm", groupeId: "g6", discipline: "ma" }
   ],

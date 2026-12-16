@@ -7,7 +7,7 @@ const path = require("path");
 const fs = require("fs");
 const D = require("docx");
 const RACINE = path.join(__dirname, "..");
-const SEANCES = require(path.join(RACINE, "data/seances.js"));
+const SEANCES = fs.readdirSync(path.join(RACINE, "data")).filter(f => /^seances.*\.js$/.test(f)).sort().reduce((t, f) => t.concat(require(path.join(RACINE, "data", f))), []);
 const REF = require(path.join(RACINE, "data/referentiel.js"));
 const SORTIE = process.argv[2] || path.join(RACINE, "ressources/fiches");
 const W = 9638;

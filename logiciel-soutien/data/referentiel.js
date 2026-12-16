@@ -113,6 +113,11 @@ var SOUTIEN_REFERENTIEL = {
     /* ============================ FRANÇAIS 6AEP ============================ */
     "6AEP-fr": {
       titre: "Lecture-compréhension en français – 6AEP",
+      unites: [
+        { titre: "Semaine 1 · Mon quartier (plans de séance fournis par l'enseignant)", seances: ["fr6-s1", "fr6-s2", "fr6-s3", "fr6-s4", "fr6-s5", "fr6-s6"] },
+        { titre: "Semaines 2 à 4 · contenus à fournir par l'enseignant", plan: ["Même organisation en 6 séances : vocabulaire ; acte de parole 1, point de langue 1, lecture de mots ; acte de parole 2, point de langue 2, lecture de phrases ; dialogue et lecture de texte (fluidité et compréhension) ; prise de parole et écriture ; révision et lecture offerte."] },
+        { titre: "Semaine 5 · Révision et évaluation", plan: ["Séance 1 : activités de vocabulaire · évaluation CO", "Séance 2 : activités orales · évaluation CO/PO", "Séance 3 : activités de lecture · évaluation CO/PO/LF", "Séance 4 : activités d'écriture · évaluation CO/PO/LF"] }
+      ],
       competences: [
         { id: "fr6-c1", titre: "Décoder les mots longs et irréguliers (lettres muettes, c/ç, g/ge, s/ss)", semaines: "S2",
           diag: { consigne: "Lis : extraordinaire, ils regardent, garçon, pigeon, poisson/poison, sculpteur, automne, monsieur.", attendu: "7 mots sur 8 corrects", critere: "A ≥ 7 · EC 4-6 · NA ≤ 3" },
@@ -130,7 +135,7 @@ var SOUTIEN_REFERENTIEL = {
             { titre: "Lectures répétées", niveau: 3, description: "3 lectures chronométrées et grille d'autoévaluation." }
           ],
           eval: { items: ["MCLM sur texte inconnu", "Grille d'expressivité"], seuil: "≥ 90 MCLM et ≥ 3/4" } },
-        { id: "fr6-c3", titre: "Lire un dialogue de façon expressive (intonation de ? ! …)", semaines: "S4-S5", seance: "fr6-s1",
+        { id: "fr6-c3", titre: "Lire un dialogue de façon expressive (intonation de ? ! …)", semaines: "S4-S5", seance: "fr6-s4",
           diag: { consigne: "Lis ce dialogue de 6 répliques.", attendu: "Voix distinctes, intonation montante à la question, exclamation, hésitation aux points de suspension", critere: "Grille : A ≥ 3/4 · EC 2 · NA ≤ 1" },
           activites: [
             { titre: "Écho exagéré", niveau: 1, description: "Imiter l'intonation de l'enseignant sur chaque type de phrase (question, exclamation, hésitation)." },
@@ -138,7 +143,7 @@ var SOUTIEN_REFERENTIEL = {
             { titre: "Théâtre de lecteurs", niveau: 3, description: "Préparer en autonomie et présenter au groupe." }
           ],
           eval: { items: ["Lecture expressive d'un dialogue inconnu", "Expliquer le rôle de « … » et « ! »"], seuil: "≥ 3/4 et explication juste" } },
-        { id: "fr6-c4", titre: "Faire des inférences en reliant des indices", semaines: "S5-S6", seance: "fr6-s1",
+        { id: "fr6-c4", titre: "Faire des inférences en reliant des indices", semaines: "S5-S6", seance: "fr6-s4",
           diag: { consigne: "« Grand-père fronce les sourcils. Rien ne se passe. » Que ressent-il ? Quels mots te le disent ?", attendu: "Il est inquiet / ne comprend pas ; indices : fronce les sourcils, rien ne se passe", critere: "A sentiment + 2 indices · EC 1 indice · NA aucun" },
           activites: [
             { titre: "Indice + indice = je comprends", niveau: 1, description: "Tableau à trois colonnes : indice 1, indice 2, ce que je comprends ; complété ensemble." },

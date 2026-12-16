@@ -18,7 +18,7 @@ var SOUTIEN_SEANCES = [
    * MATHS 6AEP — Calculer un pourcentage d'une quantité
    * ========================================================================= */
   {
-    id: "ma6-s1",
+    id: "ma6-s1", pilote: true,
     niveau: "6AEP",
     discipline: "ma",
     langue: "fr",

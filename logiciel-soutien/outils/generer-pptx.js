@@ -11,7 +11,7 @@ const pptxgen = require("pptxgenjs");
 const JSZip = require(require.resolve("jszip", { paths: [path.dirname(require.resolve("pptxgenjs"))] }));
 
 const RACINE = path.join(__dirname, "..");
-const SEANCES = require(path.join(RACINE, "data/seances.js"));
+const SEANCES = fs.readdirSync(path.join(RACINE, "data")).filter(f => /^seances.*\.js$/.test(f)).sort().reduce((t, f) => t.concat(require(path.join(RACINE, "data", f))), []);
 const REF = require(path.join(RACINE, "data/referentiel.js"));
 const SORTIE = process.argv[2] || path.join(RACINE, "ressources/pptx");
 const seul = process.argv[3];
@@ -133,11 +133,14 @@ function dessinerBloc(sl, b, x, y, w, h, C, rtl) {
       break;
     case "cartes": {
       const n = b.v.length, parLigne = Math.min(n, 5), lignesN = Math.ceil(n / parLigne);
-      const cw = Math.min(2.3, (w - (parLigne - 1) * 0.25) / parLigne), ch = Math.min(0.95, (h - (lignesN - 1) * 0.2) / lignesN);
+      const cw = Math.min(2.8, (w - (parLigne - 1) * 0.25) / parLigne), ch = Math.min(1.1, (h - (lignesN - 1) * 0.2) / lignesN);
+      // taille de police réduite si un mot est trop long pour la carte (aucune coupure de mot)
+      const motMax = Math.max.apply(null, b.v.map(m => Math.max.apply(null, String(m).split(/[\s-]+/).map(t => t.length))));
+      const fsCarte = Math.max(16, Math.min(rtl ? 30 : 26, Math.floor((cw - 0.3) * 72 / (0.6 * motMax))));
       b.v.forEach((m, i) => {
         let col = i % parLigne; if (rtl) col = parLigne - 1 - col;
         const lig = Math.floor(i / parLigne);
-        sl.addText(m, { shape: "roundRect", rectRadius: 0.15, x: x + col * (cw + 0.25), y: y + lig * (ch + 0.2), w: cw, h: ch, fill: { color: "FFFFFF" }, line: { color: C.accent1, width: 2.5 }, fontSize: rtl ? 30 : 26, bold: true, color: C.text1, align: "center", valign: "middle", rtlMode: rtl, objectName: "Carte " + (i + 1) });
+        sl.addText(m, { shape: "roundRect", rectRadius: 0.15, x: x + col * (cw + 0.25), y: y + lig * (ch + 0.2), w: cw, h: ch, fill: { color: "FFFFFF" }, line: { color: C.accent1, width: 2.5 }, fontSize: fsCarte, bold: true, color: C.text1, align: "center", valign: "middle", rtlMode: rtl, objectName: "Carte " + (i + 1) });
       });
       break;
     }

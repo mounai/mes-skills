@@ -234,6 +234,14 @@
     var dirAttr = D.dir === "rtl" ? ' dir="rtl" class="ar"' : "";
     html += '<div class="carte"><h2 style="margin-top:0"' + dirAttr + ">" + esc(p.titre) + '</h2><p class="muted">S1 : diagnostic initial · S2 à S11 : remédiation (une compétence par module, avec évaluation courte) · S12 : bilan et décision des reprises. Niveaux d\'aide des activités : 1 = aide forte, 2 = aide partielle, 3 = autonome.</p>' + (p.vocalisation ? '<p class="att">Vocalisation : ' + esc(p.vocalisation) + "</p>" : "") +
       '<button class="btn sec" id="p-diag">Imprimer le diagnostic initial</button></div>';
+    if (p.unites) html += '<div class="carte"><h2 style="margin-top:0">Organisation de l\'unité (4 semaines + 1 semaine de révision)</h2>' + p.unites.map(function (u) {
+      return "<h3>" + esc(u.titre) + "</h3>" +
+        (u.seances ? "<table><tr><th>Séance</th><th>Durée</th><th></th></tr>" + u.seances.map(function (sid) {
+          var s = S.seance(sid); if (!s) return "";
+          return "<tr><td>" + esc(s.titre) + (s.pilote ? ' <span class="badge ok">pilote</span>' : "") + "</td><td>" + esc(s.duree) + ' min</td><td><a class="btn petit" href="#/seance/' + s.id + '">Fiche</a> <button class="btn sec petit" data-proj="' + s.id + '">Projeter</button></td></tr>';
+        }).join("") + "</table>" : "") +
+        (u.plan ? "<ul>" + u.plan.map(function (x) { return "<li>" + esc(x) + "</li>"; }).join("") + "</ul>" : "");
+    }).join("") + "</div>";
     var cibles = S.etat.groupes.filter(function (g) { return g.niveau === niv; }).map(function (g) { return { v: "g:" + g.id, t: "Groupe : " + g.nom }; })
       .concat(S.etat.eleves.filter(function (e) { return e.niveau === niv; }).map(function (e) { return { v: "e:" + e.id, t: "Élève : " + e.nom + " " + e.prenom }; }));
     p.competences.forEach(function (c) {
@@ -262,6 +270,7 @@
     $$("[data-fait]").forEach(function (cb) { cb.onchange = function () { S.etat.affectations.filter(function (a) { return a.id === cb.getAttribute("data-fait"); })[0].fait = cb.checked; S.sauver(); }; });
     $$("[data-aff-suppr]").forEach(function (b) { b.onclick = function () { S.etat.affectations = S.etat.affectations.filter(function (a) { return a.id !== b.getAttribute("data-aff-suppr"); }); S.sauver(); router(); }; });
     $("#p-diag").onclick = function () { imprimerDiagnostic(niv, disc); };
+    $$("[data-proj]").forEach(function (b) { b.onclick = function () { Projection.ouvrir(S.seance(b.getAttribute("data-proj"))); }; });
     if (location.hash.indexOf("#", 1) > 0) { var ancre = location.hash.split("#")[2]; var el = document.getElementById(ancre); if (el) el.scrollIntoView(); }
   }
   function imprimerDiagnostic(niv, disc) {
@@ -278,12 +287,21 @@
 
   /* ============================================================ SÉANCES */
   function vSeances() {
-    var html = "<h1>Séances pilotes et ressources</h1><p class=\"muted\">Chaque séance contient la fiche enseignant, le support à projeter (dans l'application et en PowerPoint modifiable) et les activités corrigées.</p><div class=\"grille3\">";
+    var html = "<h1>Séances et ressources</h1><p class=\"muted\">Chaque séance contient la fiche enseignant, le support à projeter (dans l'application et en PowerPoint modifiable) et les activités corrigées.</p>";
+    var paquets = {}, ordre = [];
     S.seances().forEach(function (s) {
-      html += '<div class="carte"><div>' + badgeDisc(s.discipline) + '<span class="badge">' + esc(s.niveau) + "</span>" + (s._modifiee ? '<span class="badge att">modifiée</span>' : "") + '</div><h3 dir="auto">' + esc(s.titre) + '</h3><p class="muted">' + esc(s.duree) + " min · " + s.diapos.length + " diapositives</p>" +
-        '<a class="btn petit" href="#/seance/' + s.id + '">Fiche</a> <button class="btn sec petit" data-proj="' + s.id + '">Projeter</button> <a class="btn sec petit" href="ressources/pptx/' + s.id + '.pptx" download>PowerPoint</a> <a class="btn sec petit" href="ressources/fiches/' + s.id + '.docx" download>Word</a></div>';
+      var k = s.niveau + " · " + R.disciplines[s.discipline].nom + (s.unite ? " · " + s.unite : "");
+      if (!paquets[k]) { paquets[k] = []; ordre.push(k); }
+      paquets[k].push(s);
     });
-    html += "</div>";
+    ordre.sort().forEach(function (k) {
+      html += "<h2>" + esc(k) + '</h2><div class="grille3">';
+      paquets[k].forEach(function (s) {
+      html += '<div class="carte"><div>' + badgeDisc(s.discipline) + '<span class="badge">' + esc(s.niveau) + "</span>" + (s.pilote ? '<span class="badge ok">pilote</span>' : "") + (s._modifiee ? '<span class="badge att">modifiée</span>' : "") + '</div><h3 dir="auto">' + esc(s.titre) + '</h3><p class="muted">' + esc(s.duree) + " min · " + s.diapos.length + " diapositives</p>" +
+        '<a class="btn petit" href="#/seance/' + s.id + '">Fiche</a> <button class="btn sec petit" data-proj="' + s.id + '">Projeter</button> <a class="btn sec petit" href="ressources/pptx/' + s.id + '.pptx" download>PowerPoint</a> <a class="btn sec petit" href="ressources/fiches/' + s.id + '.docx" download>Word</a></div>';
+      });
+      html += "</div>";
+    });
     vue.innerHTML = html;
     $$("[data-proj]").forEach(function (b) { b.onclick = function () { Projection.ouvrir(S.seance(b.getAttribute("data-proj"))); }; });
   }
