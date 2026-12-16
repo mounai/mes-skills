@@ -3,12 +3,13 @@
 var Projection = (function () {
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 
+  function coul(c, k) { if (c) return c.charAt(0) === "#" ? c : "#" + c; return ["#3b82f6", "#ef6a43", "#18905a", "#a855f7"][k % 4]; }
   function svgBandes(bandes) {
     var W = 720, H = 56, gap = 22, out = "";
     bandes.forEach(function (b, k) {
       var y = k * (H + gap) + 4, w = W / b.d;
-      for (var i = 0; i < b.d; i++) out += '<rect x="' + (i * w + 2) + '" y="' + y + '" width="' + (w - 0) + '" height="' + H + '" fill="' + (i < b.n ? (b.couleur || "#4f9fd6") : "#fff") + '" stroke="#1d2733" stroke-width="2"/>';
-      out += '<text x="' + (W + 18) + '" y="' + (y + H / 2 + 10) + '" font-size="30" font-family="Arial">' + (b.label || (b.n + "/" + b.d)) + "</text>";
+      for (var i = 0; i < b.d; i++) out += '<rect x="' + (i * w + 2) + '" y="' + y + '" width="' + (w - 0) + '" height="' + H + '" fill="' + (i < b.n ? coul(b.couleur, k) : "#fff") + '" stroke="#15232a" stroke-width="2.5" rx="3"/>';
+      out += '<text x="' + (W + 18) + '" y="' + (y + H / 2 + 10) + '" font-size="30" font-weight="800" font-family="Nunito, Arial" fill="#15232a">' + (b.label || (b.n + "/" + b.d)) + "</text>";
     });
     var h = bandes.length * (H + gap);
     return '<div class="svg-centre"><svg viewBox="0 0 ' + (W + 130) + " " + h + '" style="width:min(90vw,100%);max-height:40vh">' + out + "</svg></div>";
@@ -54,37 +55,41 @@ var Projection = (function () {
   function bloc_svg(s) { return '<div class="p-bloc">' + s + "</div>"; }
 
   var etat = { seance: null, i: 0, aide: false, corr: false };
-  function rendre() {
+  function icone(n) { return typeof ico === "function" ? ico(n) : ""; }
+  function rendre(sens) {
     var s = etat.seance, d = s.diapos[etat.i], el = document.getElementById("projection");
     el.setAttribute("dir", s.dir || "ltr");
     el.setAttribute("lang", s.langue || "fr");
+    el.className = "d-" + (s.discipline || "fr");
     var ar = s.dir === "rtl";
     var L = ar ? { aide: "مساعدة", corr: "التصحيح", prec: "السابق", suiv: "التالي", quit: "خروج" } : { aide: "Aide", corr: "Correction", prec: "Précédent", suiv: "Suivant", quit: "Quitter" };
+    var n = s.diapos.length;
     el.innerHTML =
-      '<div class="p-corps">' +
-      "<h1>" + esc(d.titre) + "</h1>" +
-      (d.consigne ? '<div class="p-consigne">' + esc(d.consigne) + "</div>" : "") +
+      '<div class="p-prog"><i style="width:' + ((etat.i + 1) / n * 100) + '%"></i></div>' +
+      '<div class="p-corps' + (sens > 0 ? " va" : sens < 0 ? " vient" : " fixe") + '">' +
+      '<div class="p-tete"><div class="p-num">' + (etat.i + 1) + "</div><h1>" + esc(d.titre) + "</h1></div>" +
+      (d.consigne ? '<div class="p-consigne">' + icone("cible") + "<span>" + esc(d.consigne) + "</span></div>" : "") +
       (d.blocs || []).map(bloc).join("") +
-      (d.aide && etat.aide ? '<div class="p-reveal p-aide">💡 ' + esc(d.aide) + "</div>" : "") +
-      (d.correction && etat.corr ? '<div class="p-reveal p-corr">✔ ' + esc(d.correction) + "</div>" : "") +
+      (d.aide && etat.aide ? '<div class="p-reveal p-aide">' + icone("ampoule") + "<span>" + esc(d.aide) + "</span></div>" : "") +
+      (d.correction && etat.corr ? '<div class="p-reveal p-corr">' + icone("ok") + "<span>" + esc(d.correction) + "</span></div>" : "") +
       "</div>" +
       '<div class="p-barre" dir="ltr">' +
-      '<span><button class="btn sec" data-p="prec">◀ ' + L.prec + '</button><button class="btn sec" data-p="suiv">' + L.suiv + " ▶</button></span>" +
-      "<span>" + (etat.i + 1) + " / " + s.diapos.length + "</span>" +
-      "<span>" + (d.aide ? '<button class="btn sec" data-p="aide">' + (etat.aide ? "Masquer l'aide" : L.aide + " (A)") + "</button>" : "") +
-      (d.correction ? '<button class="btn sec" data-p="corr">' + (etat.corr ? "Masquer la correction" : L.corr + " (C)") + "</button>" : "") +
-      '<button class="btn" data-p="quit">' + L.quit + " (Échap)</button></span></div>";
+      '<span><button class="btn sec" data-p="prec">' + icone("gauche") + L.prec + '</button><button class="btn sec" data-p="suiv">' + L.suiv + icone("droite") + "</button></span>" +
+      "<span>" + (etat.i + 1) + " / " + n + "</span>" +
+      "<span>" + (d.aide ? '<button class="btn sec" data-p="aide">' + icone("ampoule") + (etat.aide ? "Masquer l'aide" : L.aide + " (A)") + "</button>" : "") +
+      (d.correction ? '<button class="btn sec" data-p="corr">' + icone("ok") + (etat.corr ? "Masquer la correction" : L.corr + " (C)") + "</button>" : "") +
+      '<button class="btn" data-p="quit">' + icone("quitter") + L.quit + " (Échap)</button></span></div>";
   }
   function aller(k) {
     var n = etat.i + k;
     if (n < 0 || n >= etat.seance.diapos.length) return;
-    etat.i = n; etat.aide = false; etat.corr = false; rendre();
+    etat.i = n; etat.aide = false; etat.corr = false; rendre(k);
   }
   function action(a) {
     if (a === "prec") aller(-1);
     else if (a === "suiv") aller(1);
-    else if (a === "aide") { etat.aide = !etat.aide; rendre(); }
-    else if (a === "corr") { etat.corr = !etat.corr; rendre(); }
+    else if (a === "aide") { etat.aide = !etat.aide; rendre(0); }
+    else if (a === "corr") { etat.corr = !etat.corr; rendre(0); }
     else if (a === "quit") fermer();
   }
   function clavier(e) {
@@ -99,7 +104,7 @@ var Projection = (function () {
   function ouvrir(seance, depuis) {
     etat = { seance: seance, i: depuis || 0, aide: false, corr: false, retour: location.hash };
     var el = document.getElementById("projection");
-    el.hidden = false; rendre();
+    el.hidden = false; rendre(1);
     if (el.requestFullscreen) el.requestFullscreen().catch(function () {});
   }
   function fermer() {

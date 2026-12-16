@@ -38,45 +38,67 @@
   /* ------------------------------------------------------------ en-tête */
   function entete() {
     $("#ens-actif").innerHTML = opts(S.etat.enseignants.map(function (e) { return { v: e.id, t: e.nom }; }), ensActif());
+    var en = S.enseignant(ensActif()); $("#ens-avatar").textContent = en ? (en.nom.replace(/\(.*?\)/g, "").match(/[A-Za-zÀ-ÿ\u0600-\u06ff]+/g) || ["?"]).slice(-2).map(function (m) { return m[0]; }).join("").toUpperCase() : "?";
     $("#bandeau-fictif").hidden = !(S.etat.fictif || S.etat.eleves.some(function (e) { return /fictif/i.test(e.prenom + e.nom); }));
   }
   $("#ens-actif").addEventListener("change", function (e) { S.etat.ui.enseignantId = e.target.value; S.sauver(); router(); });
 
   /* ============================================================ TABLEAU DE BORD */
+  var ICO_DISC = { fr: "livre", ar: "langue", ma: "calcul" };
+  function anneau(total) {
+    var q = S.quota(), r = 26, c = 2 * Math.PI * r, f = Math.min(total / q, 1);
+    return '<svg class="anneau' + (total !== q ? " ecart" : "") + '" viewBox="0 0 64 64"><circle class="fond" cx="32" cy="32" r="' + r + '"/><circle class="barre-a" cx="32" cy="32" r="' + r + '" stroke-dasharray="' + c.toFixed(1) + '" stroke-dashoffset="' + c.toFixed(1) + '" data-cible="' + (c * (1 - f)).toFixed(1) + '"/><text x="32" y="37" text-anchor="middle">' + Math.round(f * 100) + "%</text></svg>";
+  }
   function vTableau(h) {
     var ens = S.enseignant(ensActif()), lundi = semaineDepuis(h.q), crs = creneauxEnseignant(ensActif());
-    var total = S.totalEnseignant(ensActif());
-    var html = "<h1>Tableau de bord · " + esc(ens ? ens.nom : "") + "</h1>";
-    html += '<div class="grille3">' +
-      '<div class="carte"><h3>Volume hebdomadaire</h3>' + ecartHTML(total) + '<p class="muted">Quota : ' + S.fmtDuree(S.quota()) + " par semaine · " + crs.length + ' créneaux</p><a href="#/emploi">Voir l\'emploi du temps</a></div>';
-    /* reprises */
-    var disc = ens ? ens.disciplines : [], rep = {};
+    var total = S.totalEnseignant(ensActif()), auj = S.iso(new Date());
+    var disc = ens ? ens.disciplines : [], rep = {}, nbRep = 0;
     S.etat.eleves.forEach(function (el) {
       disc.forEach(function (d) {
         var p = S.progression(el.niveau, d); if (!p) return;
-        p.competences.forEach(function (c) { if (S.reprise(el.id, c.id)) { rep[c.id] = rep[c.id] || []; rep[c.id].push(el); } });
+        p.competences.forEach(function (c) { if (S.reprise(el.id, c.id)) { rep[c.id] = rep[c.id] || []; rep[c.id].push(el); nbRep++; } });
       });
     });
-    var repIds = Object.keys(rep).sort(function (a, b) { return rep[b].length - rep[a].length; });
-    html += '<div class="carte"><h3>Reprises à programmer</h3>' + (repIds.length ? "<ul>" + repIds.slice(0, 5).map(function (cid) { var c = S.competence(cid); return '<li><span dir="auto">' + esc(c.titre) + "</span> · <b>" + rep[cid].length + " élève(s)</b></li>"; }).join("") + "</ul>" : '<p class="vide">Aucune reprise en attente.</p>') + '<a href="#/groupes">Voir le suivi</a></div>';
     var aff = S.etat.affectations.filter(function (a) { return disc.indexOf(a.discipline) >= 0 && !a.fait; });
-    html += '<div class="carte"><h3>Activités affectées</h3>' + (aff.length ? "<ul>" + aff.slice(0, 5).map(function (a) { return "<li>" + esc(a.activite) + ' → <b>' + esc(a.cibleNom) + "</b>" + (a.date ? " · " + esc(a.date) : "") + "</li>"; }).join("") + "</ul>" : '<p class="vide">Aucune activité affectée.</p>') + '<a href="#/programme">Ouvrir le programme</a></div></div>';
-
-    html += '<div class="carte"><h2 style="margin-top:0">Mes séances de la semaine du ' + esc(S.fmtDate(S.iso(lundi))) + "</h2>" +
-      '<p><a class="btn sec petit" href="#/tableau?semaine=' + decalerSemaine(lundi, -1) + '">◀ Semaine précédente</a> <a class="btn sec petit" href="#/tableau">Cette semaine</a> <a class="btn sec petit" href="#/tableau?semaine=' + decalerSemaine(lundi, 1) + '">Semaine suivante ▶</a></p>';
-    if (!crs.length) html += '<p class="vide">Aucun créneau pour cet enseignant.</p>';
-    else {
-      html += "<table><tr><th>Date</th><th>Créneau</th><th>Groupe</th><th>Discipline</th><th>Séance prévue</th><th>Cahier-journal</th><th></th></tr>";
-      crs.forEach(function (c) {
-        var date = S.dateDuJour(lundi, c.jour), e = Journal.entree(date, c), g = S.groupe(c.groupeId) || {};
-        var sid = e.seanceId || c.seanceId;
-        html += "<tr><td>" + esc(c.jour) + " " + esc(date.slice(8) + "/" + date.slice(5, 7)) + "</td><td>" + esc(c.debut + "–" + c.fin) + "</td><td>" + esc(g.nom || "") + "</td><td>" + badgeDisc(c.discipline) + "</td><td dir=\"auto\">" + (sid ? esc((S.seance(sid) || {}).titre || sid) : '<span class="muted">À choisir</span>') + "</td><td>" + (e.statut === "realise" ? '<span class="badge ok">Renseigné</span>' : '<span class="badge">Prévu</span>') + "</td><td>" +
-          (sid ? '<a class="btn petit" href="' + lienSeance(sid, date, c.id) + '">Ouvrir la séance</a> ' : "") + '<a class="btn sec petit" href="' + lienJournal(date, c.id) + '">Cahier-journal</a></td></tr>';
-      });
-      html += "</table>";
+    var semaine = crs.map(function (c) { var date = S.dateDuJour(lundi, c.jour); return { c: c, date: date, e: Journal.entree(date, c) }; });
+    var faits = semaine.filter(function (x) { return x.e.statut === "realise"; }).length;
+    /* prochaine séance : la première non passée de la semaine affichée, sinon la première de la semaine suivante */
+    var proch = semaine.filter(function (x) { return x.date >= auj; })[0];
+    if (!proch && crs.length) { var l2 = new Date(S.lundiDe(new Date())); l2.setDate(l2.getDate() + 7); proch = { c: crs[0], date: S.dateDuJour(l2, crs[0].jour) }; }
+    var nom = ens ? ens.nom.replace(/\s*\(FICTIF\)/i, "") : "";
+    var html = '<section class="accueil-hero"><div style="position:relative;z-index:1"><div class="date">' + esc(new Date().toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long", year: "numeric" })) + "</div><h1>Bonjour, " + esc(nom) + "</h1>" +
+      '<p style="margin:0;color:#cfe7e5;font-weight:600">' + crs.length + " créneaux par semaine · " + faits + " séance(s) renseignée(s) cette semaine · " + nbRep + " reprise(s) à programmer</p></div>";
+    if (proch) {
+      var sidP = (proch.e && proch.e.seanceId) || proch.c.seanceId, sP = sidP ? S.seance(sidP) : null, gP = S.groupe(proch.c.groupeId) || {};
+      html += '<div class="prochaine"><div class="pt">' + ico("horloge") + " Prochaine séance · " + esc(proch.c.jour) + " " + esc(proch.date.slice(8) + "/" + proch.date.slice(5, 7)) + " · " + esc(proch.c.debut + "–" + proch.c.fin) + '</div><h3 dir="auto">' + esc(sP ? sP.titre : S.discNom(proch.c.discipline) + " · séance à choisir") + '</h3><div class="muted">' + esc(gP.nom || "") + " · " + esc(S.discNom(proch.c.discipline)) + '</div><p style="margin:12px 0 0;display:flex;gap:8px;flex-wrap:wrap">' +
+        (sP ? '<a class="btn acc" href="' + lienSeance(sidP, proch.date, proch.c.id) + '">' + ico("livre") + " Préparer</a>" + '<button class="btn sec" data-proj="' + sidP + '">' + ico("projeter") + " Projeter</button>" : "") +
+        '<a class="btn sec" href="' + lienJournal(proch.date, proch.c.id) + '">' + ico("journal") + " Cahier-journal</a></p></div>";
     }
-    html += "</div>";
+    html += "</section>";
+    html += '<div class="kpis">' +
+      '<a class="kpi" href="#/emploi">' + anneau(total) + '<div><div class="val">' + S.fmtDuree(total) + '</div><div class="lib">Volume hebdomadaire · ' + (total === S.quota() ? "conforme à " : "écart avec ") + S.fmtDuree(S.quota()) + "</div></div></a>" +
+      '<a class="kpi" href="#/journal"><span class="ico ok">' + ico("journal") + '</span><div><div class="val" data-compte="' + faits + '">' + faits + "/" + semaine.length + '</div><div class="lib">Séances renseignées cette semaine</div></div></a>' +
+      '<a class="kpi" href="#/groupes"><span class="ico acc">' + ico("reprise") + '</span><div><div class="val" data-compte="' + nbRep + '">' + nbRep + '</div><div class="lib">Reprises à programmer</div></div></a>' +
+      '<a class="kpi" href="#/programme"><span class="ico att">' + ico("tache") + '</span><div><div class="val" data-compte="' + aff.length + '">' + aff.length + '</div><div class="lib">Activités affectées en cours</div></div></a></div>';
+
+    html += '<div class="grille2" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)"><div class="carte"><div class="barre-semaine"><h2>Semaine du ' + esc(S.fmtDate(S.iso(lundi))) + "</h2>" +
+      '<a class="btn sec petit" href="#/tableau?semaine=' + decalerSemaine(lundi, -1) + '" title="Semaine précédente">' + ico("gauche") + '</a><a class="btn sec petit" href="#/tableau">Aujourd\'hui</a><a class="btn sec petit" href="#/tableau?semaine=' + decalerSemaine(lundi, 1) + '" title="Semaine suivante">' + ico("droite") + "</a></div>";
+    if (!crs.length) html += '<p class="vide">Aucun créneau pour cet enseignant.</p>';
+    else html += '<div class="seances-liste">' + semaine.map(function (x) {
+      var c = x.c, g = S.groupe(c.groupeId) || {}, sid = x.e.seanceId || c.seanceId, se = sid ? S.seance(sid) : null;
+      return '<div class="s-ligne' + (x.date < auj ? " passee" : "") + '"><div class="jr"><span>' + esc(c.jour.slice(0, 3)) + "</span><b>" + esc(x.date.slice(8)) + '</b></div><div class="trait ' + c.discipline + '"></div><div><div class="ttl" dir="auto">' + (se ? esc(se.titre) : '<span class="muted">Séance à choisir</span>') + '</div><div class="muted">' + esc(c.debut + "–" + c.fin) + " · " + esc(g.nom || "") + " · " + esc(S.discNom(c.discipline)) + " " + (x.e.statut === "realise" ? '<span class="badge ok">' + ico("ok") + " renseigné</span>" : "") + '</div></div><div class="act">' +
+        (sid ? '<a class="btn petit" href="' + lienSeance(sid, x.date, c.id) + '">Ouvrir la séance</a>' : "") + '<a class="btn sec petit" href="' + lienJournal(x.date, c.id) + '">Cahier-journal</a></div></div>';
+    }).join("") + "</div>";
+    html += "</div><div>";
+    var repIds = Object.keys(rep).sort(function (a, b) { return rep[b].length - rep[a].length; });
+    html += '<div class="carte"><h3>' + ico("reprise") + ' Reprises à programmer</h3>' + (repIds.length ? '<div class="seances-liste">' + repIds.slice(0, 5).map(function (cid) { var c = S.competence(cid); return '<div><div dir="auto" style="font-weight:700">' + esc(c.titre) + '</div><div class="muted">' + rep[cid].length + " élève(s) · " + esc(rep[cid].map(function (e) { return e.prenom; }).slice(0, 4).join(", ")) + "</div></div>"; }).join("") + "</div>" : '<p class="vide">Aucune reprise en attente.</p>') + '<p style="margin-bottom:0"><a href="#/groupes">Voir le suivi</a></p></div>';
+    html += '<div class="carte"><h3>' + ico("tache") + ' Activités affectées</h3>' + (aff.length ? "<ul>" + aff.slice(0, 5).map(function (a) { return "<li>" + esc(a.activite) + " → <b>" + esc(a.cibleNom) + "</b>" + (a.date ? " · " + esc(a.date) : "") + "</li>"; }).join("") + "</ul>" : '<p class="vide">Aucune activité affectée.</p>') + '<p style="margin-bottom:0"><a href="#/programme">Ouvrir le programme</a></p></div>';
+    html += "</div></div>";
     vue.innerHTML = html;
+    $$("[data-proj]").forEach(function (b) { b.onclick = function () { Projection.ouvrir(S.seance(b.getAttribute("data-proj"))); }; });
+    setTimeout(function () { $$(".anneau .barre-a").forEach(function (c) { c.style.strokeDashoffset = c.getAttribute("data-cible"); }); }, 120);
+    $$("[data-compte]").forEach(function (el) { var fin = el.textContent, n = +el.getAttribute("data-compte"), suf = fin.replace(/^\d+/, ""), t0 = null;
+      if (!n) return; function pas(t) { if (!t0) t0 = t; var k = Math.min((t - t0) / 700, 1); el.textContent = Math.round(n * (1 - Math.pow(1 - k, 3))) + suf; if (k < 1) requestAnimationFrame(pas); } requestAnimationFrame(pas); });
   }
 
   /* ============================================================ EMPLOI DU TEMPS */
@@ -88,7 +110,7 @@
     html += '<div class="edt">' + S.JOURS.map(function (j) {
       return '<div class="jour"><h3>' + j + "</h3>" + crs.filter(function (c) { return c.jour === j; }).sort(function (a, b) { return S.minutes(a.debut) - S.minutes(b.debut); }).map(function (c) {
         var g = S.groupe(c.groupeId) || {}, e = S.enseignant(c.enseignantId) || {};
-        return '<div class="cr ' + c.discipline + '" data-edit="' + c.id + '"><b>' + esc(c.debut + "–" + c.fin) + "</b> · " + S.fmtDuree(S.duree(c)) + "<br>" + esc(S.discNom(c.discipline)) + " · " + esc(g.nom || "?") + '<br><span class="muted">' + esc(e.nom || "?") + "</span></div>";
+        return '<div class="cr ' + c.discipline + '" data-edit="' + c.id + '"><div class="cr-h">' + esc(c.debut + "–" + c.fin) + '</div><div class="cr-d">' + esc(S.discNom(c.discipline)) + '</div><div class="cr-m">' + esc(g.nom || "?") + '</div><div class="cr-m"><span class="badge">' + S.fmtDuree(S.duree(c)) + "</span>" + (c.seanceId ? '<span class="badge ok">' + ico("livre") + "</span>" : "") + "</div></div>";
       }).join("") + "</div>";
     }).join("") + "</div></div>";
 
@@ -287,7 +309,7 @@
 
   /* ============================================================ SÉANCES */
   function vSeances() {
-    var html = "<h1>Séances et ressources</h1><p class=\"muted\">Chaque séance contient la fiche enseignant, le support à projeter (dans l'application et en PowerPoint modifiable) et les activités corrigées.</p>";
+    var html = "<h1>Séances et ressources</h1><p class=\"muted\" style=\"margin-top:-8px\">Chaque séance réunit la fiche enseignant, le support à projeter, le PowerPoint modifiable et les activités corrigées en Word.</p>";
     var paquets = {}, ordre = [];
     S.seances().forEach(function (s) {
       var k = s.niveau + " · " + R.disciplines[s.discipline].nom + (s.unite ? " · " + s.unite : "");
@@ -297,8 +319,8 @@
     ordre.sort().forEach(function (k) {
       html += "<h2>" + esc(k) + '</h2><div class="grille3">';
       paquets[k].forEach(function (s) {
-      html += '<div class="carte"><div>' + badgeDisc(s.discipline) + '<span class="badge">' + esc(s.niveau) + "</span>" + (s.pilote ? '<span class="badge ok">pilote</span>' : "") + (s._modifiee ? '<span class="badge att">modifiée</span>' : "") + '</div><h3 dir="auto">' + esc(s.titre) + "</h3>" + (s.titreFr ? '<p class="muted">' + esc(s.titreFr) + "</p>" : "") + '<p class="muted">' + esc(s.duree) + " min · " + s.diapos.length + " diapositives</p>" +
-        '<a class="btn petit" href="#/seance/' + s.id + '">Fiche</a> <button class="btn sec petit" data-proj="' + s.id + '">Projeter</button> <a class="btn sec petit" href="ressources/pptx/' + s.id + '.pptx" download>PowerPoint</a> <a class="btn sec petit" href="ressources/fiches/' + s.id + '.docx" download>Word</a></div>';
+        html += '<div class="carte seance-carte"><div class="couv ' + s.discipline + '">' + ico(ICO_DISC[s.discipline] || "livre") + '<span class="niv">' + esc(s.niveau) + "</span></div><div>" + badgeDisc(s.discipline) + (s.pilote ? '<span class="badge ok">' + ico("etoile") + " pilote</span>" : "") + (s._modifiee ? '<span class="badge att">modifiée</span>' : "") + '</div><h3 dir="auto">' + esc(s.titre) + "</h3>" + (s.titreFr ? '<div class="muted">' + esc(s.titreFr) + "</div>" : "") + '<div class="muted">' + ico("horloge") + " " + esc(s.duree) + " min · " + s.diapos.length + " diapositives</div>" +
+          '<div class="actions"><a class="btn petit" href="#/seance/' + s.id + '">Fiche</a><button class="btn sec petit" data-proj="' + s.id + '">Projeter</button><a class="btn sec petit" href="ressources/pptx/' + s.id + '.pptx" download>PowerPoint</a><a class="btn sec petit" href="ressources/fiches/' + s.id + '.docx" download>Word</a></div></div>';
       });
       html += "</div>";
     });
@@ -310,15 +332,15 @@
   function vSeance(h) {
     var s = S.seance(h.a[0]); if (!s) { vue.innerHTML = '<p class="vide">Séance introuvable.</p>'; return; }
     var date = h.q.date, cr = h.q.cr ? S.creneau(h.q.cr) : null, ar = s.dir === "rtl", dA = ar ? ' dir="rtl" class="ar"' : "";
-    var html = '<p><a href="#/seances">← Séances</a> · <a href="#/tableau">Tableau de bord</a></p>';
+    var html = '<p class="fil"><a href="#/seances">' + ico("gauche") + ' Séances</a><a href="#/tableau">Tableau de bord</a></p>';
     if (cr && date) {
       var g = S.groupe(cr.groupeId) || {}, e = Journal.entree(date, cr);
       html += '<div class="ok"><b>Séance du ' + esc(S.fmtDate(date)) + "</b>, " + esc(cr.debut + "–" + cr.fin) + " · " + esc(g.nom || "") + " · statut cahier-journal : " + (e.statut === "realise" ? "renseigné" : "prévu") + "</div>";
     }
-    html += '<div class="carte"><div>' + badgeDisc(s.discipline) + '<span class="badge">' + esc(s.niveau) + '</span><span class="badge">' + s.duree + " min</span>" + alignBadge(s) + "</div><h1" + dA + ">" + esc(s.titre) + "</h1>" +
-      '<p><button class="btn" id="s-proj">▶ Lancer la projection</button>' + (cr && date ? '<a class="btn" href="' + lienJournal(date, cr.id) + '">Renseigner le cahier-journal</a>' : "") +
-      '<a class="btn sec" href="ressources/pptx/' + s.id + '.pptx" download>Diaporama PowerPoint (.pptx)</a><a class="btn sec" href="ressources/fiches/' + s.id + '.docx" download>Fiche Word (.docx)</a></p>' +
-      '<p><button class="btn sec petit" id="s-imp-fiche">Imprimer la fiche enseignant</button><button class="btn sec petit" id="s-imp-ex">Imprimer la fiche d\'exercices</button><button class="btn sec petit" id="s-imp-corr">Imprimer le corrigé</button><a class="btn sec petit" href="#/editer/' + s.id + '">Modifier la fiche</a></p></div>';
+    html += '<section class="fiche-hero ' + s.discipline + '"><div class="fh-ico">' + ico(ICO_DISC[s.discipline] || "livre") + '</div><div class="fh-txt"><div>' + '<span class="badge clair">' + esc(S.discNom(s.discipline)) + '</span><span class="badge clair">' + esc(s.niveau) + '</span><span class="badge clair">' + ico("horloge") + " " + s.duree + " min</span>" + alignBadge(s) + "</div><h1" + dA + ">" + esc(s.titre) + "</h1>" + (s.titreFr ? '<div class="fh-sous">' + esc(s.titreFr) + "</div>" : "") +
+      '<div class="fh-act"><button class="btn acc" id="s-proj">' + ico("projeter") + ' Lancer la projection</button>' + (cr && date ? '<a class="btn blanc" href="' + lienJournal(date, cr.id) + '">Renseigner le cahier-journal</a>' : "") +
+      '<a class="btn blanc" href="ressources/pptx/' + s.id + '.pptx" download>PowerPoint</a><a class="btn blanc" href="ressources/fiches/' + s.id + '.docx" download>Word</a></div></div></section>' +
+      '<div class="barre-outils"><button class="btn sec petit" id="s-imp-fiche">Imprimer la fiche enseignant</button><button class="btn sec petit" id="s-imp-ex">Imprimer la fiche d\'exercices</button><button class="btn sec petit" id="s-imp-corr">Imprimer le corrigé</button><a class="btn sec petit" href="#/editer/' + s.id + '">Modifier la fiche</a></div>';
     html += ficheHTML(s);
     vue.innerHTML = html;
     $("#s-proj").onclick = function () { Projection.ouvrir(s); };
@@ -490,8 +512,28 @@
     entete();
     $$("#menu a").forEach(function (a) { a.classList.toggle("actif", a.getAttribute("data-r") === (MENU[h.r] || h.r)); });
     (VUES[h.r] || vTableau)(h);
+    decorer();
+    vue.classList.remove("entre"); void vue.offsetWidth; vue.classList.add("entre");
     window.scrollTo(0, 0);
   }
+  /* Icônes sur les boutons et tableaux défilants, appliqués à chaque écran */
+  var ICO_BTN = [[/^Projeter/, "projeter"], [/^Imprimer/, "imprimer"], [/^PowerPoint/, "pptx"], [/^Word|^Exporter en Word/, "word"], [/^Modifier/, "modifier"], [/^Ajouter|^Créer/, "ajouter"], [/^Importer|^Restaurer/, "import"], [/^Exporter|^Télécharger/, "export"], [/^Enregistrer/, "sauver"], [/^Supprimer/, "suppr"], [/^Cahier-journal|^Renseigner/, "journal"], [/^Fiche|^Séance pilote/, "livre"], [/^Ouvrir/, "fleche"]];
+  function decorer() {
+    $$("main .btn").forEach(function (b) {
+      if (b.querySelector("svg")) return;
+      var t = b.textContent.trim();
+      for (var i = 0; i < ICO_BTN.length; i++) if (ICO_BTN[i][0].test(t)) { b.insertAdjacentHTML("afterbegin", ico(ICO_BTN[i][1])); break; }
+    });
+    $$("main table").forEach(function (t) { if (!t.parentNode.classList.contains("tab-wrap")) { var w = document.createElement("div"); w.className = "tab-wrap"; t.parentNode.insertBefore(w, t); w.appendChild(t); } });
+  }
+  $$("#menu a").forEach(function (a) { a.insertAdjacentHTML("afterbegin", ico(a.getAttribute("data-i"))); });
+  (function () {
+    var ea = document.getElementById("ecran-accueil");
+    if (!ea) return;
+    if (sessionStorage.getItem("soutien-accueil-vu")) { ea.remove(); return; }
+    sessionStorage.setItem("soutien-accueil-vu", "1");
+    setTimeout(function () { ea.remove(); }, 2300);
+  })();
   window.addEventListener("hashchange", router);
   window.SoutienApp = { router: router };
   router();
