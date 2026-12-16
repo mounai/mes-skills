@@ -36,7 +36,7 @@ var Projection = (function () {
     return '<div class="svg-centre"><svg viewBox="0 0 ' + (c * 10 + 4) + " " + (c * 10 + 4) + '" style="height:min(38vh,300px)">' + out + "</svg></div>";
   }
   function texteLecture(t) {
-    return esc(t).replace(/\s*\/\/\s*/g, ' <span class="gs">//</span> ').replace(/\s*\/\s*/g, ' <span class="gs">/</span> ').replace(/\n/g, "<br>");
+    return esc(t).replace(/\s*(\/\/|\/)\s*/g, function (m, g) { return ' <span class="gs">' + g + "</span> "; }).replace(/\n/g, "<br>");
   }
   function bloc(b) {
     switch (b.t) {

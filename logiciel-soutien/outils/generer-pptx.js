@@ -135,7 +135,7 @@ function dessinerBloc(sl, b, x, y, w, h, C, rtl) {
       const n = b.v.length, parLigne = Math.min(n, 5), lignesN = Math.ceil(n / parLigne);
       const cw = Math.min(2.8, (w - (parLigne - 1) * 0.25) / parLigne), ch = Math.min(1.1, (h - (lignesN - 1) * 0.2) / lignesN);
       // taille de police réduite si un mot est trop long pour la carte (aucune coupure de mot)
-      const motMax = Math.max.apply(null, b.v.map(m => Math.max.apply(null, String(m).split(/[\s-]+/).map(t => t.length))));
+      const motMax = Math.max.apply(null, b.v.map(m => Math.max.apply(null, String(m).split(/[\s-]+/).map(t => t.replace(/[\u064B-\u065F\u0670\u0640]/g, "").length))));
       const fsCarte = Math.max(16, Math.min(rtl ? 30 : 26, Math.floor((cw - 0.3) * 72 / (0.6 * motMax))));
       b.v.forEach((m, i) => {
         let col = i % parLigne; if (rtl) col = parLigne - 1 - col;
@@ -176,7 +176,7 @@ function dessinerBloc(sl, b, x, y, w, h, C, rtl) {
     case "tableau": {
       const rows = [b.v.entetes.map(e => ({ text: e, options: { bold: true, fill: { color: "EEF2F5" }, align: "center" } }))].concat(b.v.lignes.map(l => l.map(c => ({ text: c, options: { align: "center" } }))));
       if (rtl) rows.forEach(r => r.reverse());
-      sl.addTable(rows, { x, y, w, colW: Array(b.v.entetes.length).fill(w / b.v.entetes.length), fontSize: 22, color: "1D2733", border: { type: "solid", pt: 1, color: "8896A5" }, rowH: 0.6 });
+      sl.addTable(rows, { x, y, w, colW: Array(b.v.entetes.length).fill(w / b.v.entetes.length), color: "1D2733", border: { type: "solid", pt: 1, color: "8896A5" }, rowH: Math.min(0.6, h / rows.length), fontSize: rows.length > 5 ? 18 : 22 });
       break;
     }
   }

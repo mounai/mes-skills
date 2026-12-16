@@ -14,18 +14,25 @@ const W = 9638;
 const bord = { style: D.BorderStyle.SINGLE, size: 6, color: "808080" };
 const BORDS = { top: bord, bottom: bord, left: bord, right: bord };
 
-function fabrique(rtl) {
-  const run = (t, o = {}) => new D.TextRun({ text: String(t == null ? "" : t), bold: o.bold, italics: o.italics, size: o.size, color: o.color, font: "Arial", rightToLeft: rtl || o.rtl });
-  const p = (t, o = {}) => new D.Paragraph({ bidirectional: rtl || o.rtl, alignment: o.align, spacing: { after: o.after == null ? 80 : o.after }, heading: o.heading, children: Array.isArray(t) ? t : [run(t, o)] });
+/* Dans une fiche d'arabe, les consignes pour l'enseignant restent en français : le sens d'écriture
+ * de chaque paragraphe suit la langue majoritaire de son texte. */
+function majoritairementArabe(t) {
+  const s = String(t == null ? "" : t);
+  return (s.match(/[\u0621-\u064A]/g) || []).length >= (s.match(/[A-Za-zÀ-ÿ]/g) || []).length;
+}
+function fabrique(rtlDoc) {
+  const sens = (t, o) => o.rtl || (rtlDoc && (Array.isArray(t) || majoritairementArabe(t)));
+  const run = (t, o = {}) => new D.TextRun({ text: String(t == null ? "" : t), bold: o.bold, italics: o.italics, size: o.size, color: o.color, font: "Arial", rightToLeft: sens(t, o) });
+  const p = (t, o = {}) => new D.Paragraph({ bidirectional: sens(t, o), alignment: o.align, spacing: { after: o.after == null ? 80 : o.after }, heading: o.heading, children: Array.isArray(t) ? t : [run(t, o)] });
   const h1 = t => p(t, { heading: D.HeadingLevel.HEADING_1 });
   const h2 = t => p(t, { heading: D.HeadingLevel.HEADING_2 });
-  const puce = (t, o = {}) => new D.Paragraph({ bidirectional: rtl || o.rtl, numbering: { reference: "puces", level: 0 }, spacing: { after: 40 }, children: [run(t, o)] });
-  const num = (t, ref) => new D.Paragraph({ bidirectional: rtl, numbering: { reference: ref || "numeros", level: 0 }, spacing: { after: 40 }, children: [run(t)] });
+  const puce = (t, o = {}) => new D.Paragraph({ bidirectional: sens(t, o), numbering: { reference: "puces", level: 0 }, spacing: { after: 40 }, children: [run(t, o)] });
+  const num = (t, ref) => new D.Paragraph({ bidirectional: sens(t, {}), numbering: { reference: ref || "numeros", level: 0 }, spacing: { after: 40 }, children: [run(t)] });
   const cellule = (contenu, w, fond, o = {}) => new D.TableCell({ width: { size: w, type: D.WidthType.DXA }, borders: BORDS, shading: fond ? { type: D.ShadingType.CLEAR, color: "auto", fill: fond } : undefined, margins: { top: 60, bottom: 60, left: 100, right: 100 }, children: (Array.isArray(contenu) ? contenu : [contenu]).map(c => typeof c === "string" ? p(c, o) : c) });
   const tableau = (entetes, lignes, largeurs) => {
     const ws = largeurs || entetes.map(() => Math.floor(W / entetes.length));
     ws[ws.length - 1] = W - ws.slice(0, -1).reduce((a, b) => a + b, 0);
-    return new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: ws, visuallyRightToLeft: rtl, rows: (entetes.some(Boolean) ? [new D.TableRow({ tableHeader: true, children: entetes.map((e, i) => cellule(e, ws[i], "E8EDF1", { bold: true })) })] : []).concat(lignes.map(l => new D.TableRow({ children: l.map((c, i) => cellule(c, ws[i])) }))) });
+    return new D.Table({ width: { size: W, type: D.WidthType.DXA }, columnWidths: ws, visuallyRightToLeft: rtlDoc, rows: (entetes.some(Boolean) ? [new D.TableRow({ tableHeader: true, children: entetes.map((e, i) => cellule(e, ws[i], "E8EDF1", { bold: true })) })] : []).concat(lignes.map(l => new D.TableRow({ children: l.map((c, i) => cellule(c, ws[i])) }))) });
   };
   return { run, p, h1, h2, puce, num, tableau, cellule };
 }
@@ -64,6 +71,7 @@ function document(s) {
     enf.push(Ffr.h2("Texte de lecture (groupes de sens marqués par /)"));
     enf.push(F.p(s.texte.titre, { bold: true }));
     enf.push(F.p(s.texte.groupesSens, { size: 26 }));
+    if (s.texte.versionVocalisee) { enf.push(Ffr.p("Version entièrement vocalisée (aide)", { bold: true })); enf.push(F.p(s.texte.versionVocalisee, { size: 26 })); }
     if (s.texte.versionAutonome) { enf.push(Ffr.p("Version à lire en autonomie", { bold: true })); enf.push(F.p(s.texte.versionAutonome, { size: 26 })); }
     if (s.texte.motsCles) { enf.push(Ffr.p("Cartes de mots", { bold: true })); enf.push(F.p(s.texte.motsCles.join("   ·   "), { size: 28, bold: true })); }
     if (s.texte.questions) enf.push(Ffr.tableau(["Type", "Question", "Réponse attendue", "Preuve dans le texte"], s.texte.questions.map(q => [q.type, [F.p(q.q)], [F.p(q.r)], [F.p(q.preuve || "")]]), [1700, 2900, 2600, 2438]));
@@ -83,7 +91,7 @@ function document(s) {
       ["Consignes exactes", e.consignes.map(x => F.puce(x))],
       ["Réponses attendues", e.reponses.map(x => F.puce(x))]
     ];
-    if (e.aides && e.aides.length) lignes.push(["Aides prévues", e.aides.map(a => Ffr.p([Ffr.run(a.moment + " : ", { bold: true }), new D.TextRun({ text: a.aide, font: "Arial", rightToLeft: rtl })]))]);
+    if (e.aides && e.aides.length) lignes.push(["Aides prévues", e.aides.map(a => Ffr.p([Ffr.run(a.moment + " : ", { bold: true }), new D.TextRun({ text: a.aide, font: "Arial", rightToLeft: rtl && majoritairementArabe(a.aide) })]))]);
     if (e.retrait) lignes.push(["Retrait de l'aide", e.retrait]);
     enf.push(Ffr.tableau(["", ""], lignes, [2600, W - 2600]));
   });

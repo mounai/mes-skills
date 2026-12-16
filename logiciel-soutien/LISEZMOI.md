@@ -1,0 +1,76 @@
+# Logiciel de soutien scolaire 5AEP / 6AEP
+
+Application hors ligne pour deux enseignants (arabe ; français et mathématiques) et deux groupes
+de soutien (5AEP, 6AEP), 7 h 30 par semaine chacun. Les données de départ sont **fictives** et
+signalées comme telles (bandeau orange, noms suivis de « (fictif) »).
+
+## Lancer le logiciel
+
+Aucune installation n'est nécessaire. Il faut seulement un navigateur récent (Chrome, Edge, Safari ou Firefox).
+
+- **Mac** : double-cliquer sur `Ouvrir le logiciel.command`. La première fois, si macOS bloque
+  le fichier : clic droit → Ouvrir → Ouvrir. On peut aussi double-cliquer directement sur `index.html`.
+- **Windows** : double-cliquer sur `Ouvrir le logiciel.bat` (ou sur `index.html`).
+
+Les données sont enregistrées automatiquement dans le navigateur de l'ordinateur.
+Pour les garder en sécurité ou les passer à l'autre enseignant : **Paramètres → Exporter une sauvegarde**
+(fichier `.json`), puis **Restaurer** sur l'autre ordinateur. Utiliser toujours le même navigateur.
+
+## Parcours d'une séance
+
+1. **Tableau de bord** : choisir l'enseignant en haut à droite ; les séances de la semaine s'affichent avec leurs dates.
+2. **Ouvrir la séance** depuis le tableau de bord ou l'emploi du temps : fiche enseignant complète.
+3. **Projeter** : plein écran, seulement le contenu élève. Touches : → ou Espace (suivant), ← (précédent),
+   **A** (afficher l'aide), **C** (afficher la correction), Échap (quitter).
+   Le PowerPoint modifiable est aussi accessible depuis la fiche (aides et corrections apparaissent au clic).
+4. **Renseigner le cahier-journal** après la séance : il est prérempli (créneau, séance, objectif, étapes, ressources) ;
+   compléter réalisé, difficultés, acquis, suites, et mettre à jour l'évaluation des élèves.
+5. **Cahier-journal** : choisir la période, **Imprimer** (A4, une page par séance, cadre pour les observations,
+   signatures Enseignant / Directeur / Inspecteur et cachet) ou **Exporter en Word**.
+
+## Remplacer les données fictives
+
+- **Élèves** : Groupes et suivi → Importer (CSV ou Excel). Modèle : `ressources/modeles/modele_eleves.xlsx`.
+- **Emploi du temps** : Emploi du temps → Importer, ou saisie créneau par créneau. Modèle : `ressources/modeles/modele_emploi_du_temps.xlsx`.
+  Le total de chaque enseignant et de chaque groupe est comparé à 7 h 30 ; tout écart est signalé en rouge.
+- **Établissement, enseignants, quota** : Paramètres.
+- **Fiches** : chaque fiche se modifie dans le logiciel (bouton « Modifier la fiche ») ; on peut revenir à la version d'origine.
+
+## Contenus fournis
+
+| Niveau | Discipline | Contenu |
+|---|---|---|
+| 5AEP et 6AEP | Français, arabe, maths | Progression de soutien : diagnostic, 7 ou 8 compétences avec activités à 3 niveaux d'aide, évaluations courtes, seuils |
+| 6AEP | Français | Semaine 1 « Mon quartier » d'après vos plans : 6 séances (séance 4 = pilote complète) ; semaine 5 de révision prévue |
+| 5AEP | Français | Pilote : « Le cartable de Yassine » (groupes de sens, repérer et prouver) |
+| 6AEP | Français | Pilote : séance 4 « Demain, nous irons à la poste » (dialogue + lecture) |
+| 5AEP | Arabe | Pilote : « السوق الأسبوعي » (شدة، تنوين، أل ; texte entièrement vocalisé) |
+| 6AEP | Arabe | Pilote : « في مكتبة الحي » (تنغيم، استنتاج ; vocalisation partielle + version vocalisée en aide) |
+| 5AEP | Maths | Pilote : représenter et comparer des fractions (bandes, droite graduée) |
+| 6AEP | Maths | Pilote : calculer un pourcentage d'une quantité |
+
+Chaque séance a : fiche enseignant, support projetable, PowerPoint (`ressources/pptx/`),
+Word avec fiche enseignant + fiche d'exercices élève + corrigé expliqué (`ressources/fiches/`).
+
+**Alignement sur les documents officiels** : seule la séance de maths 6AEP est marquée « vérifiée »
+(cadre de référence CNEE 2022, 6e année, et guide « الدعم الممتد » 2025-2026, consultés).
+Les autres fiches portent la mention **« à vérifier »** : le programme de 5e et les livrets n'ont pas pu être consultés.
+Les références sont listées dans Paramètres.
+
+## Fonctions testées (navigateur Chromium automatisé, données fictives)
+
+- Ajout d'un créneau → écart +0 h 30 signalé ; suppression → retour à 7 h 30 conforme pour les deux enseignants.
+- Ouverture d'une séance depuis le tableau de bord avec sa date et son créneau.
+- Projection plein écran : navigation, aide et correction révélées à la demande, aucune note enseignant affichée ;
+  projection en arabe de droite à gauche.
+- Cahier-journal prérempli (objectif, étapes), saisie des observations et des évaluations, impression A4 (PDF, une page par séance), export Word.
+- Fermeture et réouverture du navigateur : les saisies et le suivi des reprises sont conservés.
+- Import CSV (séparateur « ; ») de 2 élèves et import du modèle Excel d'emploi du temps.
+- Toutes les pages du logiciel s'ouvrent sans erreur.
+- Les 11 PowerPoint et 11 Word ont passé les validateurs de format et ont été contrôlés visuellement.
+
+Non testé ici : ouverture réelle dans PowerPoint ou Word (contrôle fait avec LibreOffice), impression sur imprimante physique, Safari.
+
+## Régénérer les PowerPoint et Word (enseignant ou développeur)
+
+Nécessite Node.js : dans ce dossier, `npm install` puis `npm run supports`.

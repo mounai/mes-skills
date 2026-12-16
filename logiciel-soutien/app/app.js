@@ -297,7 +297,7 @@
     ordre.sort().forEach(function (k) {
       html += "<h2>" + esc(k) + '</h2><div class="grille3">';
       paquets[k].forEach(function (s) {
-      html += '<div class="carte"><div>' + badgeDisc(s.discipline) + '<span class="badge">' + esc(s.niveau) + "</span>" + (s.pilote ? '<span class="badge ok">pilote</span>' : "") + (s._modifiee ? '<span class="badge att">modifiée</span>' : "") + '</div><h3 dir="auto">' + esc(s.titre) + '</h3><p class="muted">' + esc(s.duree) + " min · " + s.diapos.length + " diapositives</p>" +
+      html += '<div class="carte"><div>' + badgeDisc(s.discipline) + '<span class="badge">' + esc(s.niveau) + "</span>" + (s.pilote ? '<span class="badge ok">pilote</span>' : "") + (s._modifiee ? '<span class="badge att">modifiée</span>' : "") + '</div><h3 dir="auto">' + esc(s.titre) + "</h3>" + (s.titreFr ? '<p class="muted">' + esc(s.titreFr) + "</p>" : "") + '<p class="muted">' + esc(s.duree) + " min · " + s.diapos.length + " diapositives</p>" +
         '<a class="btn petit" href="#/seance/' + s.id + '">Fiche</a> <button class="btn sec petit" data-proj="' + s.id + '">Projeter</button> <a class="btn sec petit" href="ressources/pptx/' + s.id + '.pptx" download>PowerPoint</a> <a class="btn sec petit" href="ressources/fiches/' + s.id + '.docx" download>Word</a></div>';
       });
       html += "</div>";
@@ -341,6 +341,7 @@
     }
     if (s.texte) {
       h += '<div class="carte"' + (ar ? ' dir="rtl"' : "") + '><h3>Texte de lecture : <span' + dA + ">" + esc(s.texte.titre) + '</span></h3><div class="texte-lecture' + (ar ? " ar" : "") + '">' + Projection.texteLecture(s.texte.groupesSens) + "</div>" +
+        (s.texte.versionVocalisee ? '<h3>Version entièrement vocalisée (aide, retirée au fil des lectures)</h3><div class="texte-lecture ar">' + esc(s.texte.versionVocalisee) + "</div>" : "") +
         (s.texte.versionAutonome ? '<h3>Version à lire en autonomie</h3><div class="texte-lecture' + (ar ? " ar" : "") + '">' + esc(s.texte.versionAutonome) + "</div>" : "") +
         (s.texte.motsCles ? "<h3>Cartes de mots</h3><div class=\"cartes-mots\">" + s.texte.motsCles.map(function (m) { return "<span>" + esc(m) + "</span>"; }).join("") + "</div>" : "") +
         (s.texte.questions ? '<h3>Questions de compréhension</h3><table dir="' + (ar ? "rtl" : "ltr") + '"><tr><th>Type</th><th>Question</th><th>Réponse attendue</th><th>Justification dans le texte</th></tr>' + s.texte.questions.map(function (q) { return "<tr><td>" + esc(q.type) + "</td><td>" + esc(q.q) + "</td><td>" + esc(q.r) + "</td><td>" + esc(q.preuve || "") + "</td></tr>"; }).join("") + "</table>" : "") + "</div>";

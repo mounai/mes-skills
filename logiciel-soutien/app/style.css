@@ -70,6 +70,7 @@ textarea { width: 100%; min-height: 64px; }
 #projection .p-corps { flex: 1; padding: 3vh 5vw; overflow: auto; display: flex; flex-direction: column; gap: 2.4vh; }
 #projection h1 { font-size: 5.2vh; margin: 0; color: var(--pri); }
 #projection .p-consigne { font-size: 3.6vh; line-height: 1.35; font-weight: bold; }
+#projection[dir="rtl"] h1 { font-size: 6.4vh; } #projection[dir="rtl"] .p-consigne { font-size: 4.4vh; }
 #projection .p-bloc { font-size: 3.4vh; line-height: 1.5; }
 #projection .p-bloc ul { margin: 0; padding-inline-start: 1.2em; }
 #projection .p-bloc li { margin-bottom: 1vh; }
