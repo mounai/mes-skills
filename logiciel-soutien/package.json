@@ -1,0 +1,14 @@
+{
+  "name": "logiciel-soutien-5-6-aep",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Logiciel de soutien scolaire 5AEP/6AEP : application hors ligne (index.html) et générateurs de supports",
+  "scripts": {
+    "supports": "node outils/generer-pptx.js && node outils/generer-docx.js"
+  },
+  "dependencies": {
+    "docx": "^9.5.0",
+    "jszip": "^3.10.1",
+    "pptxgenjs": "^4.0.1"
+  }
+}

@@ -112,7 +112,7 @@ async function genererSeance(s) {
   fs.mkdirSync(SORTIE, { recursive: true });
   const fichier = path.join(SORTIE, s.id + ".pptx");
   await pres.writeFile({ fileName: fichier });
-  const { applyTheme } = require(path.join(process.env.PPTX_SKILL || "", "scripts/apply_theme.js"));
+  const { applyTheme } = require("./apply_theme.js");
   await applyTheme(fichier, THEME);
   await ajouterAnimations(fichier, animations);
   return fichier;
