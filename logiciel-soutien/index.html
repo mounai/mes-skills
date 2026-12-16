@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Soutien scolaire 5AEP · 6AEP</title>
+  <link rel="stylesheet" href="app/style.css">
+</head>
+<body>
+  <header class="barre">
+    <div class="marque">Soutien <span>5AEP · 6AEP</span></div>
+    <nav id="menu">
+      <a href="#/tableau" data-r="tableau">Tableau de bord</a>
+      <a href="#/emploi" data-r="emploi">Emploi du temps</a>
+      <a href="#/groupes" data-r="groupes">Groupes et suivi</a>
+      <a href="#/programme" data-r="programme">Programme</a>
+      <a href="#/seances" data-r="seances">Séances et ressources</a>
+      <a href="#/journal" data-r="journal">Cahier-journal</a>
+      <a href="#/parametres" data-r="parametres">Paramètres</a>
+    </nav>
+    <label class="choix-ens">Enseignant
+      <select id="ens-actif"></select>
+    </label>
+  </header>
+  <div id="bandeau-fictif" class="bandeau" hidden>Données fictives de démonstration. Remplacez-les par vos listes et votre emploi du temps (Groupes et Emploi du temps → Importer).</div>
+  <main id="vue"></main>
+  <div id="projection" hidden></div>
+  <div id="impression"></div>
+  <div id="toast" hidden></div>
+
+  <script src="vendor/xlsx.full.min.js"></script>
+  <script src="vendor/docx.iife.js"></script>
+  <script src="data/referentiel.js"></script>
+  <script src="data/seances.js"></script>
+  <script src="data/fictif.js"></script>
+  <script src="app/store.js"></script>
+  <script src="app/import.js"></script>
+  <script src="app/projection.js"></script>
+  <script src="app/journal.js"></script>
+  <script src="app/app.js"></script>
+</body>
+</html>
