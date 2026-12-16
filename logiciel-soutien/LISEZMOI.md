@@ -6,11 +6,19 @@ signalées comme telles (bandeau orange, noms suivis de « (fictif) »).
 
 ## Lancer le logiciel
 
-Aucune installation n'est nécessaire. Il faut seulement un navigateur récent (Chrome, Edge, Safari ou Firefox).
+Le logiciel est une **application de bureau** (fenêtre à part, sans navigateur).
 
-- **Mac** : double-cliquer sur `Ouvrir le logiciel.command`. La première fois, si macOS bloque
-  le fichier : clic droit → Ouvrir → Ouvrir. On peut aussi double-cliquer directement sur `index.html`.
-- **Windows** : double-cliquer sur `Logiciel de soutien.exe` (fichier unique, à copier où l'on veut). Il installe le logiciel dans le dossier de l'utilisateur (`%LOCALAPPDATA%\LogicielSoutien`) et l'ouvre dans le navigateur par défaut. Les données saisies sont conservées d'une ouverture à l'autre. Au premier lancement, Windows peut afficher « Windows a protégé votre ordinateur » : cliquer sur « Informations complémentaires » puis « Exécuter quand même ». Sans le .exe : double-cliquer sur `Ouvrir le logiciel.bat` ou `index.html`.
+- **Mac (Apple Silicon)** : ouvrir le dossier `Soutien scolaire - Mac`, puis double-cliquer sur
+  `Installer sur le Mac.command`. Il copie « Soutien scolaire » dans Applications et l'ouvre.
+  Si macOS bloque le fichier la première fois : clic droit → Ouvrir → Ouvrir.
+  Ensuite, lancer « Soutien scolaire » depuis le Launchpad ou le dossier Applications.
+- **Windows** : ouvrir le dossier `Soutien scolaire - Windows` et double-cliquer sur `Soutien scolaire.exe`
+  (garder tout le dossier ensemble). Si Windows affiche « Windows a protégé votre ordinateur » :
+  « Informations complémentaires » puis « Exécuter quand même ».
+- Sans installation : double-cliquer sur `index.html` (navigateur).
+
+Dans l'application, les boutons **PowerPoint** et **Word** ouvrent directement le fichier ; une copie
+modifiable est placée dans `Documents/Soutien scolaire/`.
 
 Les données sont enregistrées automatiquement dans le navigateur de l'ordinateur.
 Pour les garder en sécurité ou les passer à l'autre enseignant : **Paramètres → Exporter une sauvegarde**
@@ -66,7 +74,8 @@ Les références sont listées dans Paramètres.
 - Cahier-journal prérempli (objectif, étapes), saisie des observations et des évaluations, impression A4 (PDF, une page par séance), export Word.
 - Fermeture et réouverture du navigateur : les saisies et le suivi des reprises sont conservés.
 - Import CSV (séparateur « ; ») de 2 élèves et import du modèle Excel d'emploi du temps.
-- Toutes les pages du logiciel s'ouvrent sans erreur.
+- Toutes les pages du logiciel s'ouvrent sans erreur (nouvelle interface animée).
+- Application de bureau : ouverture, données conservées après fermeture, ouverture d'un PowerPoint depuis la fiche.
 - Les 11 PowerPoint et 11 Word ont passé les validateurs de format et ont été contrôlés visuellement.
 
 Non testé ici : ouverture réelle dans PowerPoint ou Word (contrôle fait avec LibreOffice), impression sur imprimante physique, Safari.
@@ -74,4 +83,4 @@ Non testé ici : ouverture réelle dans PowerPoint ou Word (contrôle fait avec 
 ## Régénérer les PowerPoint et Word (enseignant ou développeur)
 
 Nécessite Node.js : dans ce dossier, `npm install` puis `npm run supports`.
-Pour reconstruire le .exe Windows (nécessite Go) : `outils/lanceur-windows/construire.sh`.
+Pour reconstruire les applications Mac et Windows : `node bureau/construire.js` (résultat dans `dist/`).

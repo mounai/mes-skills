@@ -527,6 +527,13 @@
     $$("main table").forEach(function (t) { if (!t.parentNode.classList.contains("tab-wrap")) { var w = document.createElement("div"); w.className = "tab-wrap"; t.parentNode.insertBefore(w, t); w.appendChild(t); } });
   }
   $$("#menu a").forEach(function (a) { a.insertAdjacentHTML("afterbegin", ico(a.getAttribute("data-i"))); });
+  /* Dans l'application de bureau : PowerPoint, Word et modèles s'ouvrent directement dans le bon logiciel. */
+  if (window.bureau) document.addEventListener("click", function (ev) {
+    var a = ev.target.closest && ev.target.closest('a[href^="ressources/"]');
+    if (!a) return;
+    ev.preventDefault();
+    window.bureau.ouvrir(decodeURI(a.getAttribute("href"))).then(function (r) { toast(/Soutien scolaire/.test(r) ? "Ouverture du fichier (copie dans Documents › Soutien scolaire)" : "Ouverture impossible : " + r); });
+  });
   (function () {
     var ea = document.getElementById("ecran-accueil");
     if (!ea) return;
