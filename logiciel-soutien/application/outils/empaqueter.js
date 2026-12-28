@@ -1,0 +1,3 @@
+/* node empaqueter.js <appli assemblée> <sortie> <cible…>   cibles : darwin-arm64 darwin-x64 win32-x64 */
+const { packager } = require('@electron/packager'), path = require('path'), [, , dir, out, ...c] = process.argv, B = path.join(__dirname, '../bureau');
+(async () => { for (const x of c) { const [platform, arch] = x.split('-'); console.log((await packager({ dir, out, platform, arch, overwrite: false, name: 'Soutien scolaire', appBundleId: 'ma.soutien.scolaire', appCategoryType: 'public.app-category.education', icon: platform === 'darwin' ? B + '/icone.icns' : undefined, electronVersion: '33.4.11', prune: false, asar: false, appCopyright: 'École ELHOUAOUES' })).join()); } })().catch(e => { console.error(e); process.exit(1); });

@@ -43,4 +43,4 @@ async function ecrire(f, kids, pied, titre) {
   for (const n of Object.keys(z.files)) if (!z.files[n].dir) q.file(n, await z.files[n].async('uint8array'), { createFolders: false });
   fs.writeFileSync(f, await q.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' }));
 }
-module.exports = { D, W, NOB, bd, none, run, p, li, cell, table, larg, grille, sp, lignes, h1, h2, cahier, ecrire, AlignmentType, VerticalAlign, isAr };
+module.exports = { RUB, D, W, NOB, bd, none, run, p, li, cell, table, larg, grille, sp, lignes, h1, h2, cahier, ecrire, AlignmentType, VerticalAlign, isAr };
