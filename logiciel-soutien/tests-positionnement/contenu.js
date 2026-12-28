@@ -83,4 +83,5 @@ const ma = {
   graphe:{t:"Livres empruntés à la bibliothèque",ta:"الْكُتُبُ الْمُعَارَةُ مِنَ الْمَكْتَبَةِ",d:[["Lundi",15],["Mardi",25],["Mercredi",10],["Jeudi",30]],q:[["Combien de livres a-t-on empruntés mardi ?","كَمْ كِتَابًا أُعِيرَ يَوْمَ الثُّلَاثَاءِ؟","25 livres"],["Quel jour a-t-on emprunté le moins de livres ?","فِي أَيِّ يَوْمٍ أُعِيرَ أَقَلُّ عَدَدٍ مِنَ الْكُتُبِ؟","mercredi"],["Combien de livres de plus jeudi que lundi ?","بِكَمْ يَزِيدُ عَدَدُ كُتُبِ الْخَمِيسِ عَلَى الِاثْنَيْنِ؟","15 livres"],["Combien de livres en tout ?","كَمْ كِتَابًا فِي الْمَجْمُوعِ؟","80 livres"]]},
   pb:[["Hind achète 5 stylos. Un stylo coûte 7 DH. Combien paie-t-elle ?","اشْتَرَتْ هِنْدٌ 5 أَقْلَامٍ. ثَمَنُ الْقَلَمِ الْوَاحِدِ 7 دَرَاهِمَ. كَمْ سَتُؤَدِّي؟","5 × 7 = 35","35 DH"],["Yassine a 100 DH. Il achète un ballon à 46 DH et une gourde à 29 DH. Combien lui reste-t-il ?","لَدَى يَاسِينَ 100 دِرْهَمٍ. اشْتَرَى كُرَةً بِـ 46 دِرْهَمًا وَقَارُورَةً بِـ 29 دِرْهَمًا. كَمْ بَقِيَ لَهُ؟","46 + 29 = 75 ; 100 − 75 = 25","25 DH"]] }
 };
+const C = require('./version-c.js'); fr.C = C.fr; ar.C = C.ar; ma.C = C.ma;
 module.exports = { fr, ar, ma };

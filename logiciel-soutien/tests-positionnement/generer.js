@@ -29,7 +29,7 @@ const dots=(n,rtl,h=520)=>table([W],Array.from({length:n},()=>[cell('',W,{border
 function lignage(n){const rows=[];for(let i=0;i<n;i++)rows.push(['x',dash,none],['y',none,line]);
  return new Table({width:{size:W,type:WidthType.DXA},columnWidths:[W],borders:NOB,rows:rows.flatMap(([k,t,b])=>{const r=(h,bb)=>new TableRow({cantSplit:true,height:{value:h,rule:HeightRule.EXACT},children:[new TableCell({width:{size:W,type:WidthType.DXA},borders:bb,children:[new Paragraph({children:[],spacing:{line:60,lineRule:'exact'}})]})]});
   return k==='x'?[r(300,{top:none,left:none,right:none,bottom:dash})]:[r(230,{top:none,left:none,right:none,bottom:line})];})});}
-function entete(T){const r=T.rtl;const L=r?{t:'رائز التموضع',n:'الاسم الكامل',g:'الفوج',d:'التاريخ',m:'المادة',dur:'المدة',e:'مدرسة ELHOUAOUES',y:'السنة الدراسية 2026-2027'}:{t:'Test de positionnement',n:'Nom et prénom',g:'Groupe',d:'Date',m:'Discipline',dur:'Durée',e:'École ELHOUAOUES',y:'Année scolaire 2026-2027'};
+function entete(T){const r=T.rtl;const L=r?{t:T.titre||'رائز التموضع',n:'الاسم الكامل',g:'الفوج',d:'التاريخ',m:'المادة',dur:'المدة',e:'مدرسة ELHOUAOUES',y:'السنة الدراسية 2026-2027'}:{t:T.titre||'Test de positionnement',n:'Nom et prénom',g:'Groupe',d:'Date',m:'Discipline',dur:'Durée',e:'École ELHOUAOUES',y:'Année scolaire 2026-2027'};
  const a=Math.floor(W/2);return [table([a,W-a],[[cell(L.e,a,{borders:NOB,size:20,bold:true,rtl:r}),cell(L.y,W-a,{borders:NOB,size:20,rtl:r,align:r?AlignmentType.END:AlignmentType.END})]],{borders:NOB,rtl:r}),
  p(`${L.t} · ${T.nom}`,{bold:true,size:32,align:AlignmentType.CENTER,before:60,after:100,rtl:r}),
  table([a+1200,W-a-1200],[[cell(`${L.n} : …………………………………………`,a+1200,{size:24,rtl:r}),cell(`${L.g} : ${T.g}`,W-a-1200,{size:24,rtl:r})],[cell(`${L.d} : ……… / ……… / …………`,a+1200,{size:24,rtl:r}),cell(`${L.dur} : ${r?'90 دقيقة':'90 min'}`,W-a-1200,{size:24,rtl:r})]],{rtl:r}),sp(100)];}
@@ -71,7 +71,7 @@ const h=(s,r,l=1)=>p(s,{rtl:r,bold:true,size:l===1?27:23,color:'1F4E66',before:1
 const li=(s,r)=>new Paragraph({children:[run(s,{size:21,rtl:r})],bidirectional:r||undefined,numbering:{reference:'b',level:0},spacing:{after:50}});
 function dossier(t,T){const r=T.rtl,k=[],G=(ws,d,o={})=>grid(ws.map(x=>Math.floor(W*x)),d,{rtl:r,...o});
  k.push(p(r?'مدرسة ELHOUAOUES · المديرية الإقليمية بوزان · السنة الدراسية 2026-2027':'École ELHOUAOUES · Direction provinciale d\'Ouezzane · Année scolaire 2026-2027',{size:19,rtl:r,align:AlignmentType.CENTER}),
- p(r?`رائز التموضع: دليل الأستاذ · ${T.nom} · ${T.g}`:`Test de positionnement : dossier de l'enseignant · ${T.nom} · ${T.g}`,{size:30,bold:true,rtl:r,align:AlignmentType.CENTER,before:80,after:120}),
+ p(r?`${T.titre||'رائز التموضع'}: دليل الأستاذ · ${T.nom} · ${T.g}`:`${T.titre||'Test de positionnement'} : dossier de l'enseignant · ${T.nom} · ${T.g}`,{size:30,bold:true,rtl:r,align:AlignmentType.CENTER,before:80,after:120}),
  G([.25,.25,.25,.25],T.id,{size:20}),
  h(r?'1. الكفايات وسلم التنقيط':'1. Compétences évaluées et barème',r),G(T.cw,T.comp),
  h(r?'2. سير الحصة (90 دقيقة)':'2. Déroulement (90 minutes)',r),G([.13,.52,.35],T.der),
@@ -125,15 +125,20 @@ function save(name,kids,T,foot){const doc=new D.Document({creator:'GHAZZAZ Abdel
  numbering:{config:[{reference:'b',levels:[{level:0,format:D.LevelFormat.BULLET,text:'•',style:{paragraph:{indent:{left:400,hanging:240}}}}]}]},
  sections:[{properties:{page:{size:{width:11906,height:16838},margin:{top:700,bottom:750,left:850,right:850,footer:350,header:350}}},footers:{default:new Footer({children:[new Paragraph({alignment:AlignmentType.CENTER,bidirectional:T.rtl||undefined,children:[run(foot+'  ·  ',{size:16,rtl:T.rtl}),new TextRun({children:[PageNumber.CURRENT],size:16,font:FONT}),new TextRun({text:' / ',size:16,font:FONT}),new TextRun({children:[PageNumber.TOTAL_PAGES],size:16,font:FONT})]})]})},children:kids}]});
  return D.Packer.toBuffer(doc).then(b=>fs.writeFileSync(path.join(out,name+'.docx'),b));}
-(async()=>{const cr={fr1:'Lundi, 13:00-14:30',fr2:'Dimanche, 09:00-12:15',ar2:'الاثنين، 13:00-14:30',ar1:'الخميس، 13:00-14:30',ma2:'Jeudi, 13:00-14:30',ma1:'Samedi, 13:00-14:30'};
- for(const [v,g] of [['A',1],['B',2]]){
-  const F={rtl:false,nom:'Français',g:`Groupe ${g}`};const idf=(m,c)=>[['Enseignant','Créneau (emploi du temps)','Niveau de référence','Version'],['GHAZZAZ Abdelmounaim',c,'5AEP',`${v} (groupe ${g})`]];
+/* Usage : node generer.js <dossier> [intermediaire|final]. Sans second argument : tests de positionnement. */
+const EP={intermediaire:{fr:'Bilan intermédiaire',ar:'التقويم المرحلي',g:[['B',1],['A',2]],cr:'inter'},final:{fr:'Bilan final',ar:'التقويم النهائي',g:[['C',1],['C',2]],cr:'final'}}[process.argv[3]];
+function creneauxBilan(){const J=['Dimanche','Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi'],A=['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'],N=process.argv[3]==='final'?{fr:27,ma:19,ar:46}:{fr:13,ma:10,ar:23},c={};
+ for(const s of require('../programme/calendrier').construire().seances)if(s.phase==='programme'&&s.numero===N[s.disc])c[s.disc+s.groupe]=`${(s.disc==='ar'?A:J)[s.jour]}${s.disc==='ar'?'،':','} ${s.debut}-${s.fin}`;return c;}
+const V=(v,ar)=>ar?{A:'أ',B:'ب',C:'ج'}[v]:v;
+(async()=>{const cr=EP?creneauxBilan():{fr1:'Lundi, 13:00-14:30',fr2:'Dimanche, 09:00-12:15',ar2:'الاثنين، 13:00-14:30',ar1:'الخميس، 13:00-14:30',ma2:'Jeudi, 13:00-14:30',ma1:'Samedi, 13:00-14:30'};
+ for(const [v,g] of EP?EP.g:[['A',1],['B',2]]){
+  const F={titre:EP&&EP.fr,rtl:false,nom:'Français',g:`Groupe ${g}`};const idf=(m,c)=>[['Enseignant','Créneau (emploi du temps)','Niveau de référence','Version'],['GHAZZAZ Abdelmounaim',c,'5AEP',`${v} (groupe ${g})`]];
   await save(`Français - groupe ${g} - cahier élève`,cahierLangue(C.fr[v],{...F,g}),F,`Français, groupe ${g}`);
   await save(`Français - groupe ${g} - dossier enseignant`,lang(C.fr[v],{...F,id:idf('fr',cr['fr'+g])}),F,`Dossier de l'enseignant, français, groupe ${g}`);
-  const A={rtl:true,nom:'اللغة العربية',g:`الفوج ${g}`};
+  const A={titre:EP&&EP.ar,rtl:true,nom:'اللغة العربية',g:`الفوج ${g}`};
   await save(`Arabe - groupe ${g} - cahier élève`,cahierLangue(C.ar[v],{...A,g:String(g)}),A,`اللغة العربية، الفوج ${g}`);
-  await save(`Arabe - groupe ${g} - dossier enseignant`,lang(C.ar[v],{...A,id:[['الأستاذ','الحصة (استعمال الزمن)','المستوى المرجعي','الصيغة'],['Mohamed Elmehdaoui',cr['ar'+g],'الخامس ابتدائي',`${v==='A'?'أ':'ب'} (الفوج ${g})`]]}),A,`دليل الأستاذ، اللغة العربية، الفوج ${g}`);
-  const M={rtl:false,nom:'Mathématiques',g:`Groupe ${g}`};
+  await save(`Arabe - groupe ${g} - dossier enseignant`,lang(C.ar[v],{...A,id:[['الأستاذ','الحصة (استعمال الزمن)','المستوى المرجعي','الصيغة'],['Mohamed Elmehdaoui',cr['ar'+g],'الخامس ابتدائي',`${V(v,1)} (الفوج ${g})`]]}),A,`دليل الأستاذ، اللغة العربية، الفوج ${g}`);
+  const M={titre:EP&&EP.fr,rtl:false,nom:'Mathématiques',g:`Groupe ${g}`};
   await save(`Mathématiques - groupe ${g} - cahier élève`,cahierMaths(C.ma[v],{...M,g},v),M,`Mathématiques, groupe ${g}`);
   await save(`Mathématiques - groupe ${g} - dossier enseignant`,mathsD(C.ma[v],{...M,id:idf('ma',cr['ma'+g])}),M,`Dossier de l'enseignant, mathématiques, groupe ${g}`);
  }})();

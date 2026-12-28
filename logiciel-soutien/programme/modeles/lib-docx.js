@@ -30,7 +30,7 @@ function cahier(S) {
   k.push(bloc([[L.dom, S.domaine], [L.comp, S.competences], [L.obj, S.objectifs], [L.pre, S.prerequis], [L.dif, S.difficultes]]), h2(L.der, { rtl: r, color: S.color }));
   const c = [.17, .33, .3, .2];
   k.push(grille(c, [[L.et2, L.aens, L.aapp, L.mod + (r ? ' و' + L.sup : ' et supports')], ...S.deroulement], { rtl: r, fill: F, va: VerticalAlign.TOP, cell: { size: r ? 16 : 18 } }), sp(80));
-  k.push(bloc([[L.sup, S.supports], [L.diff, S.differenciation], [L.ev, S.evaluation], [L.rem, S.remediation], [L.jus, S.justification]]), h2(L.obs, { rtl: r, color: S.color }), lignes(r ? 2 : 3), sp(100));
+  if (S.coupe) k.push(p('', { saut: true, after: 0 })); k.push(bloc([[L.sup, S.supports], [L.diff, S.differenciation], [L.ev, S.evaluation], [L.rem, S.remediation], [L.jus, S.justification]]), h2(L.obs, { rtl: r, color: S.color }), lignes(r ? 2 : 3), sp(100));
   const m = larg([1, 1]); k.push(table(m, [[lab(L.sig, m[0]), lab(L.visa, m[1])], [cell('', m[0]), cell('', m[1])]], { rtl: r, h: [300, r ? 750 : 900] }));
   return k;
 }

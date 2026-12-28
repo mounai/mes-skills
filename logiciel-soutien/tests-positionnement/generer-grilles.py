@@ -6,7 +6,8 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.pagebreak import Break
 from openpyxl.worksheet.page import PageMargins
 from openpyxl.formatting.rule import CellIsRule
-src,out=sys.argv[1:3]
+src,out=sys.argv[1:3];ep=sys.argv[3] if len(sys.argv)>3 else ''
+TF={'intermediaire':'Bilan intermédiaire','final':'Bilan final'}.get(ep,'Test de positionnement');TA={'intermediaire':'التقويم المرحلي','final':'التقويم النهائي'}.get(ep,'رائز التموضع')
 def eleves(g,ar):
     """Noms en caractères arabes pour l'arabe, latins pour le français et les mathématiques."""
     ws=openpyxl.load_workbook(glob.glob(f"{src}/Correspondance*")[0]).worksheets[0]
@@ -98,11 +99,11 @@ def aide(wb,lignes,ar):
             x=ws.cell(i,j,c);x.font=Font(name=F,size=14 if i==1 else 11,bold=i==1);x.alignment=Alignment(wrap_text=j==1 and len(l)==1 and i>1,vertical="top",readingOrder=2 if ar else 0)
     ws.column_dimensions["A"].width=95
 wb=openpyxl.Workbook()
-aide(wb,[["Grilles de saisie des tests de positionnement"],["1. Choisir l'onglet de la discipline et du groupe."],["2. Pour chaque élève, choisir P (présent) ou A (absent), puis saisir les points de chaque exercice dans les cases jaunes."],["3. Une valeur au-dessus du maximum est refusée. Les taux et les niveaux se calculent seuls."],["4. Seuils : Acquis à partir de 80 %, En cours de 50 à 79 %, Non acquis sous 50 % (choix local à faire valider par l'inspecteur)."],["5. Les codes d'erreur sont expliqués dans le dossier de l'enseignant, partie 8."],["Exemple de ligne (élève fictif) : P ; 4 ; 3 ; 4 ; 7 ; 2 ; 1 ; 3 ; 3 ; 1 ; 4 ; 3 ; 2 ; 2 ; 3 donne 42 points sur 60, soit 70 %."]],False)
-for g in(1,2):feuille(wb,f"Français G{g}",f"Français · Groupe {g} · Test de positionnement · Enseignant : GHAZZAZ Abdelmounaim",FR,CF,GL,eleves(g,False),["L1","L2","L3","C1","C2","E1","E2","O1"],False,True,"")
-for g in(1,2):feuille(wb,f"Maths G{g}",f"Mathématiques · Groupe {g} · Test de positionnement · Enseignant : GHAZZAZ Abdelmounaim",MA,CM,GM,eleves(g,False),["N1","M1","P1","P2","F1","D1","G1","R1"],False,False,"")
+aide(wb,[["Grilles de saisie · "+TF],["1. Choisir l'onglet de la discipline et du groupe."],["2. Pour chaque élève, choisir P (présent) ou A (absent), puis saisir les points de chaque exercice dans les cases jaunes."],["3. Une valeur au-dessus du maximum est refusée. Les taux et les niveaux se calculent seuls."],["4. Seuils : Acquis à partir de 80 %, En cours de 50 à 79 %, Non acquis sous 50 % (choix local à faire valider par l'inspecteur)."],["5. Les codes d'erreur sont expliqués dans le dossier de l'enseignant, partie 8."],["Exemple de ligne (élève fictif) : P ; 4 ; 3 ; 4 ; 7 ; 2 ; 1 ; 3 ; 3 ; 1 ; 4 ; 3 ; 2 ; 2 ; 3 donne 42 points sur 60, soit 70 %."]],False)
+for g in(1,2):feuille(wb,f"Français G{g}",f"Français · Groupe {g} · {TF} · Enseignant : GHAZZAZ Abdelmounaim",FR,CF,GL,eleves(g,False),["L1","L2","L3","C1","C2","E1","E2","O1"],False,True,"")
+for g in(1,2):feuille(wb,f"Maths G{g}",f"Mathématiques · Groupe {g} · {TF} · Enseignant : GHAZZAZ Abdelmounaim",MA,CM,GM,eleves(g,False),["N1","M1","P1","P2","F1","D1","G1","R1"],False,False,"")
 wb.save(out+"/Grilles de saisie - français et maths.xlsx")
 wb=openpyxl.Workbook()
-aide(wb,[["شبكات تفريغ نتائج رائز التموضع"],["1. اختر ورقة الفوج."],["2. اختر لكل متعلم ح (حاضر) أو غ (غائب)، ثم أدخل نقط كل تمرين في الخانات الصفراء."],["3. لا تقبل الخانة نقطة أكبر من القصوى. تحسب النسب والمستويات تلقائيا."],["4. العتبات: متحكم ابتداء من 80 %، في طور التحكم من 50 إلى 79 %، غير متحكم أقل من 50 % (اختيار محلي يصادق عليه المفتش)."],["5. رموز الأخطاء مشروحة في دليل الأستاذ، الجزء 8."],["مثال (متعلم وهمي): ح ؛ 4 ؛ 3 ؛ 4 ؛ 7 ؛ 2 ؛ 1 ؛ 3 ؛ 3 ؛ 1 ؛ 4 ؛ 3 ؛ 2 ؛ 2 ؛ 3 يعطي 42 نقطة من 60، أي 70 %."]],True)
-for g in(1,2):feuille(wb,f"الفوج {g}",f"اللغة العربية · الفوج {g} · رائز التموضع · الأستاذ: Mohamed Elmehdaoui",AR,CA,GL,eleves(g,True),["ق1","ق2","ق3","ف1","ف2","ك1","ك2","ش1"],True,True,"")
+aide(wb,[["شبكات تفريغ النتائج · "+TA],["1. اختر ورقة الفوج."],["2. اختر لكل متعلم ح (حاضر) أو غ (غائب)، ثم أدخل نقط كل تمرين في الخانات الصفراء."],["3. لا تقبل الخانة نقطة أكبر من القصوى. تحسب النسب والمستويات تلقائيا."],["4. العتبات: متحكم ابتداء من 80 %، في طور التحكم من 50 إلى 79 %، غير متحكم أقل من 50 % (اختيار محلي يصادق عليه المفتش)."],["5. رموز الأخطاء مشروحة في دليل الأستاذ، الجزء 8."],["مثال (متعلم وهمي): ح ؛ 4 ؛ 3 ؛ 4 ؛ 7 ؛ 2 ؛ 1 ؛ 3 ؛ 3 ؛ 1 ؛ 4 ؛ 3 ؛ 2 ؛ 2 ؛ 3 يعطي 42 نقطة من 60، أي 70 %."]],True)
+for g in(1,2):feuille(wb,f"الفوج {g}",f"اللغة العربية · الفوج {g} · {TA} · الأستاذ: Mohamed Elmehdaoui",AR,CA,GL,eleves(g,True),["ق1","ق2","ق3","ف1","ف2","ك1","ك2","ش1"],True,True,"")
 wb.save(out+"/Grilles de saisie - arabe.xlsx")

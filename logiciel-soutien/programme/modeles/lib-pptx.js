@@ -14,7 +14,7 @@ function nouveau(disc, titre, pied, rtl) {
   const p = new PptxGen(); p.layout = 'LAYOUT_WIDE'; p.title = titre; p.author = 'GHAZZAZ Abdelmounaim'; p.theme = { headFontFace: 'Arial', bodyFontFace: 'Arial' };
   const S = p.SchemeColor;
   p.defineSlideMaster({ title: 'Couverture', background: { color: S.text2 }, objects: [
-    { placeholder: { options: { name: 'title', type: 'title', x: .8, y: 1.7, w: 11.7, h: 1.5, fontSize: 48, bold: true, color: S.background1, align: rtl ? 'right' : 'left', valign: 'middle' }, text: '' } } ] });
+    { placeholder: { options: { name: 'title', type: 'title', x: rtl ? 4.13 : .8, y: 1.5, w: 8.4, h: 1.8, fontSize: 40, margin: 0, bold: true, color: S.background1, align: rtl ? 'right' : 'left', valign: 'middle' }, text: '' } } ] });
   p.defineSlideMaster({ title: 'Seance', background: { color: S.background1 }, objects: [
     { placeholder: { options: { name: 'title', type: 'title', x: rtl ? 4 : .6, y: .35, w: 8.7, h: .9, fontSize: 36, bold: true, color: S.text2, align: rtl ? 'right' : 'left', valign: 'middle', margin: 0 }, text: '' } },
     { text: { text: pied, options: { x: .6, y: 7.02, w: 9, h: .3, fontSize: 11, color: S.accent6, margin: 0 } } } ],

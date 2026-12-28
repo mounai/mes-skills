@@ -14,7 +14,7 @@ async function construire(d, Z) {
   const A = Z.p !== 'B' && Z.p !== 'C', t = (s, n, tx, x, y, w, h, o) => D.t(s, n, tx, X(x, w), y, w, h, o), b = (s, n, tx, x, y, w, h, o) => D.b(s, n, tx, X(x, w), y, w, h, o);
   const F = (fr, a) => ar ? a : fr, phase = ar && !A ? 'ب' : 'أ', liste = l => l.join(ar ? '، ' : ', ');
   let s = D.slide(Z.t, null, N(F('Je projette cette page pendant l\'installation et je fais l\'appel.', 'أعرض هذه الشريحة أثناء الدخول وأسجل الحضور.'), F(`De quoi va-t-on parler ? Que vous rappelle le titre « ${Z.t} » ?`, `ماذا يذكركم العنوان « ${Z.t} »؟`), F('Un souvenir, une idée ou un mot en lien avec le titre.', 'كلمة أو ذكرى مرتبطة بالعنوان.'), F('Un élève n\'ose pas parler : lui proposer deux mots au choix.', 'متعلم خجول: أقترح عليه كلمتين ليختار.'), F('Aucun clic sur cette page.', 'لا نقرة في هذه الشريحة.')), 'Couverture');
-  t(s, 'Acte ou objet', F(Z.acte, A ? 'القراءة والخط' : `الفهم والتعبير · ${Z.lt}`), .8, 3.4, 11.7, .9, { fontSize: 32, ...B1 }); t(s, 'Séance', `${L.disc} · ${L.seance} ${Z.n}${ar && Z.p !== 'C' ? ' (' + phase + ')' : ''} · ${L.min}`, .8, 6.3, 9, .5, { fontSize: 20, color: S.background2 });
+  t(s, 'Acte ou objet', F(Z.acte, A ? 'القراءة والخط' : `الفهم والتعبير · ${Z.lt}`), .8, 3.4, 8.4, .9, { fontSize: 32, ...B1 }); t(s, 'Séance', `${L.disc} · ${L.seance} ${Z.n}${ar && Z.p !== 'C' ? ' (' + phase + ')' : ''} · ${L.min}`, .8, 6.3, 9, .5, { fontSize: 20, color: S.background2 });
   const ic = ar ? IC.ar[Z.u <= 17 ? Z.u - 1 : Z.u - 2] : IC.fr[Z.n - 1]; await D.icone(s, ic, ar ? .9 : 9.4, 1.6, 3);
   // lecture éclair
   const M = Z.mots.slice(0, 8);
