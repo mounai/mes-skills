@@ -139,7 +139,7 @@ class Diapo:
             if interl: p.line_spacing = interl
             runs = para if isinstance(para, (list, tuple)) and not isinstance(para, str) else [para]; brut = []
             for r in runs:
-                t, o = (r, {}) if isinstance(r, str) else (r[0], r[1]); z = p.add_run(); z.text = t; f = z.font; f.size = Pt(o.get('pt', pt)); f.bold = o.get('gras', gras); f.italic = o.get('ital') or None
+                t, o = (r, {}) if isinstance(r, str) else (r[0], r[1]); z = p.add_run(); t = re.sub(r' ([?!:;»])', '\u00a0\\1', t).replace('« ', '«\u00a0'); z.text = t; f = z.font; f.size = Pt(o.get('pt', pt)); f.bold = o.get('gras', gras); f.italic = o.get('ital') or None
                 f.color.rgb = RGBColor.from_string(o.get('coul', coul)); z._r.get_or_add_rPr().set('lang', 'fr-FR')
                 if titre or o.get('titre'): f.name = TITRE
                 if o.get('sou'): f.underline = True
