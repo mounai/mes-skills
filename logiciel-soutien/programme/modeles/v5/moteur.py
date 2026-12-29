@@ -96,10 +96,10 @@ class Deck:
 ALG = {'g': PP_ALIGN.LEFT, 'c': PP_ALIGN.CENTER, 'd': PP_ALIGN.RIGHT}; ANC = {'h': MSO_ANCHOR.TOP, 'm': MSO_ANCHOR.MIDDLE, 'b': MSO_ANCHOR.BOTTOM}
 
 class Diapo:
-    def __init__(self, deck, titre=None, etape=None, consigne=None, numero=None, cachee=False, minutes=None, activite=None, nu=False):
+    def __init__(self, deck, titre=None, etape=None, consigne=None, numero=None, cachee=False, minutes=None, activite=None, nu=False, fluide=False):
         self.deck, self.titre, self.etape, self.minutes, self.activite, self.cachee = deck, titre, etape, minutes, activite, cachee
         self.num = numero or len(deck.diapos) + 1; self.s = deck.p.slides.add_slide(deck.lay); self.alertes = []
-        self.clics = [dict(eff=[], fais='La diapositive s\'affiche.', dis='', rep='', auto=True)]; self.interactifs = []; self.grp = {}; self.sons = None
+        self.clics = [dict(eff=[], fais='La diapositive s\'affiche.', dis='', rep='', auto=True)]; self.interactifs = []; self.grp = {}; self.sons = None; self.videos = []; self.fluide = fluide
         t = self.s.shapes.title; t.text_frame.text = titre or ''; b = t.text_frame._txBody.bodyPr
         for a in ('lIns', 'rIns', 'tIns', 'bIns'): b.set(a, '0')
         b.set('anchor', 'ctr'); [b.remove(c) for c in list(b)]; etree.SubElement(b, qn('a:noAutofit'))
@@ -238,6 +238,18 @@ class Diapo:
         fin = d0 + sec * 1000; stop = self.image('p-cloche', cx - q * .55, cy - q * .55, q * 1.1, q * 1.1, 'Cloche : le temps est fini', 'Cloche'); self.entre(stop, 'zoom', fin, 300, son=son, ou=ou); obj += [stop]
         self.dernier_chrono = obj; return fin + 300
 
+    # ---- vidéos (Manim), intégrées au fichier
+    def video(self, base, x, y, w, h, alt):
+        """base.mp4, base-debut.png, base-fin.png. L'image de départ prolonge la vidéo précédente ; rien ne bouge avant le clic."""
+        if self.deck.etats: a = self.image(base + '-debut.png', x, y, w, h, alt); a._fin = self.image(base + '-fin.png', x, y, w, h, alt); self._finv = a._fin; return a
+        sh = self.s.shapes.add_movie(base + '.mp4', *[Emu(int(round(v * PX))) for v in (x, y, w, h)], poster_frame_image=base + '-debut.png', mime_type='video/mp4'); self._nom(sh, 'Animation', alt); self.videos.append(sh); [h.getparent().remove(h) for h in list(sh._element.iter(qn('a:hlinkClick')))]
+        for o in self.s._element.findall(qn('p:timing')): self.s._element.remove(o)
+        return sh
+    def joue(self, sh, dur, t=0, ou=None):
+        if self.deck.etats: 
+            if ou is None: self.entre(self._finv, 'net', t)
+            return t + dur
+        return self._eff(sh, 'mediacall', t, f'<p:cmd type="call" cmd="playFrom(0.0)"><p:cBhvr><p:cTn id="@" dur="{int(dur)}" fill="hold"/><p:tgtEl><p:spTgt spid="$"/></p:tgtEl></p:cBhvr></p:cmd>', 1, 0, ou, etend=int(dur))
     # ---- écriture du minutage
     def _son(self):
         if not self.sons:
@@ -273,6 +285,7 @@ class Diapo:
         for sh, eff in self.interactifs:
             n = self._id(); c = f'<p:cond evt="onClick" delay="0"><p:tgtEl><p:spTgt spid="{sh.shape_id}"/></p:tgtEl></p:cond>'
             seqs += f'<p:seq concurrent="1" nextAc="seek"><p:cTn id="{n}" restart="whenNotActive" fill="hold" evtFilter="cancelBubble" nodeType="interactiveSeq"><p:stCondLst>{c}</p:stCondLst><p:endSync evt="end" delay="0"><p:rtn val="all"/></p:endSync><p:childTnLst>{self._groupe(eff, inter=True)}</p:childTnLst></p:cTn><p:nextCondLst>{c}</p:nextCondLst></p:seq>'
+        for v in self.videos: seqs += f'<p:video><p:cMediaNode vol="80000"><p:cTn id="{self._id()}" fill="hold" display="0"><p:stCondLst><p:cond delay="indefinite"/></p:stCondLst></p:cTn><p:tgtEl><p:spTgt spid="{v.shape_id}"/></p:tgtEl></p:cMediaNode></p:video>'
         if seqs:
             types = {s.shape_id: s for s in self.s.shapes}; bld = ''
             for idf, n in self.grp.items():
@@ -282,7 +295,7 @@ class Diapo:
             for old in el.findall(qn('p:timing')): el.remove(old)
             el.append(x)
         tr = etree.fromstring(f'<p:transition {NS} spd="med"><p:fade/></p:transition>'); tm = el.find(qn('p:timing'))
-        (tm.addprevious(tr) if tm is not None else el.append(tr))
+        None if self.fluide else tm.addprevious(tr) if tm is not None else el.append(tr)
         n = [f'Diapositive {self.num} : {self.titre}'] + ([f'Étape : {self.deck.etapes[self.etape]}' + (f' ({self.minutes} min)' if self.minutes else '')] if self.etape is not None else []) + ['']
         for i, c in enumerate(self.clics):
             if i == 0 and not (c['dis'] or c['rep']) : 

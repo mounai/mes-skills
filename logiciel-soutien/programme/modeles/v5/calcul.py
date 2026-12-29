@@ -103,18 +103,19 @@ CW, RH = 58, 62
 def taille(O, cases=False):
     if O.signe == '÷': return (len(O.A) + 1) * 44 + 30 + max(2, len(O.quot)) * 44 + 40, 66 + 96 * len(O.div)
     n = O.W + O.d; return (n + 1) * CW + (30 if O.d else 0), 40 + RH * max(r for _, _, r, _, _ in O.cel if r != 'signe')
+RANGS = {0: '1F4FA3', 1: 'C2571A', 2: '6B3FA0', 3: 'A3246B', -1: '0E7C7B', -2: '8A6A00'}   # unités, dizaines, centaines, mille, dixièmes, centièmes (écran seulement)
 def dessiner(T, O, cadre=False, vide=False, titres=False):
     """Rend {étape: [objets]}. vide : seulement l'énoncé posé, avec des cases à remplir."""
-    G = {}; add = lambda e, *o: G.setdefault(e, []).extend(z for z in o if z is not None)
+    G = {}; add = lambda e, *o: G.setdefault(e, []).extend(z for z in o if z is not None); rg = (lambda c, defaut: RANGS.get(int(c) - O.d if c % 1 == 0 else 9, 'A3246B' if c - O.d > 3 else defaut)) if getattr(T, 'couleurs', False) else (lambda c, defaut: defaut)
     if O.signe == '÷':
         u = 44; X = lambda i: 20 + i * u; w = (len(O.A) + 1) * u - 6
-        for i, v in enumerate(O.A): add(0, T.texte(X(i), 0, u, 60, v, 34, nom=f'Dividende {v}'))
+        for i, v in enumerate(O.A): add(0, T.texte(X(i), 0, u, 60, v, 34, coul=RANGS.get(len(O.A) - 1 - i, 'A3246B') if getattr(T, 'couleurs', False) else ENCRE, nom=f'Dividende {v}'))
         h = 66 + 96 * len(O.div); add(0, T.trait(w + 14, 2, w + 14, h - 20, BRUN, 3, 'Trait vertical'), T.trait(w + 14, 62, w + 40 + max(2, len(O.quot)) * u, 62, BRUN, 3, 'Trait horizontal'))
         for i, v in enumerate(O.B): add(0, T.texte(w + 26 + i * u, 0, u, 60, v, 34, coul=TEAL, nom='Diviseur'))
         if vide: return G
         q = 0
         for j, s_ in enumerate(O.div):
-            y = 66 + j * 96; e, c = s_['e'], s_['col']; add(e, T.texte(w + 26 + j * u, 66, u, 60, str(s_['k']), 34, coul=ORANGE, nom=f'Quotient {s_["k"]}'))
+            y = 66 + j * 96; e, c = s_['e'], s_['col']; add(e, T.texte(w + 26 + j * u, 66, u, 60, str(s_['k']), 34, coul=RANGS.get(len(O.A) - 1 - c, 'A3246B') if getattr(T, 'couleurs', False) else ORANGE, nom=f'Quotient {s_["k"]}'))
             p = str(s_['p'])
             if s_['abaisse'] is not None: add(e, T.texte(X(c), y - 44, u, 52, s_['abaisse'], 30, coul=TEAL, nom='Chiffre abaissé'))
             add(e, T.texte(X(c - len(p)) - 4, y - 6 + 8, u, 46, '−', 26, coul=GRIS, nom='Moins')); [add(e, T.texte(X(c - len(p) + 1 + i), y + 2, u, 46, v, 28, False, nom=f'Produit {v}')) for i, v in enumerate(p)]
@@ -130,7 +131,7 @@ def dessiner(T, O, cadre=False, vide=False, titres=False):
     col = {'a': ENCRE, 'r': VERT, 'm': ORANGE, 'g': 'B5ABA1', 'r1': TEAL, 'r2': ORANGE}
     add(0, T.texte(0, Y(2 if O.k == 2 else O.k), CW, RH, O.signe, 34, coul=BRUN, nom='Signe'))
     if titres:
-        for c in range(n): t = (DEC[O.d - 1 - c] if c < O.d else RANG[c - O.d]); add(0, T.texte(X(c), -30, CW, 24, 'cdu'[2 - (c - O.d)] if 0 <= c - O.d < 3 else '1/10' if c == O.d - 1 else '1/100' if c < O.d else 'm', 14, True, GRIS, nom=t))
+        for c in range(n): t = (DEC[O.d - 1 - c] if c < O.d else RANG[c - O.d]); add(0, T.texte(X(c), -30, CW, 24, 'cdu'[2 - (c - O.d)] if 0 <= c - O.d < 3 else '1/10' if c == O.d - 1 else '1/100' if c < O.d else 'm', 14, True, rg(c, GRIS), nom=t))
     for e, r in O.traits:
         if e == 0 or not vide: add(e, T.trait(4, Y(r) + 1, CW * (n + 1) + vx, Y(r) + 1, BRUN, 3.5, 'Barre du calcul'))
     if vide:
@@ -139,7 +140,11 @@ def dessiner(T, O, cadre=False, vide=False, titres=False):
         for r in ([3] if rr <= 4 and O.k < 3 else [O.k + 1] if O.k >= 3 else [3, 4, 5]): [T.rect(X(c) + 4, Y(r) + 6, CW - 8, RH - 10, BLANC, 'BDBDBD', 1, nom='Case de résultat') for c in range(O.W + O.d)]
     for e, c, r, t, g in O.cel:
         if vide and (e or g == 'x'): continue
+        suite = [q[0] for q in O.cel if g == 'm' and q[4] == 'm' and q[1:3] == (c, r) and q[0] > e]      # « 3 » devient « 13 » : une seule retenue visible à la fois
+        if suite:
+            if getattr(T, 'anime', False): T.sorties.setdefault(suite[0], []).append(T.texte(X(c), Y(r), CW, 40, t, 20, coul=col[g], nom=f'Retenue {t}, provisoire')); G.setdefault(e, []).append(T.sorties[suite[0]][-1])
+            continue
         if g == 'g' and vide: continue
         if g == 'x': add(e, T.trait(X(c) + 14, Y(r) + 50, X(c) + 44, Y(r) + 12, ROUGE, 3, 'Chiffre barré')); continue
-        add(e, T.texte(X(c), Y(r), CW if t != ',' else vx, RH if r else 40, t, 34 if g != 'm' else 20, coul=col[g], nom={'m': 'Retenue ', 'r': 'Résultat ', 'g': 'Zéro ajouté '}.get(g, 'Chiffre ') + t))
+        add(e, T.texte(X(c), Y(r), CW if t != ',' else vx, RH if r else 40, t, 34 if g != 'm' else 20, coul=col[g] if g == 'g' or not isinstance(c, (int, float)) else rg(c, col[g]), nom={'m': 'Retenue ', 'r': 'Résultat ', 'g': 'Zéro ajouté '}.get(g, 'Chiffre ') + t))
     return G

@@ -29,6 +29,7 @@ class Toile:
     """Surface de dessin : (0, 0) en haut à gauche, unité = 1 px de diapositive multiplié par k. Rend des objets natifs."""
     def __init__(s, x, y, k=1): s.x, s.y, s.k = x, y, k
 class ToilePPT(Toile):
+    couleurs = True
     def __init__(s, d, x, y, k=1): super().__init__(x, y, k); s.d = d
     def rect(s, x, y, w, h, fill=BLANC, trait=ENCRE, ep=1.5, ray=None, nom='Case', tirets=False, transp=None): return s.d.forme(F.ROUNDED_RECTANGLE if ray else F.RECTANGLE, s.x + x * s.k, s.y + y * s.k, w * s.k, h * s.k, fill, trait, ep=ep, ray=ray, nom=nom, tirets=tirets, transp=transp)
     def rond(s, x, y, w, h, fill=BLANC, trait=ENCRE, ep=1.5, nom='Rond'): return s.d.forme(F.OVAL, s.x + x * s.k, s.y + y * s.k, w * s.k, h * s.k, fill, trait, ep=ep, nom=nom)

@@ -1,6 +1,6 @@
 """PowerPoint des séances de mathématiques. Usage : python3 seance_ma.py numéro dossier [e]"""
 import sys, json, subprocess
-from commun_ppt import *; from ma_plus import P, MA01, DESSINS, PBX
+from commun_ppt import *; from ma_plus import P, MA01, DESSINS, PBX; from ma_anim import MANIP, EC, SCH
 DUREES = [10, 5, 20, 15, 20, 10, 10]
 _r = subprocess.run(['node', '-e', "console.log(JSON.stringify(require('../../contenus/ma-seances')))"], capture_output=True, text=True, cwd=ICI)
 PRENOMS = {'Adam': 'Samir', 'Rayan': 'Samir', 'Malak': 'Salma', 'Yahya': 'Amine', 'Fatima': 'Salma', 'Sara': 'Lila', 'Ali': 'Samir', 'Ilyas': 'Samir', 'سارة': 'ليلى', 'علي': 'سمير', 'إلياس': 'سمير'}  # personnages dessinés, jamais un prénom de la classe
@@ -22,21 +22,72 @@ def carte_exo(d, x, y, w, h, i, q, r, ex, dis='', fais=None):
     else:
         d.texte(x + 54, y + 8, w - 70, h * .4, signe(q), ajuste(signe(q), w - 80, h * .38, 25), True, an='m', nom='Énoncé'); a = bandeau(d, x + 20, y + h * .44, w - 40, h * .24, rep(r), pt=28, nom='Réponse'); b = d.texte(x + 24, y + h * .7, w - 48, h * .28, ex or '', ajuste(ex or '', w - 50, h * .26, 19, gras=False), coul=GRIS, al='c', an='m', nom='Explication') if ex else None
         d.clic(fais or f'La réponse {i + 1} et son explication apparaissent.', dis or 'Comment as-tu trouvé ?', f'{rep(r)}. {ex or ""}'); d.entre([a] + ([b] if b else []), 'fondu')
+def animee(d, x, y, k): T = ToilePPT(d, x, y, k); T.anime = True; T.sorties = d.sorties = {}; return T
 def pas_a_pas(d, pas, x, y, w, hmax, objets, reponse, dires=None):
     """Cartes d'étapes à droite ; à chaque clic, une étape du dessin et sa phrase."""
     n = len(pas); h = min(112, (hmax - 8 * (n - 1)) / n)
     for i, (a, b) in enumerate(pas):
         yy = y + i * (h + 8); pa = ajuste(a, w - 80, h * .4, 23); g = [d.carte(x, yy, w, h, nom=f'Étape {i + 1}'), d.pastille(x + 12, yy + h / 2 - 17, i + 1), d.texte(x + 60, yy + 5, w - 74, h * .42, a, pa, True, BRUN, an='m', nom=f'Calcul {i + 1}'), d.texte(x + 60, yy + h * .44, w - 74, h * .54, b, ajuste(b, w - 78, h * .5, 20, 13, gras=False), an='m', nom=f'Phrase {i + 1}')]
         d.clic(f'L\'étape {i + 1} apparaît sur le calcul, puis l\'explication.', f'{a.split(" : ")[0]} : que fait-on ?' if ' : ' in a else 'Que fait-on maintenant ?', f'{a}. {b}'); o = objets.get(i + 1, [])
+        if getattr(d, 'sorties', {}).get(i + 1): d.sort(d.sorties[i + 1], 'net')
         if o: d.entre(o, 'fondu', 0, 500)
         d.entre(g, 'gauche', 500 if o else 0, 500)
     reste = [z for e, o in objets.items() if e > n for z in o]
     return reste
 
+VID = os.environ.get('MANIM_OUT', '/tmp/manim/v'); PHASES = ['Je manipule', 'Je dessine', 'J\'écris', 'Je retiens']
+def duree_video(f): return round(float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f])) * 1000)
+def phases(d, k):
+    """Du concret à l'écrit : où en est la classe ?"""
+    ws = [largeur(t, 13, True) + 30 for t in PHASES[:3]]; x = L - 48 - sum(ws) - 12
+    for i, (t, w) in enumerate(zip(PHASES, ws)): d.forme(F.ROUNDED_RECTANGLE, x, 60, w, 28, TEAL if i == k else TEALC, TEAL, t, 13, True, BLANC if i == k else TEAL, ray=.5, ep=.75, nom=f'Phase : {t}', marge=(2, 0)); x += w + 6
+def manipuler(D, n):
+    titre, S = MANIP[n]; N = len(S); h = min(80, (342 - 6 * (N - 1)) / N)
+    for i, (q, rq) in enumerate(S):
+        def f(d):
+            base = f'{VID}/S{n:02d}-{i + 1}'; d.forme(F.ROUNDED_RECTANGLE, 48, 166, 812, 462, 'FFFEFB', 'E3D3C3', ray=10, nom='Cadre de l\'animation'); v = d.video(base, 54, 172, 800, 450, f'Animation {i + 1} sur {N} : {titre}. {rq}'); dur = duree_video(base + '.mp4')
+            phases(d, 0 if i < N - 1 else 1); d.forme(F.ROUNDED_RECTANGLE, 880, 166, 352, 104, OR, BRUN, q, ajuste(q, 270, 88, 23), True, BRUN, 'g', ray=16, nom='Question', marge=(0, 4)).text_frame.margin_left = Emu(62 * PX); d.pastille(890, 199, '?', 19, pt=20)
+            for j in range(i + 1):
+                y = 284 + j * (h + 6); g = [d.carte(880, y, 352, h, VERTC if j == i else BLANC, VERT if j == i else 'E3D3C3', nom=f'Remarque {j + 1}'), d.pastille(888, y + h / 2 - 14, j + 1, 14, VERT if j == i else GRIS, pt=12), d.texte(924, y + 2, 300, h - 4, S[j][1], ajuste(S[j][1], 292, h - 8, 18, 12, gras=j == i), j == i, ENCRE, an='m', nom=f'Remarque {j + 1} : texte')]
+            d.clics[0].update(fais='L\'image est arrêtée. Lire la question. Les élèves prévoient avant de regarder.', dis=q, rep='Réponses libres : on vérifie avec l\'animation.')
+            d.clic(f'L\'animation {i + 1} se lance ({max(1, round(dur / 1000))} secondes). Pour la revoir, cliquer sur le bouton « Revoir l\'animation ».', 'Regardez bien. Qui avait raison ?'); d.joue(v, dur); d.clic('La remarque apparaît, après les réponses des élèves.', 'Que remarquez-vous ?', rq); d.entre(g, 'gauche', 0, 500)
+            bt = d.forme(F.ROUNDED_RECTANGLE, 48, 638, 190, 32, TEAL, None, 'Revoir l\'animation', 14, True, BLANC, ray=.5, nom='Bouton : revoir l\'animation', marge=(2, 0))
+            if not D.etats: d.joue(v, dur, ou=d.au_clic_sur(bt))
+        D.diapo(f, titre=titre, etape=2, minutes=4 if i == 0 else None, activite='Manipulation', consigne='Prévois, regarde, puis explique.', fluide=i > 0)
+def exemples(D, n):
+    Q, crit = EC[n]
+    def f(d):
+        V = []
+        for i, (t, ok, rs) in enumerate(Q):
+            x, y = 48 + (i % 2) * 598, 168 + (i // 2) * 186; c, fo = (VERT, VERTC) if ok else (ROUGE, ROUGEC); a = d.carte(x, y, 586, 174, nom=f'Affirmation {i + 1} (cliquer pour la réponse)'); d.pastille(x + 14, y + 14, 'abcd'[i], 16); d.texte(x + 58, y + 8, 512, 84, t, ajuste(t, 500, 78, 27), True, an='m', nom=f'Affirmation {i + 1} : texte')
+            g = [d.forme(F.ROUNDED_RECTANGLE, x + 14, y + 98, 558, 64, fo, c, rs, ajuste(rs, 470, 56, 21, gras=False), al='g', ray=14, nom=f'Raison {i + 1}', marge=(0, 2)), d.pastille(x + 22, y + 109, '✓' if ok else '✗', 21, c, pt=22, nom='Juste' if ok else 'Faux')]; g[0].text_frame.margin_left = Emu(64 * PX); V.append((a, g, ok))
+        for a, g, _ in V:
+            if not D.etats: d.entre(g, 'fondu', 0, 400, ou=d.au_clic_sur(a))
+        d.clics[0].update(fais='Lire les quatre affirmations. Pour chacune : pouce levé si c\'est vrai, pouce baissé si c\'est faux. Cliquer sur une carte montre sa réponse, dans l\'ordre choisi par la classe.', dis='Vrai ou faux ? Pouce levé, pouce baissé.', rep=' ; '.join(f'{"abcd"[i]} {"vrai" if o else "faux"}' for i, (_, o, _) in enumerate(Q)) + '.')
+        d.clic('Toutes les réponses apparaissent (sans souris, ce clic suffit).', 'Qui corrige une phrase fausse ?', ' '.join(f'{"abcd"[i]}. {rs}' for i, (_, _, rs) in enumerate(Q))); [d.entre(g, 'fondu', i * 150, 400) for i, (_, g, _) in enumerate(V)]
+        d.clic('Ce qu\'il faut toujours vérifier apparaît.', 'Comment savoir si c\'est juste ?', crit); d.entre([d.forme(F.ROUNDED_RECTANGLE, 48, 546, 1184, 82, 'FFF3C4', ORF, crit, ajuste(crit, 1050, 66, 26), True, BRUN, ray=16, nom='Critère', marge=(76, 4)), d.image('p-ampoule', 66, 567, 40, 40, 'Ampoule')], 'gauche', 0, 600)
+    D.diapo(f, titre='Vrai ou faux ?', etape=2, minutes=3, activite='Exemples et contre-exemples', consigne='Pouce levé si c\'est vrai, pouce baissé si c\'est faux.')
+def schema(d, x, y, w, h, S):
+    """Schéma en barres : (objets du schéma, objets « ? » à retirer, objets de la réponse)."""
+    parts, tot = S; hb = h * .42; som = sum(p[1] for p in parts); X = x; base, q, r = [], [], []; pal = lambda t, X, W, c: d.texte(X, y, W, hb, t, ajuste(t, W - 4, hb - 6, 22, 9), True, c, 'c', 'm', nom=f'Étiquette {t}')
+    for l, p, c, *rv in parts:
+        W = w * p / som; base.append([d.forme(F.RECTANGLE, X, y, W, hb, c, ENCRE, nom=f'Partie {l}', ep=1.75)]); rv = rv[0] if rv else None
+        if l: z = pal(l, X, W, ENCRE); base[-1].append(z); (q.append(z) if rv else None)
+        if rv: r.append(pal(rv, X, W, VERT))
+        X += W
+    yb = y + hb + 6; ac = [d.trace([(x, yb), (x, yb + 9), (x + w, yb + 9), (x + w, yb)], BRUN, 2.5, 'Accolade'), d.trace([(x + w / 2, yb + 9), (x + w / 2, yb + 17)], BRUN, 2.5, 'Accolade')]; pt = lambda t, c: d.texte(x, yb + 17, w, h - hb - 23, t, ajuste(t, w - 10, h - hb - 25, 23, 11), True, c, 'c', 'm', nom=f'Total : {t}'); t0 = pt(tot[0], BRUN); base.append(ac + [t0])
+    if len(tot) > 1: q.append(t0); r.append(pt(tot[1], VERT))
+    return base, q, r
+def montre_schema(d, base):
+    t = 0
+    for g in base: d.entre(g, 'gauche', t, 350); t += min(350, 1800 / len(base))
+def reponse_schema(d, q, r, t=300):
+    if q: d.sort(q, 'net', t)
+    if r: d.entre(r, 'zoom', t, 500)
 def construire(n, etats=False):
     z, p = Z[n], P[n]; code = f'MA {n:02d}'; D = Deck(f'{code} - {z["t"]}', ETAPES, f'Mathématiques, séance {n}', etats); D.entete = f'{code} · {z["t"]}'; S = z['sit']; M = z['modele']; pas = M.get('pas') if M['vis']['type'] not in ('op', 'sous', 'mult', 'mult2', 'div', 'addec') else poser_op(M['q']).pas
     couverture(D, 'Mathématiques', n, z['t'], z['obj'] + '.', p['couv'], 'Que voyez-vous ? Quand utilise-t-on ces nombres dans la vie ?' if n not in (8, 9, 14, 15, 16) else 'Que voyez-vous ? Où rencontre-t-on cela dans la vie ?', 'Réponses libres : au souk, à la maison, à l\'école.')
-    page_guide(D, ['astuce, calcul mental', 'objectif, prérequis', 'problème, modèle, erreur à trouver', 'trois exercices guidés', 'fiche 2, puis correction', 'un problème de la vie', 'je retiens, billet de sortie'], DUREES, f'ardoises, stylo vert, fiches 1 à 7, {z["mat"]}.', ['Un clic ou la flèche droite : l\'élément suivant apparaît.', 'Flèche gauche : l\'élément précédent revient.', 'Chaque calcul se construit étape par étape. Laisser parler les élèves avant de cliquer.', 'Le bouton « عربي » affiche le problème en arabe, puis le cache.', 'Les chronomètres et la cloche se lancent seuls après le clic.', 'Un clic avant la fin du chronomètre passe à la correction.', 'Les paroles et les réponses attendues sont dans les notes de chaque diapositive.'])
+    page_guide(D, ['astuce, calcul mental', 'objectif, prérequis', 'problème, modèle, erreur à trouver', 'trois exercices guidés', 'fiche 2, puis correction', 'un problème de la vie', 'je retiens, billet de sortie'], DUREES, f'ardoises, stylo vert, fiches 1 à 7, {z["mat"]}.', ['Un clic ou la flèche droite : l\'élément suivant apparaît.', 'Flèche gauche : l\'élément précédent revient.', '« Je manipule » : un clic lance l\'animation. Le bouton « Revoir » la montre encore.', 'Le bouton « عربي » affiche le problème en arabe, puis le cache.', 'Les chronomètres et la cloche se lancent seuls après le clic.', 'Un clic avant la fin du chronomètre passe à la correction.', 'Les paroles et les réponses attendues sont dans les notes de chaque diapositive.'])
     C = z['cm']
     def astuce(d):
         d.image('maitre_parle', 56, 178, 220, 230, 'Le maître'); d.bulle(310, 176, 920, 120, C['regle'], (270, 290), ajuste(C['regle'], 870, 96, 30), BRUN); d.clics[0].update(fais='L\'astuce est affichée.', dis='Qui lit l\'astuce ?', rep=C['regle']); a = d.carte(310, 326, 920, 84, OR, BRUN, nom='Exemple'); b = d.texte(330, 326, 880, 84, C['ex'][0], 38, True, BRUN, 'c', 'm', nom='Calcul'); d.clic('Le calcul d\'exemple apparaît.', f'Comment calculer {C["ex"][0]} ?'); d.entre([a, b], 'fondu')
@@ -63,26 +114,28 @@ def construire(n, etats=False):
         Q = [('Que cherche-t-on ?', cher), ('Sans calculer, quel est l\'ordre de grandeur ?', S['est']), ('Quel calcul ou quelle méthode choisir ?', S['op'])]
         for i, (t, v, c) in enumerate(K): x = 48 + i * 400; g = [d.carte(x, 400, 384, 214, nom=t), d.etiquette(x + 16, 414, t, c, pt=17, h=34), d.texte(x + 20, 456, 344, 150, v, ajuste(v, 336, 140, 26 if i < 2 else 32), i == 2, ENCRE if i < 2 else BRUN, 'c', 'm', nom=f'{t} : texte')]; d.clic(f'« {t} » apparaît.', Q[i][0], Q[i][1]); d.entre(g, 'fondu')
         d.clics[0].update(fais='Lire le problème deux fois. Un élève le raconte avec ses mots.', dis='Que sait-on dans cette histoire ?', rep=' '.join(phrases(S['txt'])[:-1]).strip() or S['txt'])
-    D.diapo(situation, titre='Je cherche', etape=2, minutes=5, activite='Problème de départ', consigne='Écoute l\'histoire et trouve la question.')
+    D.diapo(situation, titre='Je cherche', etape=2, minutes=4, activite='Problème de départ', consigne='Écoute l\'histoire et trouve la question.')
+    manipuler(D, n)
     def modele(d):
+        phases(d, 2)
         d.carte(48, 168, 600, 462, nom='Zone de calcul'); T0 = ToilePPT(d, 0, 0, 1); w, h = dims(z); tit = largeur(M['q'], 24, True) < 560; k = min(1.45, 550 / w, 350 / h); oh = 30 * k if M['vis']['type'] not in ('div',) and M['vis']['type'] in ('op', 'sous', 'mult', 'mult2', 'addec') else 0
-        d.texte(64, 174, 568, 46, M['q'], ajuste(M['q'], 560, 40, 24), True, BRUN, 'c', 'm', nom='Calcul à faire'); _, _, G = visuel(ToilePPT(d, 48 + (600 - w * k) / 2, 226 + oh + (400 - oh - h * k) / 2, k), z); r = pas_a_pas(d, pas, 668, 168, 564, 372, G, M['rep']); b = bandeau(d, 668, 548, 564, 84, M['rep'], pt=24, nom='Réponse'); d.clic('La réponse complète apparaît.', 'Le résultat est-il proche de l\'estimation ?' if re.search(r'\d.*=', S['est']) else 'Qui redit les étapes ?', M['rep']); 
+        d.texte(64, 174, 568, 46, M['q'], ajuste(M['q'], 560, 40, 24), True, BRUN, 'c', 'm', nom='Calcul à faire'); _, _, G = visuel(animee(d, 48 + (600 - w * k) / 2, 226 + oh + (400 - oh - h * k) / 2, k), z); r = pas_a_pas(d, pas, 668, 168, 564, 372, G, M['rep']); b = bandeau(d, 668, 548, 564, 84, M['rep'], pt=24, nom='Réponse'); d.clic('La réponse complète apparaît.', 'Le résultat est-il proche de l\'estimation ?' if re.search(r'\d.*=', S['est']) else 'Qui redit les étapes ?', M['rep']); 
         if r: d.entre(r, 'fondu')
         d.entre(b, 'zoom', 200); d.clics[0].update(fais='Penser à voix haute. Montrer l\'endroit avec le doigt avant chaque clic.', dis='Je vous montre. Vous regardez, stylo posé.', rep='')
-    D.diapo(modele, titre='Je montre, étape par étape', etape=2, minutes=10, activite='Modelage', consigne='Regarde et écoute. Dis ensuite l\'étape avec moi.')
-    E = z['err']
+    D.diapo(modele, titre='Je montre, étape par étape', etape=2, minutes=6, activite='Modelage', consigne='Regarde et écoute. Dis ensuite l\'étape avec moi.')
+    exemples(D, n); E = z['err']
     def erreur(d):
         d.image('samir', 60, 176, 170, 180, 'Un élève'); d.carte(250, 172, 560, 110); d.texte(270, 178, 520, 98, E['q'], ajuste(E['q'], 510, 90, 34), True, al='c', an='m', nom='Question'); f_ = d.forme(F.ROUNDED_RECTANGLE, 250, 296, 560, 84, ROUGEC, ROUGE, E['faux'], ajuste(E['faux'], 510, 64, 34), True, ROUGE, ray=16, nom='Réponse fausse')
         d.clic('Une minute pour chercher à deux. La cloche sonne.', 'Un élève a répondu cela. Où est l\'erreur ?', ''); d.chrono(1050, 278, 98, 0, 60, 5, etiq='Je cherche à deux')
         d.clic('L\'explication apparaît.', 'Qui montre l\'endroit de l\'erreur ?', E['pourquoi']); d.entre([d.forme(F.ROUNDED_RECTANGLE, 48, 412, 1184, 92, 'FFF3C4', ORF, E['pourquoi'], ajuste(E['pourquoi'], 1060, 76, 25, gras=False), ray=16, nom='Explication', marge=(76, 4)), d.image('p-ampoule', 66, 438, 40, 40, 'Ampoule')], 'fondu')
         d.clic('La bonne réponse apparaît.', 'Quelle est la bonne réponse ?', E['juste']); d.entre(bandeau(d, 48, 522, 1184, 92, E['juste'], pt=34, nom='Bonne réponse'), 'gauche', 0, 600)
-    D.diapo(erreur, titre='Où est l\'erreur ?', etape=2, minutes=5, activite='Erreur à trouver', consigne='Cherche l\'erreur avec ton voisin.')
+    D.diapo(erreur, titre='Où est l\'erreur ?', etape=2, minutes=3, activite='Erreur à trouver', consigne='Cherche l\'erreur avec ton voisin.')
     for i, (q, r) in enumerate(z['guide']):
         def guide_(d):
             O = poser_op(q); mode = [('p-groupe', 'Avec la classe', 45), ('p-duo', 'À deux', 60), ('p-seul', 'Seul', 60)][i]; d.forme(F.ROUNDED_RECTANGLE, 1012, 108, 220, 42, TEAL, None, mode[1], 18, True, BLANC, ray=.5, nom='Façon de travailler', marge=(4, 2)); sg = signe(q)
             d.carte(48, 168, 600, 462, nom='Zone de calcul'); qz = d.texte(70, 180, 556, 150 if not O else 56, sg, ajuste(sg, 540, 140 if not O else 50, 34), True, BRUN, 'c', 'm', nom='Question'); d.clic(f'Les élèves cherchent {mode[1].lower()} pendant {mode[2]} secondes. La cloche sonne.', sg, ''); ce = 456; d.chrono(348, ce, 118, 0, mode[2], 5, etiq='Je cherche'); cr = d.dernier_chrono
             if O:
-                w, h = taille(O); k = min(1.4, 540 / w, 360 / h); G = dessiner(ToilePPT(d, 48 + (600 - w * k) / 2, 240 + (386 - h * k) / 2, k), O); pp = O.pas
+                w, h = taille(O); k = min(1.4, 540 / w, 360 / h); G = dessiner(animee(d, 48 + (600 - w * k) / 2, 240 + (386 - h * k) / 2, k), O); pp = O.pas
             else:
                 w, h, _ = dessin(Muette(), *DESSINS[n][i]); k = min(1.02, 270 / h); G, pp = {0: dessin(ToilePPT(d, 48 + (600 - w * k) / 2, 346 + (274 - h * k) / 2, k), *DESSINS[n][i])[2]}, p['G'][i]
             c0 = len(d.clics); 
@@ -94,19 +147,28 @@ def construire(n, etats=False):
         for i, (q, r) in enumerate(z['B']): carte_exo(d, 48 + (i % 2) * 598, 164 + (i // 2) * 238, 586, 230, i, q, r, explic(n, 'B', i))
     D.diapo(corr, titre='Je corrige la fiche 2B', etape=4, minutes=4, activite='Correction', consigne='Compare, puis corrige en vert.')
     def corrpb(d):
-        q, r = z['pb']['B']; ph = phrases(r); cal, ans = (' '.join(x.strip() for x in ph[:-1]), ph[-1].strip()) if len(ph) > 1 else ('', r); cal, ans, _ = PBX.get((n, 'B'), (cal, ans, 0)); d.carte(48, 168, 1184, 140); d.texte(76, 174, 1128, 128, q, ajuste(q, 1110, 116, 27, gras=False), an='m', nom='Problème'); L_ = [('Je cherche', ' '.join(x.strip() for x in phrases(q) if '?' in x) or phrases(q)[-1].strip(), TEAL), ('Je calcule', cal, BRUN), ('Je réponds', ans, VERT)]; L_ = [l for l in L_ if l[1]]
-        for i, (t, v, c) in enumerate(L_): y = 320 + i * 80; g = [d.carte(48, y, 1184, 72, nom=t), d.etiquette(66, y + 17, t, c, pt=18, h=38), d.texte(250, y + 2, 960, 68, v, ajuste(v, 940, 64, 26), i > 0, c if i else ENCRE, an='m', nom=f'{t} : texte')]; d.clic(f'« {t} » apparaît.', ['Quelle est la question ?', 'Quel calcul as-tu fait ?', 'Qui dit la phrase réponse ?'][i], v); d.entre(g, 'gauche', 0, 500)
-        t = 'Je compte mes réponses justes de la fiche 2. Objectif atteint : 3 sur 4 ou plus.'; d.clic('Le seuil de réussite apparaît. Relever le nombre de réponses justes sur la grille (fiche 7).', 'Combien de réponses justes sur les quatre exercices ? En 2C, comptez aussi le problème.', '3 réponses justes sur 4 ou plus.'); d.entre(d.forme(F.ROUNDED_RECTANGLE, 48, 566, 1184, 66, OR, BRUN, t, 23, True, BRUN, ray=16, nom='Seuil de réussite'), 'fondu')
+        q, r = z['pb']['B']; ph = phrases(r); cal, ans = (' '.join(x.strip() for x in ph[:-1]), ph[-1].strip()) if len(ph) > 1 else ('', r); cal, ans, _ = PBX.get((n, 'B'), (cal, ans, 0)); hp = 122 if SCH.get(n, {}).get('pb') else 140; d.carte(48, 168, 1184, hp); d.texte(76, 172, 1128, hp - 8, q, ajuste(q, 1110, hp - 20, 27, gras=False), an='m', nom='Problème'); L_ = [('Je cherche', ' '.join(x.strip() for x in phrases(q) if '?' in x) or phrases(q)[-1].strip(), TEAL), ('Je calcule', cal, BRUN), ('Je réponds', ans, VERT)]; L_ = [l for l in L_ if l[1]]; sc = SCH.get(n, {}).get('pb'); haut = 56 if sc else 72; Y = [298, 480, 544] if sc else [320, 400, 480]; Y = Y if len(L_) == 3 else [Y[0], Y[2]]
+        if sc: base, sq, sr = schema(d, 250, 366, 960, 100, sc); cs = [d.carte(48, 362, 1184, 108, nom='Je dessine'), d.etiquette(66, 397, 'Je dessine', ORANGE, pt=18, h=38)]; ref = base[0][0]._element; [ref.addprevious(k._element) for k in cs]
+        for i, (t, v, c) in enumerate(L_):
+            y = Y[i]; g = [d.carte(48, y, 1184, haut, nom=t), d.etiquette(66, y + haut / 2 - 19, t, c, pt=18, h=38), d.texte(250, y + 2, 960, haut - 4, v, ajuste(v, 940, haut - 8, 26), i > 0, c if i else ENCRE, an='m', nom=f'{t} : texte')]; d.clic(f'« {t} » apparaît.', ['Quelle est la question ?', 'Quel calcul as-tu fait ?', 'Qui dit la phrase réponse ?'][i], v); d.entre(g, 'gauche', 0, 500)
+            if sc and i == 0: d.clic('Le schéma se construit : une partie après l\'autre, puis le tout.', 'Quelles parties connaît-on ? Que cherche-t-on ?', 'On montre les parties et le tout avec le doigt.'); d.entre(cs, 'fondu', 0, 300); montre_schema(d, base)
+            if sc and i == len(L_) - 1: reponse_schema(d, sq, sr)
+        t = 'Je compte mes réponses justes de la fiche 2. Objectif atteint : 3 sur 4 ou plus.'; d.clic('Le seuil de réussite apparaît. Relever le nombre de réponses justes sur la grille (fiche 7).', 'Combien de réponses justes sur les quatre exercices ? En 2C, comptez aussi le problème.', '3 réponses justes sur 4 ou plus.'); d.entre(d.forme(F.ROUNDED_RECTANGLE, 48, 610 if sc else 566, 1184, 46 if sc else 66, OR, BRUN, t, 21 if sc else 23, True, BRUN, ray=16, nom='Seuil de réussite'), 'fondu')
     D.diapo(corrpb, titre='Je corrige le problème', etape=4, minutes=4, activite='Correction du problème', consigne='Vérifie le calcul et la phrase réponse.')
     def vie(d):
         q, r, ind = z['reinv']; d.carte(48, 168, 700, 200); d.texte(74, 174, 648, 188, q, ajuste(q, 640, 176, 27, gras=False), an='m', nom='Problème'); d.forme(F.ROUNDED_RECTANGLE, 768, 168, 270, 200, OR, None, ray=20, nom='Fond'); im = p['vie'][:2]; w = 262 / len(im); [d.image(om(x), 772 + j * w, 184, w - 6, 168, 'Illustration') for j, x in enumerate(im)]
         d.clic('Trois minutes à deux sur la fiche 3. La cloche sonne.', 'Dessinez, calculez, puis écrivez une phrase.', ''); d.chrono(1140, 262, 84, 0, 180, 10, mode='ms', etiq='Fiche 3, à deux')
-        d.clic('Un indice apparaît.', 'Voici un indice.', ind); d.entre([d.forme(F.ROUNDED_RECTANGLE, 48, 400, 1184, 84, 'FFF3C4', ORF, ind, ajuste(ind, 1060, 68, 25, gras=False), ray=16, nom='Indice', marge=(76, 4)), d.image('p-ampoule', 66, 422, 40, 40, 'Ampoule')], 'fondu'); d.clic('La solution apparaît.', 'Quel groupe explique sa méthode ?', r); d.entre(bandeau(d, 48, 504, 1184, 112, r, pt=29, nom='Solution'), 'gauche', 0, 700)
+        sc = SCH.get(n, {}).get('vie'); wi = 480 if sc else 1184; hi = 136 if sc else 84; yi = 380 if sc else 400
+        d.clic('Un indice apparaît' + (', puis le schéma se construit.' if sc else '.'), 'Voici un indice.' + (' Quelles parties connaît-on ?' if sc else ''), ind)
+        d.entre([d.forme(F.ROUNDED_RECTANGLE, 48, yi, wi, hi, 'FFF3C4', ORF, ind, ajuste(ind, wi - 112, hi - 16, 25, gras=False), al='g' if sc else 'c', ray=16, nom='Indice', marge=(76, 4) if not sc else (62, 4)), d.image('p-ampoule', 62, yi + hi / 2 - 20, 40, 40, 'Ampoule')], 'fondu')
+        if sc: d.entre(d.carte(540, yi, 692, hi, nom='Fond du schéma'), 'fondu', 300, 300); base, sq, sr = schema(d, 562, yi + 12, 648, hi - 20, sc); montre_schema(d, base)
+        d.clic('La solution apparaît.', 'Quel groupe explique sa méthode ?', r); d.entre(bandeau(d, 48, 530 if sc else 504, 1184, 100 if sc else 112, r, pt=29, nom='Solution'), 'gauche', 0, 700)
+        if sc: reponse_schema(d, sq, sr)
     D.diapo(vie, titre='Dans la vie', etape=5, minutes=10, activite='Problème de la vie', consigne='Cherche avec ton voisin et prépare une phrase réponse.')
     retiens(D, z['retenir'], p['mots']); billet(D, [(signe(q), rep(r)) for q, r in z['billet']], 'Deux réponses justes : bravo !', 'C\'est votre billet de sortie. Travaillez seuls.'); bravo(D); controler(D, DUREES); return D
 class Muette:
     """Toile qui ne dessine rien : sert à connaître la taille d'un dessin."""
-    k = 1
+    k = 1; anime = False
     def __getattr__(s, _): return lambda *a, **k: None
 def dims(z): return visuel(Muette(), z)[:2]
 if __name__ == '__main__':
