@@ -2,7 +2,7 @@
 import json, os, subprocess, re
 from moteur import *
 from lxml import etree
-OM = os.environ.get('OPENMOJI', '/tmp/om/x/package'); IDX = json.load(open(os.path.join(OM, '..', '..', 'idx.json')))
+OM = os.environ.get('OPENMOJI', '/tmp/om/x/package'); IDX = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'openmoji-idx.json')))
 ICI = os.path.dirname(os.path.abspath(__file__))
 def preparer(noms):
     """Rend les pictogrammes OpenMoji (CC BY-SA 4.0) en couleur et au trait noir ; nom = annotation anglaise."""
@@ -46,6 +46,9 @@ class ToileWord(Toile):
         else: s.L.forme('rect', s.x + x * s.k, s.y + y * s.k, w * s.k, h * s.k, GRIS_NB.get(fill, fill if fill in (None, BLANC) else 'EDEDED'), '1A1A1A' if trait else None, ep=max(.75, ep * .6), tirets=tirets, nom=nom)
     def rond(s, x, y, w, h, fill=BLANC, trait=ENCRE, ep=1.5, nom='Rond'): s.L.forme('ellipse', s.x + x * s.k, s.y + y * s.k, w * s.k, h * s.k, GRIS_NB.get(fill, BLANC if fill == BLANC else '1A1A1A') if fill else None, '1A1A1A', ep=max(.75, ep * .6), nom=nom)
     def trait(s, x1, y1, x2, y2, coul=ENCRE, ep=3, nom='Trait', tirets=False):
+        q = max(.75, ep * .6); g = q * .3528; cl = 'BDBDBD' if coul == 'C9BDB1' else '1A1A1A'
+        if abs(x2 - x1) < .5: return s.L.forme('rect', s.x + x1 * s.k - g / 2, s.y + min(y1, y2) * s.k, g, abs(y2 - y1) * s.k, cl, None, nom=nom)
+        if abs(y2 - y1) < .5: return s.L.forme('rect', s.x + min(x1, x2) * s.k, s.y + y1 * s.k - g / 2, abs(x2 - x1) * s.k, g, cl, None, nom=nom)
         if x2 < x1: x1, y1, x2, y2 = x2, y2, x1, y1
         s.L.fleche(s.x + x1 * s.k, s.y + y1 * s.k, s.x + max(x2, x1 + .02) * s.k, s.y + (y2 if y2 != y1 else y1 + .02) * s.k, ep=max(.75, ep * .6))
     def tri(s, pts, fill, trait=ENCRE, ep=2, nom='Figure'): a, b, c = pts; s.trait(*a, *b, ep=ep); s.trait(*b, *c, ep=ep); s.trait(*c, *a, ep=ep)

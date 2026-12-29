@@ -48,6 +48,10 @@ def fond(chemin):
 
 NS = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
 
+def typo(t):
+    """Espaces insécables : ponctuation, milliers, unités."""
+    t = re.sub(r' ([?!:;»%])', '\u00a0\\1', t).replace('« ', '«\u00a0'); t = re.sub(r'(?<=\d) (?=\d{3}(?!\d))', '\u00a0', t)
+    return re.sub(r'(\d) (?=(DH|km|cm|mm|m|kg|g|h|min|L|cL|mL|cm²|m²)\b)', '\\1\u00a0', re.sub(r'(\d) h (?=\d\d)', '\\1\u00a0h\u00a0', t))
 class Deck:
     def __init__(self, titre, etapes, sujet='', etats=False):
         self.etats, self.etapes, self.diapos, self.guide = etats, etapes, [], []
@@ -139,7 +143,7 @@ class Diapo:
             if interl: p.line_spacing = interl
             runs = para if isinstance(para, (list, tuple)) and not isinstance(para, str) else [para]; brut = []
             for r in runs:
-                t, o = (r, {}) if isinstance(r, str) else (r[0], r[1]); z = p.add_run(); t = re.sub(r' ([?!:;»])', '\u00a0\\1', t).replace('« ', '«\u00a0'); z.text = t; f = z.font; f.size = Pt(o.get('pt', pt)); f.bold = o.get('gras', gras); f.italic = o.get('ital') or None
+                t, o = (r, {}) if isinstance(r, str) else (r[0], r[1]); z = p.add_run(); t = typo(t); z.text = t; f = z.font; f.size = Pt(o.get('pt', pt)); f.bold = o.get('gras', gras); f.italic = o.get('ital') or None
                 f.color.rgb = RGBColor.from_string(o.get('coul', coul)); z._r.get_or_add_rPr().set('lang', 'fr-FR')
                 if titre or o.get('titre'): f.name = TITRE
                 if o.get('sou'): f.underline = True
