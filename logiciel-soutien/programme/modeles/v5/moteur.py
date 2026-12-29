@@ -50,7 +50,7 @@ NS = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns
 
 def typo(t):
     """Espaces insécables : ponctuation, milliers, unités."""
-    t = re.sub(r' ([?!:;»%])', '\u00a0\\1', t).replace('« ', '«\u00a0'); t = re.sub(r'(?<=\d) (?=\d{3}(?!\d))', '\u00a0', t)
+    t = re.sub(r' ([?!:;»%])', '\u00a0\\1', t).replace('« ', '«\u00a0').replace('= …', '=\u00a0…'); t = re.sub(r'(?<=\d) (?=\d{3}(?!\d))', '\u00a0', t)
     return re.sub(r'(\d) (?=(DH|km|cm|mm|m|kg|g|h|min|L|cL|mL|cm²|m²)\b)', '\\1\u00a0', re.sub(r'(\d) h (?=\d\d)', '\\1\u00a0h\u00a0', t))
 class Deck:
     def __init__(self, titre, etapes, sujet='', etats=False):

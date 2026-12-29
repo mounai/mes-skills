@@ -13,7 +13,9 @@ def ajuste(t, w, h, pt=34, mini=14, gras=True):
         if lig * pt / .75 * 1.19 <= h and max(largeur(m, pt, gras) for m in t.split(' ')) <= w: return pt
         pt -= 1
     return mini
-H34 = lambda q: ('2' if False else q)
+def rang(T, i, defaut):
+    """Couleur du rang à l'écran : colonnes 0 à 5 = cdu mille, cdu unités ; 6 et 7 = dixièmes et centièmes."""
+    return ('A3246B', 'A3246B', 'A3246B', '6B3FA0', 'C2571A', '1F4FA3', '0E7C7B', '8A6A00')[i] if getattr(T, 'couleurs', False) else defaut
 def visuel(T, z):
     v = z['modele']['vis']; G = {}; add = lambda e, *o: G.setdefault(e, []).extend(x for x in o if x is not None); t = v['type']; n = len(z['modele'].get('pas', []))
     if t in ('op', 'sous', 'mult', 'mult2', 'div', 'addec'): O = poser_op(z['modele']['q']); w, h = taille(O); return w, h, dessiner(T, O, titres=O.signe != '÷')
@@ -22,7 +24,7 @@ def visuel(T, z):
         for i, c in enumerate(('Mille', 'Unités')): add(0, T.rect(i * 270, 0, 270, 44, OR, BRUN, 2, nom=f'Classe : {c}'), T.texte(i * 270, 0, 270, 44, c, 20, coul=BRUN))
         for i, c in enumerate('cducdu'):
             add(0, T.rect(i * 90, 44, 90, 36, 'F6EFE6', BRUN, 1.5, nom='Rang'), T.texte(i * 90, 44, 90, 36, c, 17), T.rect(i * 90, 80, 90, 110, BLANC, BRUN, 1.5))
-            if d[i] != ' ': add(1 if i < 3 else 2, T.texte(i * 90, 80, 90, 110, d[i], 48, coul=ORANGE if i > 2 and d[i] == '0' else TEAL if i < 3 else ENCRE))
+            if d[i] != ' ': add(1 if i < 3 else 2, T.texte(i * 90, 80, 90, 110, d[i], 48, coul=rang(T, i, ORANGE if i > 2 and d[i] == '0' else TEAL if i < 3 else ENCRE)))
         add(0, T.texte(0, 214, W, 50, '« trente-six mille quarante-cinq »', 22, coul=BRUN)); add(3, T.rect(120, 280, 300, 76, VERTC, VERT, 2, 14), T.texte(120, 280, 300, 76, '36 045', 40, coul=VERT)); return W, 360, G
     if t == 'partage':
         a, b = v['a'], v['b']; q, r = divmod(a, b)
@@ -41,7 +43,7 @@ def visuel(T, z):
         for i, (c, x, w) in enumerate((('unités', 0, 150), ('dixièmes', 190, 170), ('centièmes', 360, 170))): add(0, T.texte(x, 0, w, 36, c, 17, coul=BRUN))
         for j, m in enumerate((v['a'], v['b'])):
             y = 42 + j * 140; ch = m.replace(',', '')
-            for i, (x, w) in enumerate(((0, 150), (190, 170), (360, 170))): add(0, T.rect(x, y, w, 118, BLANC, BRUN, 1.5)); add(2 if j == 0 and i == 2 else 0, T.texte(x, y, w, 118, ch[i], 48, coul=ORANGE if j == 0 and i == 2 else ENCRE))
+            for i, (x, w) in enumerate(((0, 150), (190, 170), (360, 170))): add(0, T.rect(x, y, w, 118, BLANC, BRUN, 1.5)); add(2 if j == 0 and i == 2 else 0, T.texte(x, y, w, 118, ch[i], 48, coul=rang(T, i + 5, ORANGE if j == 0 and i == 2 else ENCRE)))
             add(0, T.texte(150, y + 10, 40, 118, ',', 48))
         add(1, T.rect(-7, 34, 164, 274, None, TEAL, 5, 12, nom='Comparer les unités')); add(3, T.rect(183, 34, 184, 274, None, ORANGE, 5, 12, nom='Comparer les dixièmes'), T.texte(120, 318, 300, 56, '6,5 > 6,25', 34, coul=VERT)); return 540, 376, G
     if t == 'conv':
@@ -89,7 +91,7 @@ def dessin(T, *S):
         for i, c in enumerate(('Mille', 'Unités')): add(T.rect(i * 270, 0, 270, 40, OR, BRUN, 2, nom=f'Classe : {c}'), T.texte(i * 270, 0, 270, 40, c, 18, coul=BRUN))
         for i, c in enumerate('cducdu'): add(T.rect(i * 90, 40, 90, 32, 'F6EFE6', BRUN, 1.5, nom='Rang'), T.texte(i * 90, 40, 90, 32, c, 15))
         for j, n in enumerate(a):
-            for i, c in enumerate(str(n).rjust(6)): add(T.rect(i * 90, 72 + j * 90, 90, 90, BLANC, BRUN, 1.5), T.texte(i * 90, 72 + j * 90, 90, 90, c, 40) if c != ' ' else None)
+            for i, c in enumerate(str(n).rjust(6)): add(T.rect(i * 90, 72 + j * 90, 90, 90, BLANC, BRUN, 1.5), T.texte(i * 90, 72 + j * 90, 90, 90, c, 40, coul=rang(T, i, ENCRE)) if c != ' ' else None)
         return W, 72 + 90 * len(a), Q
     if t == 'bandes':
         for j, (k, d, l) in enumerate(a):
@@ -100,7 +102,7 @@ def dessin(T, *S):
         for i, (c, x, w) in enumerate((('unités', 0, 150), ('dixièmes', 190, 170), ('centièmes', 360, 170))): add(T.texte(x, 0, w, 34, c, 16, coul=BRUN))
         for j, m in enumerate(a):
             e, _, f = m.partition(','); ch = [e] + list(f.ljust(2))
-            for i, (x, w) in enumerate(((0, 150), (190, 170), (360, 170))): add(T.rect(x, 36 + j * 104, w, 92, BLANC, BRUN, 1.5), T.texte(x, 36 + j * 104, w, 92, ch[i], 40) if ch[i] != ' ' else None)
+            for i, (x, w) in enumerate(((0, 150), (190, 170), (360, 170))): add(T.rect(x, 36 + j * 104, w, 92, BLANC, BRUN, 1.5), T.texte(x, 36 + j * 104, w, 92, ch[i], 40, coul=rang(T, i + 5, ENCRE)) if ch[i] != ' ' else None)
             add(T.texte(150, 42 + j * 104, 40, 92, ',', 40))
         return 540, 36 + 104 * len(a), Q
     if t == 'conv':

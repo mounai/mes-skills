@@ -50,7 +50,7 @@ SCH = {
  6: dict(pb=(_n(8, '6', B) + [('?', .6, O, '2')], ('50 livres',)), vie=(_n(4, '?', B, '17 DH'), ('68 DH',))),
  7: dict(pb=([('5', 1, B), ('5', 1, B), ('5', 1, B), ('…', 3, W), ('5', 1, B)], ('140 verres : combien de fois 5 ?', '28 fois 5 verres = 140 verres')), vie=(_n(7, '?', B, '90 DH'), ('630 DH en 7 jours',))),
  8: dict(pb=(_n(3, '', R) + _n(4, '', B) + _n(3, '?', W, '1/10'), ('10 cases', 'blanc : 3 cases sur 10')), vie=(_n(3, '250 ml', B) + _n(1, '250 ml', W), ('1 litre = 1 000 ml',))),
- 9: dict(pb=(_n(3, '', O) + _n(4, '?', B, '1/8') + _n(1, '', W), ('réservoir : 8 parts',)), vie=(_n(3, 'blé', 'FDE9B8') + _n(4, 'olives', T) + _n(3, '?', W, '1/10'), ('champ entier : 10/10',))),
+ 9: dict(pb=(_n(3, 'utilisé', O) + _n(4, '?', B, '1/8') + _n(1, 'vide', W), ('réservoir entier : 8 parts',)), vie=(_n(3, 'blé', 'FDE9B8') + _n(4, 'olives', T) + _n(3, '?', W, '1/10'), ('champ entier : 10/10',))),
  12: dict(pb=([('2,40 DH', 2.4, O), ('7,50 DH', 7.5, B)], ('?', '9,90 DH')), vie=([('18,50', 18.5, O), ('6,80', 6.8, B), ('14,20', 14.2, T)], ('39,50 DH ?', '39,50 DH : juste'))),
  13: dict(pb=([('750 g', 1.2, O), ('?', 4, B, '4 250 g')], ('5 kg = 5 000 g',))),
  14: dict(pb=([('30 min', 30, B), ('15 min', 15, O)], ('de 11 h 30 à ?', 'de 11 h 30 à 12 h 15')), vie=([('10 min', 10, O), ('30 min', 30, B)], ('de 13 h 50 à 14 h 30 : ?', '40 min'))),
