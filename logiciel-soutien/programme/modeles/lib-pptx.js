@@ -54,8 +54,25 @@ function effet(e, premier) {
   const [pid, cl, sub, corps] = e.k === 's' ? [1, 'entr', 0, () => vis(e.s, 'visible', 0)] : e.k === 'm' ? [0, 'path', 0, () => `<p:animMotion origin="layout" path="${e.t.path}" pathEditMode="relative" rAng="0" ptsTypes=""><p:cBhvr><p:cTn id="${id++}" dur="${e.t.d}" fill="hold"/>${cible(e.s)}<p:attrNameLst><p:attrName>ppt_x</p:attrName><p:attrName>ppt_y</p:attrName></p:attrNameLst></p:cBhvr><p:rCtr x="0" y="0"/></p:animMotion>`] : e.k === 'x' ? [10, 'exit', 0, () => f('out', 'fade', 500) + vis(e.s, 'hidden', 499)] : e.k === 'w' ? [22, 'entr', 8, () => vis(e.s, 'visible', 0) + f('in', 'wipe(left)', 900)] : e.k === 'r' ? [22, 'entr', 2, () => vis(e.s, 'visible', 0) + f('in', 'wipe(right)', 900)] : e.k==='d' ? [22, 'entr', 1, () => vis(e.s, 'visible', 0) + f('in', 'wipe(up)', 900)] : [10, 'entr', 0, () => vis(e.s, 'visible', 0) + f('in', 'fade', 500)];
   return `<p:par><p:cTn id="${a}" presetID="${pid}" presetClass="${cl}" presetSubtype="${sub}" fill="hold" grpId="${e.g}" nodeType="${n}"><p:stCondLst><p:cond delay="${e.d || 0}"/></p:stCondLst><p:childTnLst>${corps()}</p:childTnLst></p:cTn></p:par>`;
 }
+/* PowerPoint propose de « réparer » un fichier dès qu'un élément est mal placé. Corrige ce que pptxgenjs écrit de travers :
+ * propriétés de paragraphe répétées au milieu d'un paragraphe, numéros de forme en double, axe de graphique et pièces déclarés mais absents. */
+async function nettoyer(z) {
+  const lire = n => z.file(n).async('string');
+  for (const n of Object.keys(z.files)) {
+    if (/^ppt\/(slides|slideLayouts|slideMasters|notesSlides)\/[^/]+\.xml$/.test(n)) {
+      let x = (await lire(n)).replace(/<a:p>[\s\S]*?<\/a:p>/g, p => { let i = 0; return p.replace(/<a:pPr\b(?:[^>]*\/>|[\s\S]*?<\/a:pPr>)/g, m => i++ ? '' : m); });
+      const vus = new Set(), num = /<p:cNvPr id="(\d+)"/g; let max = Math.max(0, ...[...x.matchAll(num)].map(m => +m[1]));
+      x = x.replace(num, (m, i) => { if (!vus.has(i)) { vus.add(i); return m; } return `<p:cNvPr id="${++max}"`; }); z.file(n, x);
+    } else if (/^ppt\/charts\/chart\d+\.xml$/.test(n)) {
+      const x = await lire(n), axes = new Set([...x.matchAll(/<c:(?:cat|val|ser|date)Ax>\s*<c:axId val="(\d+)"/g)].map(m => m[1])); z.file(n, x.replace(/<c:axId val="(\d+)"\s*\/>/g, (m, i) => axes.has(i) ? m : ''));
+    }
+  }
+  const c = '[Content_Types].xml'; z.file(c, (await lire(c)).replace(/<Override PartName="\/([^"]+)"[^>]*\/>/g, (m, n) => z.files[n] ? m : ''));
+}
+async function ranger(z, f) { const p = new JSZip(); for (const k of Object.keys(z.files)) if (!z.files[k].dir) p.file(k, await z.files[k].async('uint8array'), { createFolders: false }); fs.writeFileSync(f, await p.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })); }
+async function reparer(f, sortie = f) { const z = await JSZip.loadAsync(fs.readFileSync(f)); await nettoyer(z); await ranger(z, sortie); }
 async function animer(f, T, traj = {}) {
-  const z = await JSZip.loadAsync(fs.readFileSync(f)), bilan = [];
+  const z = await JSZip.loadAsync(fs.readFileSync(f)), bilan = []; await nettoyer(z);
   for (const n of Object.keys(z.files).filter(n => /theme\/theme\d+\.xml$/.test(n))) {
     const cs = `<a:clrScheme name="${T.name}">` + ['dk1', 'lt1', 'dk2', 'lt2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'].map(k => `<a:${k}><a:srgbClr val="${T.colors[k]}"/></a:${k}>`).join('') + '</a:clrScheme>';
     z.file(n, (await z.file(n).async('string')).replace(/<a:clrScheme[\s\S]*?<\/a:clrScheme>/, cs));
@@ -76,7 +93,6 @@ async function animer(f, T, traj = {}) {
     }
     x = x.replace('</p:clrMapOvr>', '</p:clrMapOvr>' + t); z.file(c, x);
   }
-  const p = new JSZip(); for (const k of Object.keys(z.files)) if (!z.files[k].dir) p.file(k, await z.files[k].async('uint8array'), { createFolders: false });
-  fs.writeFileSync(f, await p.generateAsync({ type: 'nodebuffer', compression: 'DEFLATE' })); return bilan;
+  await ranger(z, f); return bilan;
 }
-module.exports = { nouveau };
+module.exports = { nouveau, reparer };
