@@ -40,7 +40,7 @@ def objectif(D, phrase, etapes, defi, cons='Écoute ce que tu vas apprendre.', m
     D.diapo(f, titre='Aujourd\'hui, j\'apprends à…', etape=1, minutes=mn, activite='Objectif', consigne=cons)
 def seul(D, N, fini, mn, travail='Voir le corrigé des fiches 2A, 2B et 2C.', plus=None, etape=4):
     def f(d):
-        for i, (fi, t, e, im, co) in enumerate(N): x = 48 + i * 292; d.carte(x, 170, 276, 330); d.image(im, x + 78, 182, 120, 120, t); d.etiquette(x + 24, 314, f'Fiche {fi} · {t}', co, pt=16, h=32); d.texte(x + 16, 352, 244, 142, e, ajuste(e, 238, 134, 21, gras=False), al='c', an='m')
+        for i, (fi, t, e, im, co) in enumerate(N): x = 48 + i * 292; d.carte(x, 170, 276, 330); d.image(im, x + 78, 182, 120, 120, t); d.etiquette(x + 24, 314, f'Fiche {fi} · {t}', co, pt=16, h=32); d.texte(x + 16, 352, 244, 142, e, min(ajuste(t_, 232, 134 / len(e), 21, 10) for t_ in e) if isinstance(e, list) else ajuste(e, 238, 134, 21, gras=False), isinstance(e, list), al='c', an='m', nom=f'Fiche {fi} : exercices')
         bandeau(d, 48, 520, 860, 100, fini, pt=21, nom='Quand j\'ai fini')
         d.clic(f'Le chronomètre de {mn} minutes part. L\'enseignant reste avec le groupe 2A. La cloche sonne à la fin.' + (' ' + plus if plus else ''), 'Lisez la consigne. Travaillez seuls. Levez la main si besoin.', travail); d.chrono(1070, 330, 120, 0, mn * 60, 60, mode='m', etiq='Travail seul')
     D.diapo(f, titre='Je travaille seul', etape=etape, minutes=mn, activite='Exercices différenciés', consigne='Prends ta fiche 2 et travaille en silence.')
@@ -52,13 +52,16 @@ def retiens(D, P, mots, mn=3, etape=6, titre='Je retiens'):
             q = d.texte(392, y + 4, 820, 130, [[(a, {}), ('……………'[:max(3, len(m) // 2 + 1)], {'gras': True, 'coul': ORANGE}), (b, {})]], pt, an='m', nom=f'Phrase à trou {i + 1}'); r = d.texte(392, y + 4, 820, 130, [[(a, {}), (m, {'gras': True, 'coul': VERT, 'sou': True}), (b, {})]], pt, an='m', nom=f'Phrase complète {i + 1}')
             d.clic(f'La phrase {i + 1} se complète après la réponse des élèves.', 'Qui complète ?', p); d.sort(q, 'net'); d.entre(r, 'fondu', 0, 400)
     D.diapo(f, titre=titre, etape=etape, minutes=mn, activite='Synthèse', consigne='Complète chaque phrase à voix haute.')
-def billet(D, Q, seuil, dis, mn=6, chrono=240, avant='', etape=6):
-    def f(d):
+def billet(D, Q, seuil, dis, mn=6, chrono=240, avant='', etape=6, corriges=None):
+    def f(d, part=0):
         for i, (q, r) in enumerate(Q): y = 172 + i * 228; d.carte(48, y, 860, 214); d.pastille(64, y + 22, i + 1); d.texte(116, y + 6, 770, 80, q, ajuste(q, 760, 74, 26), True, an='m', nom=f'Question {i + 1}'); d.ligne(116, y + 184, 880, y + 184, 'CDBBAE', 1.5, True)
-        d.clic(f'Les élèves font la fiche 4, seuls, pendant {chrono // 60} minutes. La cloche sonne à la fin.' + avant, dis, ' '.join(r for _, r in Q)); d.chrono(1072, 300, 100, 0, chrono, 10, mode='ms', etiq='Fiche 4')
+        if part < 2: d.clic(f'Les élèves font la fiche 4, seuls, pendant {chrono // 60} minutes. La cloche sonne à la fin.' + avant, dis, ' '.join(r for _, r in Q)); d.chrono(1072, 300, 100, 0, chrono, 10, mode='ms', etiq='Fiche 4')
+        if part == 1: return
+        if part == 2: d.image('p-coche', 1012, 220, 140, 140, 'Réussite')
         for i, (q, r) in enumerate(Q): y = 172 + i * 228; g = bandeau(d, 116, y + 94, 770, 80, r, pt=27, nom=f'Correction {i + 1}'); d.clic(f'La correction {i + 1} apparaît, après le ramassage des fiches.', '', r); d.entre(g, 'gauche', 0, 700)
         s = d.forme(F.ROUNDED_RECTANGLE, 930, 480, 302, 134, OR, BRUN, seuil, ajuste(seuil, 270, 120, 21), True, BRUN, ray=16, nom='Seuil'); d.clic('Le seuil de réussite apparaît.', 'Comptez vos réussites.', seuil); d.entre(s, 'fondu')
-    D.diapo(f, titre='Mon billet de sortie', etape=etape, minutes=mn, activite='Évaluation', consigne='Prends la fiche 4 et réponds seul.')
+    D.diapo(lambda d: f(d, 1 if corriges else 0), titre='Mon billet de sortie', etape=etape, minutes=mn, activite='Évaluation', consigne='Prends la fiche 4 et réponds seul.')
+    if corriges: corriges(); D.diapo(lambda d: f(d, 2), titre='Je compte mes réussites', etape=etape, activite='Évaluation', consigne='Compare avec ta fiche et compte tes réponses justes.')
 def bravo(D, maison='À la maison : relis la fiche 1 et montre-la à ta famille.', etape=6):
     def f(d):
         for i, (n, x) in enumerate((('lila', 80), ('amine', 320), ('samir', 750), ('salma', 990))): d.image(n, x, 200, 210, 220, n.capitalize())

@@ -20,6 +20,9 @@ ROSE, BLEU, BLEUC, ORANGEC, TEALC = 'EBD9CC', '1F4FA3', 'E4ECFA', 'FCE7D9', 'DDF
 TITRE, TEXTE = 'Cambria', 'Arial'
 NOMBRES = 'zéro un deux trois quatre cinq six sept huit neuf dix onze douze treize quatorze quinze seize'.split()
 def en_lettres(n):
+    if n >= 100: return ('cent ' + (en_lettres(n - 100) if n > 100 else '')).strip()
+    if n >= 80: return 'quatre-vingts' if n == 80 else 'quatre-vingt-' + en_lettres(n - 80)
+    if n >= 70: return 'soixante et onze' if n == 71 else 'soixante-' + en_lettres(n - 60)
     if n < 17: return NOMBRES[n]
     if n < 20: return 'dix-' + NOMBRES[n - 10]
     d = {2: 'vingt', 3: 'trente', 4: 'quarante', 5: 'cinquante', 6: 'soixante'}[n // 10]; u = n % 10

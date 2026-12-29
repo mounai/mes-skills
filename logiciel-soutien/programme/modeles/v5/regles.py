@@ -1,7 +1,7 @@
 """Diapositives de la règle : rappel, sens et vocabulaire, « Je retiens », effacement progressif, vérification, autre représentation."""
 from commun_ppt import *
 from calcul import *
-ETAPES_MA = ['Rappel', 'Objectif', 'Je découvre', 'Je retiens', 'Ensemble', 'Seul', 'Dans la vie', 'Bilan']; DUREES = [10, 3, 20, 14, 10, 16, 8, 9]
+ETAPES_MA = ['Rappel', 'Objectif', 'Je découvre', 'Je retiens', 'Ensemble', 'Seul', 'Dans la vie', 'Bilan']; DUREES = [10, 3, 20, 14, 10, 18, 6, 9]
 def rappel(D, R, mn=3):
     def f(d):
         for i, (p, m) in enumerate(R):

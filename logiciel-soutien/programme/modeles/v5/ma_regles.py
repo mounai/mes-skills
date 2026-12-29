@@ -6,7 +6,7 @@ REGLES = {
  1: dict(
   rappel=[('Dans 347, le chiffre des dizaines est', '4'), ('10 unités font 1', 'dizaine'), ('10 dizaines font 1', 'centaine')],
   sens=dict(titre='L\'addition : à quoi sert-elle ?', question='Combien en tout ?', situations=[('tomato', 5, 3, 'Je réunis : 5 tomates et 3 tomates.'), ('coin', 5, 3, 'J\'ajoute : j\'ai 5 pièces, j\'en reçois 3.')],
-   expr=[('5', 'premier terme', B), ('+', 'plus', '2B211B'), ('3', 'deuxième terme', B), ('=', 'égale', '2B211B'), ('8', 'somme', V)], propriete='5 + 3 = 3 + 5 : je peux changer l\'ordre, la somme ne change pas.',
+   expr=[('5', 'terme 1', B), ('+', 'plus', '2B211B'), ('3', 'terme 2', B), ('=', 'égale', '2B211B'), ('8', 'somme', V)], propriete='5 + 3 = 3 + 5 : je peux changer l\'ordre, la somme ne change pas.',
    dire=['Je réunis ou j\'ajoute des quantités.', 'Les deux nombres sont les termes.', 'Le résultat s\'appelle la somme.']),
   posee=[('347 + 285 : je place les nombres', [('Où va chaque chiffre ?', 'Unités sous unités, dizaines sous dizaines, centaines sous centaines.'), ('Comment s\'appellent ces nombres ?', 'Deux termes. On cherche la somme.')]),
    ('347 + 285 : les unités', [('Par quelle colonne commencer ?', 'Par les unités : 7 et 5.'), ('7 + 5, combien ?', '12 unités.'), ('Peut-on écrire 12 dans une seule case ?', 'Non. 12 = 1 dizaine et 2 unités : j\'écris 2, je retiens 1.')]),

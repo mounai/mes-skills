@@ -76,7 +76,7 @@ def f2(L, n, k, c):
         x, yy = 106, y0 + H + 2; L.boite(x, yy, 92, H, r=3, tirets=True); L.image('p-etoile', x + 3, yy + 2, 7, 7, 'Étoile'); L.forme('rect', x + 12, yy + 1.5, 78, 8, None, None, 'J\'invente un exercice', 12.5, True, marge=(0, 0), nom='Titre'); L.forme('rect', x + 3, yy + 9.5, 86, 7, None, None, 'Mon voisin le résout. Je vérifie sa réponse.' if not c else 'Réponse libre. Le voisin vérifie le calcul.', 10.5, marge=(0, 0), nom='Consigne'); carreaux(L, x + 3, yy + 17, 86, H - 19)
     yp = y0 + 2 * H + 6; probleme(L, n, k, yp, 276 - yp, c); L.pied_(f'{code} · fiche 2{k}')
 def f3(L, n, c):
-    z = Z[n]; code = f'MA {n:02d}'; q, r, ind = z['reinv']; L.page(); L.entete(code, 3, 'Dans la vie', 'p-duo', '8 min', 'Exercice 1 : à deux. Exercice 2 : si tu as fini.'); im = P[n]['vie'][:2]; L.boite(12, 37, 134, 34, q, r=5, pt=13.5, interl=1.2, marge=(5, 2)); [L.image(om(j), 150 + i * 24, 40, 22, 28, 'Illustration') for i, j in enumerate(im)]
+    z = Z[n]; code = f'MA {n:02d}'; q, r, ind = z['reinv']; L.page(); L.entete(code, 3, 'Dans la vie', 'p-duo', '6 min', 'Exercice 1 : à deux. Exercice 2 : si tu as fini.'); im = P[n]['vie'][:2]; L.boite(12, 37, 134, 34, q, r=5, pt=13.5, interl=1.2, marge=(5, 2)); [L.image(om(j), 150 + i * 24, 40, 22, 28, 'Illustration') for i, j in enumerate(im)]
     L.boite(12, 74, 186, 11, [[('Indice : ', {'gras': True}), (ind, {})]], r=4, pt=12, fill=G3, trait=None, marge=(4, 0)); L.exo(88, 1, 'Cherche avec ton voisin.', 'p-duo')
     ph = [p.strip() for p in phrases(r)]; W = [('Je dessine le problème', 'Dessin libre : il montre les données et la question.'), ('Je calcule', ' '.join(p for p in ph if re.search(r'\d.*[=<>÷×]', p)) or r)]
     for i, (t, v) in enumerate(W):
