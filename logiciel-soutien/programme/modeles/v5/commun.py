@@ -38,7 +38,7 @@ class ToilePPT(Toile):
         a, b, c = pts; return [s.trait(*a, *b, trait, ep, nom), s.trait(*b, *c, trait, ep, nom), s.trait(*c, *a, trait, ep, nom)]
     def texte(s, x, y, w, h, t, pt, gras=True, coul=ENCRE, al='c', nom=None): return s.d.texte(s.x + x * s.k, s.y + y * s.k, w * s.k, h * s.k, t, max(9, round(pt * s.k * 2) / 2), gras, coul, al, 'm', nom=nom or f'Texte : {t}', plie=False)
     def image(s, n, x, y, w, h, alt=''): return s.d.image(om(n), s.x + x * s.k, s.y + y * s.k, w * s.k, h * s.k, alt or n)
-GRIS_NB = {ORANGE: '8A8A8A', TEAL: 'C9C9C9', ORF: 'D9D9D9', OR: 'EDEDED', ORANGEC: 'EDEDED', TEALC: 'EDEDED', VERTC: 'EDEDED', BLEUC: 'EDEDED', ROSE: 'EDEDED', ROUGEC: 'FFFFFF'}
+GRIS_NB = {'C6D6EF': 'D9D9D9', 'F4CFB8': 'BDBDBD', ORANGE: '8A8A8A', TEAL: 'C9C9C9', ORF: 'D9D9D9', OR: 'EDEDED', ORANGEC: 'EDEDED', TEALC: 'EDEDED', VERTC: 'EDEDED', BLEUC: 'EDEDED', ROSE: 'EDEDED', ROUGEC: 'FFFFFF'}
 class ToileWord(Toile):
     """k = millimètres par unité."""
     def __init__(s, L, x, y, k): super().__init__(x, y, k); s.L = L; s.f = k / .264583

@@ -30,7 +30,7 @@ AUTRES = {
   questions=[('Que vaut le 5 dans 6,5 ?', '5 dixièmes.'), ('Que vaut le 5 dans 6,25 ?', '5 centièmes : dix fois plus petit.'), ('6,25 est plus long que 6,5. Est-il plus grand ?', 'Non : 2 dixièmes est plus petit que 5 dixièmes.'), ('Pourquoi 6,5 = 6,50 ?', '5 dixièmes, c\'est 50 centièmes.'), ('Peut-on enlever le zéro de 6,05 ?', 'Non : il garde la place des dixièmes.'), ('Par quoi commencer pour comparer ?', 'Par les unités, puis les dixièmes.')],
   remed=dict(consigne='Je mets les deux nombres en centièmes.', tete=['', 'unités', 'dixièmes', 'centièmes'], coul=[B, U, T, '8A6A00'], lignes=[['6,50', '6', '5', '0'], ['6,25', '6', '2', '5']], fin='5 dixièmes > 2 dixièmes : 6,5 > 6,25', dire=['6,5 = 6,50. Combien d\'unités, de dixièmes, de centièmes ?', 'Et 6,25 ?', '6 DH 50 centimes, c\'est plus cher que 6 DH 25 centimes.'])),
  13: dict(
-  rappel=[('2,4 = 2,', '40'), ('1 mètre, c\'est', '100 centimètres'), ('35 × 10 =', '350')],
+  rappel=[('2,4 =', '2,40'), ('1 mètre, c\'est', '100 centimètres'), ('35 × 10 =', '350')],
   vocab=dict(titre='Quelle grandeur ? Quelle unité ?', lignes=[('longueur', 'Je mesure avec une règle ou un mètre.', 'km, m, cm, mm', U), ('masse', 'Je pèse avec une balance.', 'kg, g', D), ('capacité', 'Ce que contient une bouteille ou un verre.', 'L, dL, cL, mL', T), ('convertir', 'Changer d\'unité sans changer la grandeur.', '1 m = 100 cm', V)]),
   regle=['[Kilo] veut dire {1 000}.', 'Vers une unité plus [petite], je {multiplie}.', 'Vers une unité plus [grande], je {divise}.'],
   formule=[('1 km', 0), ('=', 0), ('1 000 m', 1)],

@@ -12,6 +12,7 @@ maj = lambda t: t[0].upper() + t[1:]
 def explic(n, k, i): return P[n].get('X', {}).get(k, [None] * 9)[i]
 def signe(q):
     """Question complète à afficher : « 3/7 + 1/7 = … »."""
+    if re.match(r'De \d', q): return q + ' : quelle durée ?'
     return q if re.search(r'[?…:.]|trace|quel', q, re.I) or not re.search(r'\d', q) or re.search(r'[a-zé]{4}', q) else q + ' = …'
 def phrases(t): return re.findall(r'[^.?!]+[.?!]+(?=\s|$)', t.replace('…', '')) or [t]
 def carte_exo(d, x, y, w, h, i, q, r, ex, dis='', fais=None):
@@ -70,6 +71,7 @@ def corr_ops(n):
 autre = lambda c: isinstance(c[1], dict)     # correction par scène propre à la notion (corr_autres.py)
 def noms_corr(n, place): return [k for k in sorted(CORR) if re.fullmatch(f'C{n:02d}{place}\\d?', k)]
 def corriger(D, nom, titre, mn, activite, etape, consigne='Dis l\'étape avant de la voir. Corrige en vert.', guide=False):
+    if largeur(titre, 30, True, True) > 1184: titre, _, consigne = titre.partition(' : ')
     if autre(CORR[nom]):
         _, _, S, seul_ = CORR[nom]; S = [('Qui explique la correction ?', S[-1][1])] if seul_ else S; animer(D, nom, titre, S, mn, activite, 0, None, consigne, etape, not guide); return
     op, a, b, mode = CORR[nom]
@@ -172,11 +174,11 @@ def construire(n, etats=False):
         if f'C{n:02d}g{i + 1}' in CORR:
             mode = [('p-groupe', 'Avec la classe', 45), ('p-duo', 'À deux', 60), ('p-seul', 'Seul', 60)][i]; cons = (['Cherche, puis explique à la classe.', 'Un élève cherche, l\'autre vérifie.', 'Cherche seul, sans regarder ton voisin.'] if 'meth' in R else ['Pose et calcule. Explique à la classe.', 'Un élève calcule, l\'autre vérifie.', 'Calcule seul, sans regarder ton voisin.'])[i]
             def exo_(d):
-                d.forme(F.ROUNDED_RECTANGLE, 1012, 108, 220, 42, TEAL, None, mode[1], 18, True, BLANC, ray=.5, nom='Façon de travailler', marge=(4, 2)); d.carte(48, 168, 800, 300, nom='Exercice'); d.etiquette(72, 186, f'Exercice {i + 1}', BRUN, pt=20, h=40); gr = n == 18 and i == 0; d.texte(72, 236, 300 if gr else 752, 210, signe(q), ajuste(signe(q), 290 if gr else 740, 190, 30 if gr else 72), True, BRUN, 'c', 'm', nom='Énoncé')
+                d.forme(F.ROUNDED_RECTANGLE, 1012, 108, 220, 42, TEAL, None, mode[1], 18, True, BLANC, ray=.5, nom='Façon de travailler', marge=(4, 2)); d.carte(48, 168, 800, 300, nom='Exercice'); d.etiquette(72, 186, f'Exercice {i + 1}', BRUN, pt=20, h=40); gr = n == 18 and i == 0; qa = {(8, 0): '1 part prise sur 3 : quelle fraction ?', (8, 2): '4 parts coloriées sur 9 : quelle fraction ?', (16, 1): 'Deux droites gardent la même distance. Comment sont-elles ?', (16, 2): 'Un triangle a un angle droit. Quel est son nom ?', (18, 2): 'J\'ai 100 DH. J\'achète 2 livres à 35 DH. Combien reste-t-il ?'}.get((n, i), signe(q)); cp = re.match(r'(Compare|Décompose|Écris) : (.+)', qa); lg = max(cp.groups(), key=len) if cp else qa; d.texte(72, 236, 300 if gr else 752, 210, [cp[1] + ' :', cp[2]] if cp else qa, min(56, ajuste(lg, 740, 90, 56)) if cp else ajuste(qa, 290 if gr else 720, 180, 30 if gr else 72 if len(qa) < 24 else 52), True, BRUN, 'c', 'm', nom='Énoncé')
                 if gr: w_, h_, _ = dessin(Muette(), *DESSINS[n][i]); k_ = min(440 / w_, 270 / h_); dessin(ToilePPT(d, 390 + (440 - w_ * k_) / 2, 184 + (270 - h_ * k_) / 2, k_), *DESSINS[n][i])
-                g = [bandeau(d, 48 + k * 272, 490, 256, 120, t, OR, BRUN, 23, nom=f'Rappel {k + 1}') for k, t in enumerate(R.get('meth', ['1. Je pose l\'opération.', '2. Je calcule rang par rang.', '3. Je lis le résultat.']))]
+                g = [bandeau(d, 48 + k * 272, 490, 256, 120, t, OR, BRUN, 23, nom=f'Rappel {k + 1}') for k, t in enumerate(['1. Je pense à un objet connu.', '2. Je compare les masses.', '3. Je choisis l\'unité.'] if (n, i) == (13, 2) else ['1. Je prends la règle.', '2. Je mesure l\'écart à deux endroits.', '3. Je compare.'] if (n, i) == (16, 1) else R.get('meth', ['1. Je pose l\'opération.', '2. Je calcule rang par rang.', '3. Je lis le résultat.']))]
                 d.clic(f'Les élèves cherchent {mode[1].lower()} pendant {mode[2]} secondes. La cloche sonne. Ensuite, passer à la correction.', signe(q), rep(r)); d.chrono(1048, 330, 140, 0, mode[2], 5, etiq='Je cherche')
-            D.diapo(exo_, titre=['On calcule ensemble', 'À deux', 'À toi, sur l\'ardoise'][i], etape=4, minutes=[4, 3, 3][i], activite='Exercices guidés', consigne=cons); corriger(D, f'C{n:02d}g{i + 1}', f'Correction : {signe(q).replace(" = …", "")}', None, 'Correction guidée', 4, guide=i == 0); continue
+            D.diapo(exo_, titre=['On calcule ensemble', 'À deux', 'À toi, sur l\'ardoise'][i], etape=4, minutes=[4, 3, 3][i], activite='Exercices guidés', consigne=cons); corriger(D, f'C{n:02d}g{i + 1}', f'Correction : {signe(q) if autre(CORR[f"C{n:02d}g{i + 1}"]) else signe(q).replace(" = …", "")}', None, 'Correction guidée', 4, guide=i == 0); continue
         def guide_(d):
             O = poser_op(q); mode = [('p-groupe', 'Avec la classe', 45), ('p-duo', 'À deux', 60), ('p-seul', 'Seul', 60)][i]; d.forme(F.ROUNDED_RECTANGLE, 1012, 108, 220, 42, TEAL, None, mode[1], 18, True, BLANC, ray=.5, nom='Façon de travailler', marge=(4, 2)); sg = signe(q)
             d.carte(48, 168, 600, 462, nom='Zone de calcul'); qz = d.texte(70, 180, 556, 150 if not O else 56, sg, ajuste(sg, 540, 140 if not O else 50, 34), True, BRUN, 'c', 'm', nom='Question'); d.clic(f'Les élèves cherchent {mode[1].lower()} pendant {mode[2]} secondes. La cloche sonne.', sg, ''); ce = 456; d.chrono(348, ce, 118, 0, mode[2], 5, etiq='Je cherche'); cr = d.dernier_chrono
@@ -193,7 +195,7 @@ def construire(n, etats=False):
     def corr(d):
         for i, (q, r) in enumerate(z['B']): carte_exo(d, 48 + (i % 2) * 598, 164 + (i // 2) * 238, 586, 230, i, q, r, explic(n, 'B', i))
     if all(f'C{n:02d}b{i + 1}' in CORR for i in range(len(z['B']))):
-        for i, (q, r) in enumerate(z['B']): corriger(D, f'C{n:02d}b{i + 1}', f'Fiche 2B, exercice {"abcd"[i]} : {q}', 5 if i == 0 else None, 'Correction', 5)
+        for i, (q, r) in enumerate(z['B']): tl = f'Fiche 2B, exercice {"abcd"[i]} : {q}'; long_ = largeur(tl, 30, True, True) > 1184; corriger(D, f'C{n:02d}b{i + 1}', tl if not long_ else tl.split(' :')[0], 5 if i == 0 else None, 'Correction', 5, *([q] if long_ else []))
     else: D.diapo(corr, titre='Je corrige la fiche 2B', etape=5, minutes=5, activite='Correction', consigne='Compare, puis corrige en vert.')
     PO = [k for k in noms_corr(n, 'p')]
     def corrpb(d, part=0):
@@ -210,7 +212,7 @@ def construire(n, etats=False):
         t = 'Je compte mes réponses justes de la fiche 2. Objectif atteint : 3 sur 4 ou plus.'; d.clic('Le seuil de réussite apparaît. Relever le nombre de réponses justes sur la grille (fiche 7).', 'Combien de réponses justes sur les quatre exercices ? En 2C, comptez aussi le problème.', '3 réponses justes sur 4 ou plus.'); d.entre(d.forme(F.ROUNDED_RECTANGLE, 48, 610 if sc else 566, 1184, 46 if sc else 66, OR, BRUN, t, 21 if sc else 23, True, BRUN, ray=16, nom='Seuil de réussite'), 'fondu')
     if PO:
         D.diapo(lambda d: corrpb(d, 1), titre='Je corrige le problème', etape=5, minutes=3, activite='Correction du problème', consigne='Trouve la question, puis choisis la méthode.')
-        for k, nom in enumerate(PO): corriger(D, nom, 'Je calcule' + (f' : étape {k + 1}' if len(PO) > 1 else ''), None, 'Correction du problème', 5)
+        for k, nom in enumerate(PO): corriger(D, nom, ('Je cherche la réponse' if autre(CORR[nom]) else 'Je calcule') + (f' : étape {k + 1}' if len(PO) > 1 else ''), None, 'Correction du problème', 5)
     D.diapo(corrpb, titre='Je corrige le problème' if not PO else 'J\'écris la phrase réponse', etape=5, minutes=None if PO else 3, activite='Correction du problème', consigne='Vérifie le calcul et la phrase réponse.')
     VO = noms_corr(n, 'v')
     def vie(d, part=0):
@@ -231,7 +233,7 @@ def construire(n, etats=False):
         if sc: reponse_schema(d, sq, sr)
     if VO:
         D.diapo(lambda d: vie(d, 1), titre='Dans la vie', etape=6, minutes=6, activite='Problème de la vie', consigne='Cherche avec ton voisin et prépare une phrase réponse.')
-        for nom in VO: corriger(D, nom, 'Je calcule', None, 'Problème de la vie', 6)
+        for nom in VO: corriger(D, nom, 'Je cherche la réponse' if autre(CORR[nom]) else 'Je calcule', None, 'Problème de la vie', 6)
     D.diapo(lambda d: vie(d, 2 if VO else 0), titre='Dans la vie' if not VO else 'Je réponds à la question', etape=6, minutes=None if VO else 6, activite='Problème de la vie', consigne='Cherche avec ton voisin et prépare une phrase réponse.')
     retiens(D, z['retenir'], p['mots'], 2, 7, 'Je redis la règle'); SO = noms_corr(n, 's'); billet(D, [(signe(q), rep(r)) for q, r in z['billet']], 'Deux réponses justes : bravo !', 'C\'est votre billet de sortie. Travaillez seuls.', etape=7, corriges=(lambda: [corriger(D, nom, f'Correction du billet, question {nom[-1]}', None, 'Évaluation', 7) for nom in SO]) if SO else None); bravo(D, etape=7); controler(D, DUREES); return D
 class Muette:

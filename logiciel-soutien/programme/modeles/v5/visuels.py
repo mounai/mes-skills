@@ -1,6 +1,7 @@
 """Dessins du modelage : chaque fonction rend (largeur, hauteur, {étape: objets}) sur une toile PowerPoint ou Word."""
 from calcul import *
 import math
+NUMC, NUMD = 'C6D6EF', 'F4CFB8'     # parts prises : bleu clair ; deuxième fraction : orange clair
 def ajuste(t, w, h, pt=34, mini=14, gras=True):
     """Plus grande taille (px de diapositive) qui tient dans w × h."""
     t = t if isinstance(t, str) else ' '.join(t)
@@ -37,8 +38,8 @@ def visuel(T, z):
             for i in range(d): add(0 if e != 2 or t == 'frac' else 2, T.rect(i * u, y, u, h, BLANC, ENCRE, 2, nom=f'Part {i + 1}'))
             for i in range(k): add(e, T.rect(i * u, y, u, h, c(i), ENCRE, 2, nom=f'Part coloriée {i + 1}'))
         if t == 'frac':
-            bande(0, v['n'], lambda i: ORF, 2, 120); add(1, T.trait(225, 236, 315, 236, ENCRE, 5, 'Barre de fraction'), T.texte(225, 242, 90, 70, str(d), 46, coul=TEAL), T.texte(330, 250, 210, 50, 'parts en tout', 20, coul=TEAL, al='g')); add(2, T.texte(225, 160, 90, 70, str(v['n']), 46, coul=ORANGE), T.texte(330, 170, 210, 50, 'parts coloriées', 20, coul=ORANGE, al='g')); return 540, 320, G
-        n1, m1 = v['n'], v['m']; add(0, T.texte(0, 0, 400, 34, f'Lundi : {n1}/{d}', 20, coul=BRUN, al='g'), T.texte(0, 130, 400, 34, f'Mardi : {m1}/{d}', 20, coul=BRUN, al='g')); bande(36, n1, lambda i: ORF, 1); bande(166, m1, lambda i: TEAL, 1); add(2, T.texte(0, 262, 500, 34, f'En tout : {n1} + {m1} = {n1 + m1} parts', 20, coul=VERT, al='g')); bande(298, n1 + m1, lambda i: ORF if i < n1 else TEAL, 2); return 540, 384, G
+            bande(0, v['n'], lambda i: NUMC, 2, 120); add(1, T.trait(225, 236, 315, 236, ENCRE, 5, 'Barre de fraction'), T.texte(225, 242, 90, 70, str(d), 46, coul=ROUGE), T.texte(330, 250, 210, 50, 'parts en tout', 20, coul=ROUGE, al='g')); add(2, T.texte(225, 160, 90, 70, str(v['n']), 46, coul=BLEU), T.texte(330, 170, 210, 50, 'parts coloriées', 20, coul=BLEU, al='g')); return 540, 320, G
+        n1, m1 = v['n'], v['m']; add(0, T.texte(0, 0, 400, 34, f'Lundi : {n1}/{d}', 20, coul=BRUN, al='g'), T.texte(0, 130, 400, 34, f'Mardi : {m1}/{d}', 20, coul=BRUN, al='g')); bande(36, n1, lambda i: NUMC, 1); bande(166, m1, lambda i: NUMD, 1); add(2, T.texte(0, 262, 500, 34, f'En tout : {n1} + {m1} = {n1 + m1} parts', 20, coul=VERT, al='g')); bande(298, n1 + m1, lambda i: NUMC if i < n1 else NUMD, 2); return 540, 384, G
     if t == 'dec':
         for i, (c, x, w) in enumerate((('unités', 0, 150), ('dixièmes', 190, 170), ('centièmes', 360, 170))): add(0, T.texte(x, 0, w, 36, c, 17, coul=BRUN))
         for j, m in enumerate((v['a'], v['b'])):
@@ -96,7 +97,7 @@ def dessin(T, *S):
     if t == 'bandes':
         for j, (k, d, l) in enumerate(a):
             y = j * 112; add(T.texte(0, y, 540, 32, l, 18, coul=BRUN, al='g')); u = 540 / d
-            for i in range(d): add(T.rect(i * u, y + 34, u, 62, (ORF if j % 2 == 0 else TEAL) if i < k else BLANC, ENCRE, 2, nom=f'Part {i + 1}'))
+            for i in range(d): add(T.rect(i * u, y + 34, u, 62, (NUMC if j % 2 == 0 else NUMD) if i < k else BLANC, ENCRE, 2, nom=f'Part {i + 1}'))
         return 540, 112 * len(a) - 14, Q
     if t == 'dec':
         for i, (c, x, w) in enumerate((('unités', 0, 150), ('dixièmes', 190, 170), ('centièmes', 360, 170))): add(T.texte(x, 0, w, 34, c, 16, coul=BRUN))

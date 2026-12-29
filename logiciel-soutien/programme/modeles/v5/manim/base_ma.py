@@ -11,7 +11,7 @@ def Tx(*morceaux, s=44, buff=.24):
     v = VGroup(*[T(a, s, c) for a, c in morceaux]).arrange(RIGHT, buff=buff); bas = 0
     for m, (a, _) in zip(v, morceaux): m.shift(UP * (bas - m[0].get_bottom()[1])) if a[0].isdigit() else m.shift(UP * (T('0', s).height / 2 - m.get_center()[1]))
     return v.center()
-def frac(n, d, s=44, c=ENCRE): a, b = T(n, s, c), T(d, s, c); l = Line(LEFT * .32 * len(str(d)), RIGHT * .32 * len(str(d)), color=c, stroke_width=5); return VGroup(a, l, b).arrange(DOWN, buff=.1)
+def frac(n, d, s=44, c=ENCRE): a, b = T(n, s, c if c in (JUSTE, FAUX) else UN), T(d, s, FAUX); l = Line(LEFT * .32 * len(str(d)), RIGHT * .32 * len(str(d)), color=ENCRE, stroke_width=5); return VGroup(a, l, b).arrange(DOWN, buff=.1)
 def case(w, h, f=WHITE, c=BRUN, ep=3, r=.15): return RoundedRectangle(width=w, height=h, corner_radius=r, color=c, stroke_width=ep, fill_color=f, fill_opacity=1)
 U = .24
 def unite(c=UN): return Square(U, color=c, stroke_width=1.6, fill_color=PALE[c], fill_opacity=1)

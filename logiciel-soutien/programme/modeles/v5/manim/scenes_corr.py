@@ -22,7 +22,7 @@ class Nombre(Corr):
     def tableau(self, hauts, y0=2.0, h=1.05):
         rg = self.rg = list(range(max(hauts), min(hauts) - 1, -1)); w = min(1.95, 12.4 / len(rg)); x0 = -w * (len(rg) - 1) / 2; self.X = {r: x0 + i * w for i, r in enumerate(rg)}; g = VGroup(); self.w = w; self.y0, self.h = y0, h; lin = self.lin
         for r in rg: n, c = RANGS[r]; g.add(lab(n if max(rg) < 3 else {'centaines': 'c', 'dizaines': 'd', 'unités': 'u'}.get(n, n), c, w - .08, .56, 26, True).move_to([self.X[r], y0 + .95, 0]), Rectangle(width=w - .04, height=h * lin + .1, color='#D8C7B8', stroke_width=2, fill_color=WHITE, fill_opacity=1).move_to([self.X[r], y0 + .55 - h * lin / 2, 0]))
-        if max(rg) > 2: cl = lambda a, b, t, c: lab(t, c, self.X[b] - self.X[a] + w - .08, .56, 28, True).move_to([(self.X[a] + self.X[b]) / 2, y0 + 1.6, 0]); g.add(cl(max(rg), 3, 'classe des mille', MI), cl(2, 0, 'classe des unités', BRUN))
+        if max(rg) > 2: cl = lambda a, b, t, c: lab(t, c, self.X[b] - self.X[a] + w - .08, .56, 28, True).move_to([(self.X[a] + self.X[b]) / 2, y0 + 1.6, 0]); g.add(cl(max(rg), 3, 'classe des mille' if max(rg) > 3 else 'mille', MI), cl(2, 0, 'classe des unités', BRUN))
         if min(rg) < 0: v = (self.X[0] + self.X[-1]) / 2; self.vx = v
         return g
     def chiffres(self, t, i):
@@ -111,7 +111,7 @@ class Duree(Corr):
     def construct(self):
         p = self.P; pt = p['pts']; n = len(pt); X = [-5.6 + 11.2 * x for x in p['x']]; y = .7; self.etape(); L = Line([-6.6, y, 0], [6.6, y, 0], color=BRUN, stroke_width=7).add_tip(tip_length=.3); self.play(Create(L), run_time=.6); D_ = [VGroup(Dot([x, y, 0], radius=.14, color=JUSTE if i in (0, n - 1) else ORF), lab(t if not (p.get('inconnu') and i == n - 1) else '?', BRUN if i in (0, n - 1) else ORF_, None, .75, 32).move_to([x, y - .85, 0])) for i, (t, x) in enumerate(zip(pt, X))]; self.play(FadeIn(D_[0], scale=1.4), run_time=.6); self.play(FadeIn(D_[-1], scale=1.4), run_time=.6); self.fin(); self.etape(); E_ = []
         for i in range(n - 1):
-            c = [DI, UN, CE, DX][i % 4]; arc = ArcBetweenPoints([X[i], y + .15, 0], [X[i + 1], y + .15, 0], angle=-PI / 1.8, color=c, stroke_width=7).add_tip(tip_length=.25); t = lab(p['ec'][i], c, None, .75, 34); t.move_to([(X[i] + X[i + 1]) / 2, y + .75 + (X[i + 1] - X[i]) * .27, 0]); self.play(Create(arc), run_time=1); self.play(FadeIn(t, scale=1.4), *([FadeIn(D_[i + 1], scale=1.4)] if i < n - 2 else []), run_time=.6); E_.append(t)
+            c = [DI, UN, CE, DX][i % 4]; arc = ArcBetweenPoints([X[i], y + .15, 0], [X[i + 1], y + .15, 0], angle=-PI / 1.8, color=c, stroke_width=7).add_tip(tip_length=.25); t = lab(p['ec'][i], c, None, .75, 34); t.move_to([(X[i] + X[i + 1]) / 2, min(3.52, y + .75 + (X[i + 1] - X[i]) * .27), 0]); self.play(Create(arc), run_time=1); self.play(FadeIn(t, scale=1.4), *([FadeIn(D_[i + 1], scale=1.4)] if i < n - 2 else []), run_time=.6); E_.append(t)
         if p.get('inconnu'): z = lab(pt[-1], JUSTE, None, .75, 32).move_to(D_[-1][1]); self.play(ReplacementTransform(D_[-1][1], z), run_time=.7)
         self.fin(); self.etape(); yy = -1.55
         for t in p['tot']: m = borne(T(t, 40, ENCRE), 12.4).move_to([0, yy, 0]); self.play(FadeIn(m, shift=UP * .2), run_time=.6); self.wait(.3); yy -= .72
@@ -129,7 +129,7 @@ class Rectangles(Corr):
     """a × b, mode perim, aire ou cote ; un : unité."""
     def construct(self):
         p = self.P; a, b, un, m = p['a'], p['b'], p['un'], p['mode']; e = min(5.6 / a, 3.7 / b); w, h = a * e, b * e; cx, cy = -3.4, 1.35; g, d_, ba, ha = cx - w / 2, cx + w / 2, cy - h / 2, cy + h / 2; self.etape(); R = Rectangle(width=w, height=h, color=BRUN, stroke_width=5, fill_color=WHITE, fill_opacity=1).move_to([cx, cy, 0]); self.play(Create(R), run_time=1)
-        la, lb = T(f'{a} {un}' if m != 'cote' else '?', 34, UN).move_to([cx, ba - .35, 0]), T(f'{b} {un}' if m != 'cote' else '?', 34, DI).move_to([d_ + .15, cy, 0], aligned_edge=LEFT); self.play(FadeIn(la), FadeIn(lb), run_time=.6); q = lab({'perim': 'le tour : le périmètre', 'aire': 'l\'intérieur : l\'aire', 'cote': f'le tour fait {p.get("tour")} {un}'}[m], TEAL_, 5.6, .85, 32).move_to([3.9, 2.9, 0]); self.play(FadeIn(q), run_time=.5); self.fin(); self.etape()
+        la, lb = T(f'{a} {un}' if m != 'cote' else '?', 34, UN).move_to([cx, ba - .35 if m == 'aire' else ba + .38, 0]), T(f'{b} {un}' if m != 'cote' else '?', 34, DI).move_to([d_ + .15, cy, 0], aligned_edge=LEFT); self.play(FadeIn(la), FadeIn(lb), run_time=.6); q = lab({'perim': 'le tour : le périmètre', 'aire': 'l\'intérieur : l\'aire', 'cote': f'le tour fait {p.get("tour")} {un}'}[m], TEAL_, 5.6, .85, 32).move_to([3.9, 2.9, 0]); self.play(FadeIn(q), run_time=.5); self.fin(); self.etape()
         if m in ('perim', 'cote'):
             P_ = [([g, ba, 0], [d_, ba, 0], a, UN), ([d_, ba, 0], [d_, ha, 0], b, DI), ([d_, ha, 0], [g, ha, 0], a, UN), ([g, ha, 0], [g, ba, 0], b, DI)]; S = VGroup(); T_ = 12.2 / (2 * (a + b)); x = -6.1
             for u, v, k, c in P_:
