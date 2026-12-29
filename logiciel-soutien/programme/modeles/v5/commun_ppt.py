@@ -23,11 +23,11 @@ def couverture(D, disc, n, titre, sous, imgs, dis, rep):
         d.carte(48, 560, 1184, 84, nom='Annonce'); d.texte(80, 566, 1120, 72, f'Aujourd\'hui : {sous}', ajuste(f'Aujourd\'hui : {sous}', 1110, 66, 24), True, BRUN, an='m', nom='Annonce de la séance')
         d.clics[0].update(fais='La page reste affichée pendant l\'installation et l\'appel.', dis=dis, rep=rep)
     D.diapo(f, titre=titre, nu=True)
-def page_guide(D, det, dur, mat, pilotage, etapes=ETAPES):
+def page_guide(D, det, dur, mat, pilotage, etapes=ETAPES, groupes='2A avec aide, 2B commun, 2C défi. Le niveau vient du test.'):
     def f(d):
         d.carte(48, 116, 580, 540); d.texte(68, 126, 540, 30, 'Le déroulement des 90 minutes', 18, True, BRUN); y, h0 = 162, 0
         for i, (e, m) in enumerate(zip(etapes, dur)): d.pastille(66, y + 4, i + 1, 15, pt=13); d.texte(108, y, 400, 42, [[(e + ' : ', {'gras': True}), det[i]]], 14, an='m'); d.texte(500, y, 116, 40, f'{h0} à {h0 + m} min', 14, True, TEAL, 'd', 'm'); h0 += m; y += 50 if len(etapes) < 8 else 45
-        d.texte(68, 520 if len(etapes) < 8 else 532, 540, 120, [[('Matériel : ', {'gras': True}), mat], [('Groupes : ', {'gras': True}), '2A avec aide, 2B commun, 2C défi. Le niveau vient du test.']], 15)
+        d.texte(68, 520 if len(etapes) < 8 else 532, 540, 120, [[('Matériel : ', {'gras': True}), mat], [('Groupes : ', {'gras': True}), groupes]], 15)
         d.carte(652, 116, 580, 540); d.texte(672, 126, 540, 30, 'Comment piloter le diaporama', 18, True, BRUN)
         for i, t in enumerate(pilotage): d.pastille(672, 166 + i * 66, i + 1, 15, TEAL, pt=13); d.texte(716, 154 + i * 66, 500, 58, t, 16, an='m')
     D.diapo(f, titre='Pour l\'enseignant (page masquée en classe)', cachee=True)
