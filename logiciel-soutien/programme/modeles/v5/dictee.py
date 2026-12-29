@@ -27,6 +27,17 @@ def segments(d, segs, x, y, w, h, pt, coul=ENCRE, nom='Mot'):
             xx += l
     return out
 
+def tient(t, w, h, pt):
+    """Plus grande taille qui tient dans w × h."""
+    while pt > 13:
+        lig, cur = 1, 0
+        for m in t.split(' '):
+            l = largeur(m + ' ', pt)
+            if cur + l > w and cur: lig += 1; cur = 0
+            cur += l
+        if lig * pt / .75 * 1.19 <= h: break
+        pt -= 1
+    return pt
 def dictee(d, item):
     """item : segs, syll (morceaux à lire), attention [(repère, explication)], memo, ecrit (s), phrase (réemploi), dire, qui"""
     segs = item['segs']; LG = couper(segs); LT = [''.join(t for t, _ in l) for l in LG]; mot = ' '.join(LT); phrase = item.get('phr', len(mot) > 12); X, Y, W, HH = 316, 172, 690, 214; pt = 36 if phrase else 84
@@ -62,12 +73,12 @@ def dictee(d, item):
     # observation
     ob = []; ya = 410; h = 92
     for i, (r, t) in enumerate(item['attention']):
-        o = [d.forme(F.ROUNDED_RECTANGLE, X, ya + i * (h + 10), W, h, 'FFF3C4', ORF, None, ray=14, nom=f'Attention {i + 1}'), d.forme(F.OVAL, X + 14, ya + i * (h + 10) + 21, 50, 50, ORANGE, None, r, 22 if len(r) < 3 else 15, True, BLANC, marge=(0, 0), nom=f'Repère {i + 1}'), d.texte(X + 80, ya + i * (h + 10) + 6, W - 96, h - 12, t, 21, an='m', nom=f'Explication {i + 1}')]; ob.append(o)
+        o = [d.forme(F.ROUNDED_RECTANGLE, X, ya + i * (h + 10), W, h, 'FFF3C4', ORF, None, ray=14, nom=f'Attention {i + 1}'), d.forme(F.OVAL, X + 14, ya + i * (h + 10) + 21, 50, 50, ORANGE, None, r, 22 if len(r) < 3 else 15, True, BLANC, marge=(0, 0), nom=f'Repère {i + 1}'), d.texte(X + 80, ya + i * (h + 10) + 6, W - 96, h - 12, t, tient(t, W - 102, h - 14, 21), an='m', nom=f'Explication {i + 1}')]; ob.append(o)
     # vérification, autocorrection, réemploi
     verif = [d.forme(F.ROUNDED_RECTANGLE, X, ya, W, 74, VERTC, VERT, 'Je compare mon mot et le modèle, lettre par lettre.' if not phrase else 'Je compare ma phrase et le modèle, mot par mot.', 19, True, VERT, ray=14, nom='Vérification', marge=(20, 4))]
     cor = []
     for i, (r, t) in enumerate(item['correction']):
-        y = ya + 84 + i * 62; cor.append([d.forme(F.ROUNDED_RECTANGLE, X, y, W, 54, BLANC, VERT, None, ray=12, nom=f'Correction {i + 1}'), d.forme(F.OVAL, X + 10, y + 9, 36, 36, VERT, None, nom='Disque vert'), d.image('p-cocheb', X + 18, y + 17, 20, 20, 'Coche', 'Coche'), d.texte(X + 60, y + 2, W - 76, 50, t, 20, an='m', nom=f'Point à vérifier {i + 1}')])
+        y = ya + 84 + i * 62; cor.append([d.forme(F.ROUNDED_RECTANGLE, X, y, W, 54, BLANC, VERT, None, ray=12, nom=f'Correction {i + 1}'), d.forme(F.OVAL, X + 10, y + 9, 36, 36, VERT, None, nom='Disque vert'), d.image('p-cocheb', X + 18, y + 17, 20, 20, 'Coche', 'Coche'), d.texte(X + 60, y + 2, W - 76, 50, t, tient(t, W - 82, 48, 20), an='m', nom=f'Point à vérifier {i + 1}')])
     bul = d.bulle(X, ya + 14, W, 110, [item['phrase']], (292, 476), 26, TEAL, BLANC, 'Réemploi'); con = d.texte(X, ya + 142, W, 60, item['consigne2'], 20, True, TEAL, 'c', 'm', nom='Consigne de réemploi')
     interdit = signe('p-stylo', 'Stylo posé', ROUGE, ROUGEC, True); vert = signe('p-stylo', 'J\'écris', VERT, VERTC, False); interdit2 = signe('p-stylo', 'Stylo posé', ROUGE, ROUGEC, True)
     ecran = [d.texte(X, 172, W, 50, 'Je prends mon stylo et j\'écris.', 26, True, VERT, 'c', 'm', nom='Annonce : j\'écris'), d.texte(X, 172, W, 50, 'La cloche a sonné : je pose mon stylo.', 26, True, ROUGE, 'c', 'm', nom='Annonce : stylo posé')]

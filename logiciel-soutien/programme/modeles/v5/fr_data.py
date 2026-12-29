@@ -59,11 +59,12 @@ def item_phrase(p, qui, larg):
                 if k: s2.append(reste[:k]); reste = reste[k + 1:]
         syll = s2
     return dict(segs=segs, syll=syll, ordre=ordre, attention=[(ent[0], f'La phrase commence par une majuscule et finit par {fin}.'), ('abc', e1)], correction=[(ent[0], f'J\'ai mis la majuscule et {fin.replace("un ", "le ")}.'), ('abc', e2)], memo=10 if len(ent) < 32 else 15, ecrit=45 if len(ent) < 32 else 60, dire='Je lis : ' + ' – '.join(nu(g) for g in gr), phrase=ent, consigne2=q, reemploi=r, qui=qui[0], alt=qui[1], phr=True, mot=ent)
-TROUS = {}
+TROUS = {(16, 'Le marché est ouvert.'): ('J\'informe : « Le marché est ouvert', '.', ' »'), (16, 'Le marché est ouvert ?'): ('Je demande : « Le marché est ouvert ', '?', ' »'), (16, 'Le marché est ouvert !'): ('Je suis content : « Le marché est ouvert ', '!', ' »')}
 def trou(p, pris):
     ms = [m for m in re.findall(r"[A-Za-zà-ÿÀ-ÝœŒ]+", p)[1:] if m not in pris and re.search(r"(?<![\w'-])" + m + r"(?![\w'-])", p)] or [m for m in re.findall(r"[A-Za-zà-ÿœ]+", p)[1:] if m not in pris]
     m = max(ms, key=len); i = re.search(r'(?<![\wà-ÿ])' + m + r'(?![\wà-ÿ])', p).start(); return p[:i], m, p[i + len(m):]
-DEFI = {16: 'écrire trois phrases avec le bon signe à la fin.', 22: 'mon voisin réussit ma consigne sans aide.', 23: 'écrire trois étapes, dans l\'ordre, avec un verbe au début.', 24: 'raconter avec « d\'abord », « ensuite » et « enfin ».', 25: 'dire oui ou non, et donner une raison.', 26: 'réussir les trois critères devant le groupe.', 19: 'trouver les trois réponses sans aide.', 21: 'trouver au moins trois informations sur quatre.'}
+RETOURS = {21: (1, 2, 4, 5, 7, 8), 23: range(1, 9), 25: range(1, 9), 28: (1, 6, 7)}; TITRES = {21: (0, 1, 4, 7), 23: (0, 2), 25: (0,)}
+DEFI = {4: 'au moins sept mots justes, avec le bon son « s », « z », « g » ou « j ».', 16: 'écrire trois phrases avec le bon signe à la fin.', 22: 'mon voisin réussit ma consigne sans aide.', 23: 'écrire trois étapes, dans l\'ordre, avec un verbe au début.', 24: 'raconter avec « d\'abord », « ensuite » et « enfin ».', 25: 'dire oui ou non, et donner une raison.', 26: 'réussir les trois critères devant le groupe.', 19: 'trouver les trois réponses sans aide.', 21: 'trouver au moins trois informations sur quatre.'}
 LECT = {**{n: 'mots' for n in range(2, 13)}, 18: 'mots', 17: 'texte', 26: 'texte'}; PROD = (14, 16, 22, 23, 24, 25, 28); QUATRE = (15, 20, 21)
 def seance(n):
     s = {**BASE[n]}; p = PL[n]; nm = NOMS.get(n, {})
@@ -74,6 +75,8 @@ def seance(n):
         return [r(x) for x in t] if isinstance(t, list) else {k: r(v) for k, v in t.items()} if isinstance(t, dict) else t
     s = {k: r(v) for k, v in s.items()}; s['p'] = p; s['code'] = f'FR {n:02d}'; s['mots'] = [nu(m) for m in p['mm']]
     s['phr'] = [re.sub(r'\s+', ' ', x.replace(' /', '')).strip() for x in s['texte'].split('//')]; s['vf'] = [(q, bool(v), k) for (q, v), k in zip(s['vf'], p['vfp'])]
+    if n == 28: s['phr'][1] = 'J' + s['phr'][1][1:]; s['texte'] = s['texte'].replace('Omar, // je', 'Omar, // Je')
+    s['retours'] = set(RETOURS.get(n, ())); s['titres'] = set(TITRES.get(n, ()))
     s['groupes'] = [[g.strip() for g in x.split(' / ')] for x in s['texte'].split('//')]
     pris = set(); s['trous'] = []
     for q in s['phrases']: a, m, b = TROUS.get((n, q)) or trou(q, pris); pris.add(m); s['trous'].append((a, m, b))

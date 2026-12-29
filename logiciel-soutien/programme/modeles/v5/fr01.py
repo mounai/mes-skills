@@ -15,22 +15,25 @@ DICTEE = [
  dict(segs=[('J', 1), ('e pose mes pie', 0), ('ds', 1), (' ', 0), ('au', 1), (' sol', 0), ('.', 1)], syll=['Je pose', 'mes pieds', 'au sol'], ordre=[0, 1, 1, 0], attention=[('J', 'La phrase commence par une majuscule et finit par un point.'), ('ds', 'Dans « pieds », le d et le s sont muets. Le son « o » s\'écrit « au ».')], correction=[('M', 'J\'ai mis la majuscule et le point.'), ('d', 'J\'ai écrit « pieds » avec d et s, et « au » avec a et u.')], memo=10, ecrit=45, dire='Je lis : Je pose – mes pieds – au sol.', phrase='Lila **pose ses pieds au sol**. Et Amine ?', consigne2='Transforme la phrase avec « Il ».', reemploi='Il pose ses pieds au sol.', qui='lila', alt='Lila regarde la phrase')]
 
 def riche(t, coul=TEAL): return [(p, {'gras': True, 'coul': coul}) if i % 2 else (p, {}) for i, p in enumerate(t.split('**')) if p]
-def lignes(phr, pt, w):
+def lignes(phr, pt, w, gras=()):
     """Coupe le texte suivi ; rend [(ligne, [(phrase, x0, x1)])] pour pouvoir surligner une phrase."""
     out, cur, x, esp = [], [], 0, largeur(' ', pt)
     for n, p in enumerate(phr):
+        if p[:1] == '\n':
+            p = p[1:]
+            if cur: out.append(cur); cur, x = [], 0
         for m in p.replace(' :', '\u00a0:').replace(' !', '\u00a0!').split(' '):
-            l = largeur(m, pt)
+            l = largeur(m, pt, n in gras)
             if x + l > w and cur: out.append(cur); cur, x = [], 0
             cur.append((m, n, x, x + l)); x += l + esp
     out.append(cur); return out
-def suivi(d, phr, x, y, w, pt, inter, coul='FFE9A8'):
+def suivi(d, phr, x, y, w, pt, inter, coul='FFE9A8', gras=()):
     """Texte suivi : une zone de texte par ligne, un surligneur par phrase. Rend {phrase: [surligneurs]}."""
-    L_ = lignes(phr, pt, w); sur = {}
+    L_ = lignes(phr, pt, w, gras); sur = {}
     for i, l in enumerate(L_):
         for n in sorted({q for _, q, _, _ in l}):
             a = min(q[2] for q in l if q[1] == n); b = max(q[3] for q in l if q[1] == n); sur.setdefault(n, []).append(d.forme(F.ROUNDED_RECTANGLE, x + a - 5, y + i * inter + 1, b - a + 10, inter - 4, coul, None, ray=8, nom=f'Surlignage phrase {n + 1}'))
-    for i, l in enumerate(L_): d.texte(x, y + i * inter, w + 60, inter, ' '.join(q[0] for q in l), pt, an='m', nom=f'Texte, ligne {i + 1}')
+    for i, l in enumerate(L_): d.texte(x, y + i * inter, w + 60, inter, ' '.join(q[0] for q in l), pt, l[0][1] in gras, BRUN if l[0][1] in gras else ENCRE, an='m', nom=f'Texte, ligne {i + 1}')
     return sur, len(L_)
 
 def construire(etats=False):
