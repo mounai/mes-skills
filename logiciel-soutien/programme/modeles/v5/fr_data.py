@@ -61,7 +61,7 @@ def item_phrase(p, qui, larg):
     return dict(segs=segs, syll=syll, ordre=ordre, attention=[(ent[0], f'La phrase commence par une majuscule et finit par {fin}.'), ('abc', e1)], correction=[(ent[0], f'J\'ai mis la majuscule et {fin.replace("un ", "le ")}.'), ('abc', e2)], memo=10 if len(ent) < 32 else 15, ecrit=45 if len(ent) < 32 else 60, dire='Je lis : ' + ' – '.join(nu(g) for g in gr), phrase=ent, consigne2=q, reemploi=r, qui=qui[0], alt=qui[1], phr=True, mot=ent)
 TROUS = {}
 def trou(p, pris):
-    ms = [m for m in re.findall(r"[a-zàâçéèêëîïôûùœ]+", p) if len(m) > 3 and m not in pris and not re.search(r"\w" + m + r"|" + m + r"\w", p.replace(m, ' ', 0)[:0])]
+    ms = [m for m in re.findall(r"[A-Za-zà-ÿÀ-ÝœŒ]+", p)[1:] if m not in pris and re.search(r"(?<![\w'-])" + m + r"(?![\w'-])", p)] or [m for m in re.findall(r"[A-Za-zà-ÿœ]+", p)[1:] if m not in pris]
     m = max(ms, key=len); i = re.search(r'(?<![\wà-ÿ])' + m + r'(?![\wà-ÿ])', p).start(); return p[:i], m, p[i + len(m):]
 DEFI = {16: 'écrire trois phrases avec le bon signe à la fin.', 22: 'mon voisin réussit ma consigne sans aide.', 23: 'écrire trois étapes, dans l\'ordre, avec un verbe au début.', 24: 'raconter avec « d\'abord », « ensuite » et « enfin ».', 25: 'dire oui ou non, et donner une raison.', 26: 'réussir les trois critères devant le groupe.', 19: 'trouver les trois réponses sans aide.', 21: 'trouver au moins trois informations sur quatre.'}
 LECT = {**{n: 'mots' for n in range(2, 13)}, 18: 'mots', 17: 'texte', 26: 'texte'}; PROD = (14, 16, 22, 23, 24, 25, 28); QUATRE = (15, 20, 21)
