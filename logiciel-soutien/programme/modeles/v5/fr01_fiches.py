@@ -112,7 +112,7 @@ def f7(L, g, noms):
         L.forme('rect', x, 48, w, 10, G3, NOIR, t, 10, True, al='c', marge=(0, 0), nom=t)
         for i in range(16): L.forme('rect', x, 58 + i * 10, w, 10, BL, NOIR, str(i + 1) if j == 0 else noms[i] if j == 1 and noms else '', 10.5, j == 0, al='c' if j == 0 else 'g', marge=(1.5, 0), ep=.75, nom='Case')
         x += w
-    L.boite(12, 222, 186, 52, [[('Décisions pour la séance suivante', {'gras': True, 'pt': 12})], '0 sur 2 : fiche 5 avec l\'enseignant.   1 sur 2 : fiche 5 en autonomie.   2 sur 2 : fiche 2C.', ' ', 'Élèves à revoir : ……………………………………………………………………………………………………', ' ', '………………………………………………………………………………………………………………………………………'], r=4, pt=11, an='h', marge=(4, 3), interl=1.15)
+    L.boite(12, 222, 186, 52, [[('Décisions pour la séance suivante', {'gras': True, 'pt': 12})], '0 sur 2 : fiche 5 avec l\'enseignant.   1 sur 2 : fiche 5 en autonomie.   2 sur 2 : fiche 2C.', ' ', 'Élèves à revoir : ………………………………………………………………………………………', ' ', '………………………………………………………………………………………………………………'], r=4, pt=11, an='h', marge=(4, 3), interl=1.15)
 
 if __name__ == '__main__':
     out = sys.argv[1]; noms = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}
