@@ -8,7 +8,7 @@ from docx.oxml.ns import qn
 from PIL import Image, ImageDraw, ImageFont
 from xml.sax.saxutils import escape
 import moteur, ecriture
-IMG = moteur.IMG; TMP = '/tmp/gen/nb'; os.makedirs(TMP, exist_ok=True); E = lambda mm: int(round(mm * 36000))
+IMG = moteur.IMG; TMP = f'/tmp/gen/nb{os.getpid()}'; os.makedirs(TMP, exist_ok=True); __import__('atexit').register(__import__('shutil').rmtree, TMP, True); E = lambda mm: int(round(mm * 36000))
 NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"'
 NOIR, G1, G2, G3, BL = '1A1A1A', '555555', 'BDBDBD', 'EDEDED', 'FFFFFF'
 if not os.path.exists(IMG + '/main-nb.png'): _m = Image.open(IMG + '/main.png').convert('RGBA'); _g = _m.convert('LA').convert('RGBA'); _g.putalpha(_m.split()[3]); _g.save(IMG + '/main-nb.png')

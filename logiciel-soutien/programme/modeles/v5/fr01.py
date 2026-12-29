@@ -7,6 +7,7 @@ PHRASES = ['Je pose mes pieds au sol.', 'La feuille est un peu penchée.', 'Je t
 TXT = ['Lila apprend à bien écrire.', 'D\'abord, elle s\'assoit le dos droit.', 'Ses deux pieds touchent le sol.', 'Elle penche un peu sa feuille et la tient avec l\'autre main.', 'Ensuite, elle forme chaque lettre lentement.', 'À la fin, elle relit : tout le monde peut lire sa phrase !']
 QR = [('Que fait Lila en premier ?', 'Elle s\'assoit le dos droit.', 1), ('Où sont ses deux pieds ?', 'Ils touchent le sol.', 2), ('Comment forme-t-elle chaque lettre ?', 'Lentement.', 4), ('Pourquoi relit-elle sa phrase ?', 'Pour vérifier que tout le monde peut la lire.', 5)]
 VF = [('Lila se tient le dos droit.', True, 'Oui : « elle s\'assoit le dos droit ».', 'Relis la deuxième phrase du texte.'), ('Elle écrit très vite.', False, 'Non : elle forme chaque lettre lentement.', 'Cherche le mot « lentement ».'), ('Elle penche un peu sa feuille.', True, 'Oui : « elle penche un peu sa feuille ».', 'Relis la quatrième phrase du texte.')]
+TROUS1 = [('Je pose mes ', 'pieds', ' au sol.'), ('La ', 'feuille', ' est un peu penchée.'), ('Je tiens mon stylo avec trois ', 'doigts', '.'), ('Mes ', 'lettres', ' se posent sur la ligne.')]
 DICTEE = [
  dict(segs=[('l', 1), ('i', 1)], syll=['li'], ordre=[0, 1], attention=[('l', 'La lettre l monte sur deux interlignes.'), ('i', 'La lettre i monte sur un interligne. Elle a un point.')], correction=[('l', 'Mon l est plus haut que mon i.'), ('i', 'Mon i a son point.')], memo=3, ecrit=8, dire='Je lis : li.', phrase='J\'entends « li » dans : un **lit**, un **li**vre, un **li**on.', consigne2='Dis un autre mot avec « li ».', reemploi='Un livre, un lion, lire, une ligne.', qui='lila', alt='Lila écoute'),
  dict(segs=[('un', 0), (' ', 0), ('li', 0), ('t', 1)], syll=['un', 'lit'], ordre=[1], attention=[('un lit', 'Il y a un espace entre « un » et « lit ».'), ('t', 'On n\'entend pas le t à la fin, mais on l\'écrit.')], correction=[('e', 'J\'ai laissé un espace entre les deux mots.'), ('t', 'J\'ai écrit le t à la fin.')], memo=5, ecrit=15, dire='Je lis : un – lit. Un lit.', phrase='Dans ma chambre, il y a **un lit**.', consigne2='Et dans ta chambre ? Réponds par une phrase.', reemploi='Dans ma chambre, il y a un lit et une table.', qui='amine', alt='Amine regarde le modèle'),
@@ -142,7 +143,7 @@ def construire(etats=False):
         air = [d.carte(872, 172, 360, 200), d.image('p-main', 1016, 186, 72, 72, 'Une main'), d.texte(888, 262, 328, 100, 'D\'abord, je trace avec le doigt, en l\'air. Je dis le geste.', 21, True, al='c', an='m')]; fic = [d.carte(872, 172, 360, 200), d.image('p-stylo', 1016, 186, 72, 72, 'Un crayon'), d.texte(888, 262, 328, 100, 'Sur la fiche 3, je repasse, puis j\'écris la ligne 3.', 21, True, al='c', an='m')]; sept_etapes(d, [4, 5])
         d.clic('Les élèves tracent l, i, t avec le doigt, en l\'air, deux fois chacune.', 'Je descends tout droit. Je m\'arrête.'); d.entre(air, 'fondu')
         d.clic('Entraînement sur la fiche 3, exercice 1, pendant deux minutes. Le chronomètre part, la cloche sonne à la fin.', 'Partez du point vert. Prenez votre temps.', 'Les tracés partent du point vert et s\'arrêtent sur la ligne.'); d.sort(air, 'net'); d.entre(fic, 'fondu'); d.chrono(1052, 492, 84, 600, 120, 5, mode='ms', etiq='Fiche 3, exercice 1')
-    D.diapo(entrainer, titre='Je m\'entraîne avec les repères', etape=3, minutes=4, activite='Écriture guidée', consigne='Pars du point vert et suis les pointillés.')
+    D.diapo(entrainer, titre='Je m\'entraîne avec les repères', etape=3, minutes=3, activite='Écriture guidée', consigne='Pars du point vert et suis les pointillés.')
     def regle(d):
         R = [('p-oeil', 'Je regarde', 'Le stylo est posé.'), ('p-cerveau', 'Je mémorise', 'Le chrono tourne, puis le mot disparaît.'), ('p-stylo', 'J\'écris', 'J\'écris jusqu\'à la cloche.'), ('p-coche', 'Je corrige', 'Je compare et je corrige en vert.')]
         for i, (p, t, e) in enumerate(R):
@@ -158,23 +159,21 @@ def construire(etats=False):
         d.clic('Lecture magistrale, livre fermé. Les élèves suivent des yeux.', 'Je lis, vous écoutez.'); d.entre(sur[0], 'gauche', 0, 800)
         for i in range(1, len(TXT)): d.clic(f'La phrase {i + 1} se surligne. Un groupe d\'élèves la lit.', '' if i > 1 else 'À vous, phrase par phrase.', TXT[i]); d.sort(sur[i - 1], 'fondu', 0, 200); d.entre(sur[i], 'gauche', 100, 900)
     D.diapo(texte, titre='Lila apprend à bien écrire', etape=3, minutes=4, activite='Lecture du texte', consigne='Suis la phrase en couleur et lis-la.')
+    from seance_fr import preuve, corriger_trous
+    S1 = dict(n=1, phr=TXT, retours=set(), titres=set())
     def vf(d):
-        for i, (p, v, ok, aide) in enumerate(VF):
-            y = 172 + i * 154; d.carte(48, y, 1184, 142); d.pastille(62, y + 22, i + 1); d.texte(112, y + 8, 720, 62, p, 27, True, an='m')
-            bv = d.forme(F.ROUNDED_RECTANGLE, 860, y + 14, 160, 52, BLEUC, BLEU, 'Vrai', 22, True, BLEU, ray=14, nom=f'Vrai {i + 1}'); bf = d.forme(F.ROUNDED_RECTANGLE, 1046, y + 14, 160, 52, BLEUC, BLEU, 'Faux', 22, True, BLEU, ray=14, nom=f'Faux {i + 1}'); bon, mau = (bv, bf) if v else (bf, bv); bx = 860 if v else 1046; mx = 1046 if v else 860
-            R = [d.forme(F.ROUNDED_RECTANGLE, bx, y + 14, 160, 52, VERT, None, 'Vrai' if v else 'Faux', 22, True, BLANC, ray=14, nom=f'Bonne réponse {i + 1}'), d.image('p-cocheb', bx + 12, y + 28, 24, 24, 'Coche'), d.forme(F.ROUNDED_RECTANGLE, 112, y + 78, 1094, 52, VERTC, VERT, ok, 21, True, VERT, ray=12, nom=f'Explication {i + 1}')]
-            M = [d.forme(F.ROUNDED_RECTANGLE, mx, y + 14, 160, 52, ROUGE, None, 'Faux' if v else 'Vrai', 22, True, BLANC, ray=14, nom=f'Mauvaise réponse {i + 1}'), d.forme(F.ROUNDED_RECTANGLE, 112, y + 78, 1094, 52, 'FFF3C4', ORF, 'Pas encore. ' + aide, 21, True, '7A5A00', ray=12, nom=f'Aide {i + 1}')]
-            e = d.au_clic_sur(mau); d.entre(M, 'fondu', 0, 300, ou=e); d.sort(M, 'fondu', 4000, 300, ou=e); e = d.au_clic_sur(bon); d.entre(R, 'fondu', 0, 300, ou=e)
-            d.clic(f'La réponse {i + 1} et sa preuve apparaissent. Avant ce clic, l\'enseignant peut cliquer sur la réponse choisie par les élèves.', 'Vrai ou faux ? Prouvez avec le texte.', ('Vrai. ' if v else 'Faux. ') + ok); d.entre(R, 'fondu')
-    D.diapo(vf, titre='Vrai ou faux ?', etape=3, minutes=2, activite='Compréhension guidée', consigne='Lève la carte V ou F, puis explique avec le texte.')
+        for i, (q, v, _, _) in enumerate(VF): y = 176 + i * 148; d.carte(48, y, 860, 132, nom=f'Phrase {i + 1}'); d.pastille(64, y + 48, i + 1, 18); d.texte(120, y + 6, 500, 120, q, 27, True, an='m', nom=f'Phrase {i + 1}'); [d.forme(F.ROUNDED_RECTANGLE, 640 + j * 130, y + 38, 116, 56, BLEUC, BLEU, t, 21, True, BLEU, ray=14, nom=f'{t} {i + 1}') for j, t in enumerate(('Vrai', 'Faux'))]
+        d.clic('Le chronomètre part : une minute. Les élèves cherchent dans le texte de la fiche 1.', 'Vrai ou faux ? Trouvez la preuve dans le texte.', '1. Vrai. 2. Faux. 3. Vrai.'); d.chrono(1080, 330, 110, 0, 60, 5, etiq='Je cherche'); d.clics[0].update(fais='Lire les trois phrases à voix haute.', dis='Lisez les trois phrases.')
+    D.diapo(vf, titre='Vrai ou faux ?', etape=3, minutes=3, activite='Compréhension guidée', consigne='Lis, cherche dans le texte, puis lève la carte V ou F.')
+    for i, (q, v, _, _) in enumerate(VF): preuve(D, S1, i + 1, q, [(1, 4, 3)[i]], '', f'Vrai ou faux : phrase {i + 1}', 3, 'Compréhension guidée', vf=v)
 
     # ---------- 5 Seul
     def seul(d):
         N = [('2A', 'Avec aide', 'Je complète avec la liste de mots.', 'lila', TEAL), ('2B', 'Commun', 'Je complète, puis je réponds à trois questions.', 'amine', BRUN), ('2C', 'Défi', 'Je remets en ordre et je prouve mes réponses.', 'salma', ORANGE)]
         for i, (f, t, e, im, co) in enumerate(N): x = 48 + i * 292; d.carte(x, 170, 276, 330); d.image(im, x + 78, 182, 120, 120, t); d.etiquette(x + 24, 314, f'Fiche {f} · {t}', co, pt=16, h=32); d.texte(x + 16, 356, 244, 130, e, 21, al='c', an='m')
         d.forme(F.ROUNDED_RECTANGLE, 48, 520, 860, 100, VERTC, VERT, 'Quand j\'ai fini : je relis, je colorie mon visage sur la fiche, puis je fais la production « deux conseils ».', 21, True, VERT, ray=16, nom='Quand j\'ai fini')
-        d.clic('Le chronomètre de 11 minutes part. L\'enseignant reste avec le groupe 2A. La cloche sonne à la fin.', 'Lisez la consigne. Travaillez seuls. Levez la main si besoin.', 'Voir le corrigé des fiches 2A, 2B et 2C.'); d.chrono(1070, 330, 120, 0, 660, 60, mode='m', etiq='Travail seul')
-    D.diapo(seul, titre='Je travaille seul', etape=4, minutes=11, activite='Exercices différenciés', consigne='Prends ta fiche 2 et travaille en silence.')
+        d.clic('Le chronomètre de 9 minutes part. L\'enseignant reste avec le groupe 2A. La cloche sonne à la fin.', 'Lisez la consigne. Travaillez seuls. Levez la main si besoin.', 'Voir le corrigé des fiches 2A, 2B et 2C.'); d.chrono(1070, 330, 120, 0, 540, 60, mode='m', etiq='Travail seul')
+    D.diapo(seul, titre='Je travaille seul', etape=4, minutes=9, activite='Exercices différenciés', consigne='Prends ta fiche 2 et travaille en silence.')
     def sansmodele(d):
         u = 40; c = Cahier(d, 48, 168, 800, 456, u, 124, 70); m = poser(d, composer('un lit', c.m + 36, c.ligne(0), u), ENCRE, 5.5, nom='Modèle'); et = d.etiquette(560, 176, 'Le modèle', BRUN); q = d.forme(F.ROUNDED_RECTANGLE, c.m + 36, c.ligne(1) - 20, 600, 84, BLANC, 'BFCFCF', ['À toi, sur la fiche 3 :', '1. un lit     2. la date     3. le dos'], 18, True, GRIS, ray=12, nom='Consigne des trois lignes')
         k = [d.carte(872, 172, 360, 200), d.image('samir', 892, 196, 120, 130, 'Samir écrit'), d.texte(1020, 184, 200, 176, 'Je regarde le modèle. Il disparaît. J\'écris.', 21, True, an='m')]; sept_etapes(d, [6])
@@ -190,16 +189,8 @@ def construire(etats=False):
         ok.poser_main(); j = d.forme(F.ROUNDED_RECTANGLE, 832, 516, 400, 104, VERTC, VERT, 'Je compare mon travail avec le modèle et je corrige en vert.', 19, True, VERT, ray=14, nom='À toi')
         d.clic('La main réécrit correctement. Puis chaque élève corrige sa fiche 3 en vert.', 'À vous : comparez, entourez, corrigez.', 'un lit, la date, le dos : espace, lettres sur la ligne, points.'); ok.jouer(0); d.entre(j, 'fondu', 1200)
     D.diapo(comparer, titre='Je compare et je corrige', etape=4, minutes=2, activite='Autocorrection', consigne='Trouve les trois erreurs, puis vérifie ta fiche.')
-    for a in (0, 2):
-        def qs(d):
-            d.carte(48, 166, 600, 462); sur, _ = suivi(d, TXT, 68, 184, 556, 21, 50, 'BFE5C8')
-            for i in (a, a + 1):
-                q, r, p = QR[i]; y = 166 + (i - a) * 236; d.carte(672, y, 560, 222); d.pastille(686, y + 18, i + 1); d.texte(736, y + 6, 484, 76, q, 22, True, an='m'); rp = d.forme(F.ROUNDED_RECTANGLE, 690, y + 92, 524, 110, VERTC, VERT, r, 24, True, VERT, ray=14, nom=f'Réponse {i + 1}', marge=(18, 6)); vide = d.texte(690, y + 92, 524, 110, 'Où est la preuve dans le texte ?', 20, False, GRIS, 'c', 'm', nom='Question d\'aide')
-                d.clic(f'La preuve de la question {i + 1} se surligne dans le texte.', q, f'« {TXT[p]} »'); d.entre(sur[p], 'gauche', 0, 900)
-                d.clic('La réponse apparaît. Les élèves corrigent en vert.', 'Qui a trouvé autre chose ?', r); d.sort(vide, 'net'); d.entre(rp, 'fondu')
-            for p, z in sur.items():
-                if p not in (QR[a][2], QR[a + 1][2]): [s._element.getparent().remove(s._element) for s in z]
-        D.diapo(qs, titre='Je corrige mes réponses' + (' (suite)' if a else ''), etape=4, minutes=2, activite='Correction de la fiche 2', consigne='Montre la phrase du texte qui donne la réponse.')
+    corriger_trous(D, TROUS1, [1, 3, 2, 0])
+    for i, (q, r, p) in enumerate(QR): preuve(D, S1, i + 1, q, [p], r, f'Je corrige la question {i + 1}', 4, 'Correction de la fiche 2', mn=1)
 
     # ---------- 6 Je réutilise
     def dialogue(d):
@@ -230,9 +221,10 @@ def construire(etats=False):
         for i, (q, r) in enumerate(Q):
             y = 172 + i * 228; d.carte(48, y, 860, 214); d.pastille(64, y + 22, i + 1); d.texte(116, y + 8, 770, 62, q, 26, True, an='m'); d.ligne(116, y + 180, 880, y + 180, 'CDBBAE', 1.5, True)
         d.clic('Les élèves font la fiche 4, seuls, pendant quatre minutes. L\'enseignant dicte les trois mots au début.', 'C\'est votre billet de sortie. Travaillez seuls.', 'un lit, la date, le dos. Ils touchent le sol.'); d.chrono(1072, 300, 100, 0, 240, 10, mode='ms', etiq='Fiche 4')
-        for i, (q, r) in enumerate(Q): y = 172 + i * 228; g = d.forme(F.ROUNDED_RECTANGLE, 116, y + 88, 770, 78, VERTC, VERT, r, 27, True, VERT, ray=14, nom=f'Correction {i + 1}'); d.clic(f'La correction {i + 1} apparaît.', '', r); d.entre(g, 'gauche', 0, 700)
-        s = d.forme(F.ROUNDED_RECTANGLE, 930, 480, 302, 134, OR, BRUN, 'Objectif atteint : les deux réponses sont justes.', 21, True, BRUN, ray=16, nom='Seuil'); d.clic('Le seuil de réussite apparaît.', 'Comptez vos réussites.', 'Deux réussites sur deux.'); d.entre(s, 'fondu')
+        for i, (q, r) in enumerate(Q[:1]): y = 172 + i * 228; g = d.forme(F.ROUNDED_RECTANGLE, 116, y + 88, 770, 78, VERTC, VERT, r, 27, True, VERT, ray=14, nom=f'Correction {i + 1}'); d.clic(f'La correction {i + 1} apparaît.', '', r); d.entre(g, 'gauche', 0, 700)
+        d.forme(F.ROUNDED_RECTANGLE, 930, 480, 302, 134, OR, BRUN, 'Objectif atteint : les deux réponses sont justes.', 21, True, BRUN, ray=16, nom='Seuil')
     D.diapo(billet, titre='Mon billet de sortie', etape=6, minutes=6, activite='Évaluation', consigne='Prends la fiche 4 et réponds seul.')
+    preuve(D, S1, 2, 'Où sont les deux pieds de Lila ?', [2], 'Ils touchent le sol.', 'Correction du billet : la question', 6, 'Évaluation')
     def bravo(d):
         d.image('lila', 80, 200, 210, 220, 'Lila'); d.image('amine', 320, 200, 210, 220, 'Amine'); d.image('samir', 750, 200, 210, 220, 'Samir'); d.image('salma', 990, 200, 210, 220, 'Salma'); e = d.image('etoile', 550, 200, 180, 180, 'Une étoile'); d.insiste(e, 0, 900, 2, 115)
         for i, (t, c, f) in enumerate([('J\'ai réussi', VERT, VERTC), ('J\'ai presque réussi', '8A6400', 'FFF3C4'), ('J\'ai besoin d\'aide', ROUGE, ROUGEC)]): d.forme(F.ROUNDED_RECTANGLE, 48 + i * 398, 460, 388, 70, f, c, t, 24, True, c, ray=16, nom=f'Choix {i + 1}')

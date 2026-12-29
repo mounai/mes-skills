@@ -31,7 +31,7 @@ def texte_lu(d, s, x, y, w, h, coul='FFE9A8', grand=26):
     return suivi(d, T_, x + 20, y + 12 + max(0, (h - 24 - n * inter) / 2), w - 40, pt, inter, coul, s['titres'])[0]
 def bloc(d, y, i, titre, t, coul, fond_, h=112, x=764, w=468):
     return [d.forme(F.ROUNDED_RECTANGLE, x, y, w, h, fond_, coul, ray=14, nom=f'Étape {i}'), d.pastille(x + 12, y + 10, i, 14, coul, pt=13), d.texte(x + 50, y + 8, w - 60, 32, titre, 17, True, coul, an='m', nom=f'Étape {i} : titre'), d.texte(x + 20, y + 42, w - 40, h - 50, t, ajuste(t, w - 50, h - 54, 23), True, an='m', nom=f'Étape {i} : texte')]
-FAUX = {(6, 1): ['matin'], (9, 2): ['jette'], (10, 2): ['mathématiques'], (12, 2): ['école'], (18, 2): ['mamans'], (20, 3): ['pluie'], (22, 2): ['trois'], (23, 2): ['heure'], (25, 2): ['commence']}
+FAUX = {(1, 2): ['vite'], (6, 1): ['matin'], (9, 2): ['jette'], (10, 2): ['mathématiques'], (12, 2): ['école'], (18, 2): ['mamans'], (20, 3): ['pluie'], (22, 2): ['trois'], (23, 2): ['heure'], (25, 2): ['commence']}
 REP = {(8, 3): 'Vrai. Le texte dit : « Depuis, Amine préfère jouer dehors ».', (12, 3): 'Vrai. Ils « partagent le thé à la menthe ».', (15, 2): 'Vrai. Le texte dit : « Mehdi pose mille questions ».', (18, 1): 'Vrai. Le texte dit : « samedi, à trois heures ».', (18, 2): 'Faux. Ce sont les enfants qui écrivent.', (19, 1): 'Vrai. Le texte dit : « le petit berger Omar ».', (20, 3): 'Faux. On le devine : ses cheveux sont mouillés.', (23, 1): 'Vrai. Le texte dit : « 2 œufs ».', (26, 2): 'Faux. Elle lui donne un conseil.', (25, 2): 'Faux. Elle commence à 10 h et finit à 13 h.'}
 def preuve(D, s, num, q, idx, rep, titre, etape, activite, mn=None, vf=None):
     """Correction animée : la question, le zoom sur la phrase du texte, la réponse, puis la relecture. vf : True ou False pour « Vrai ou faux »."""
@@ -63,6 +63,18 @@ def preuve(D, s, num, q, idx, rep, titre, etape, activite, mn=None, vf=None):
         d.entre(e3, 'fondu', 500)
         d.clic('La loupe se referme. Le groupe relit la question et la réponse.', 'On relit ensemble.', final); d.sort(z0 + [z1, z2] if any(k for _, k in mc) else z0 + [z1], 'fondu', 0, 400); d.insiste(e3[3], 300, 700, 1, 105)
     D.diapo(f, titre=titre, etape=etape, minutes=mn, activite=activite, consigne='Cherche la preuve, puis dis ta réponse.')
+
+def corriger_trous(D, TR, ordre):
+    def trous(d):
+        pt = min([26] + [ajuste(a + 'mm' + m + b, 1060, 42, 28, gras=False) for a, m, b in TR]); ws = [max(largeur(m, pt, True) + 36, 84) for _, m, _ in TR]; x = (L - sum(ws) - 30 * 3) / 2; pos = {}; d.forme(F.ROUNDED_RECTANGLE, x - 30, 160, sum(ws) + 150, 74, OR, BRUN, ray=16, nom='Boîte à mots')
+        for j in ordre: pos[j] = x; x += ws[j] + 30
+        L_ = []
+        for i, (a, m, b) in enumerate(TR):
+            y = 250 + i * 96; d.carte(48, y, 1184, 84, nom=f'Phrase {i + 1}'); d.pastille(62, y + 25, i + 1); xa = 116; la = largeur(typo(a), pt); lm = largeur(m, pt, True); lt = max(lm + 8, 46); d.texte(xa, y, largeur(typo(a.rstrip()), pt) + 1, 84, a.rstrip(), pt, an='m', nom=f'Début {i + 1}', plie=False) if a.strip() else 0; tr = d.forme(F.ROUNDED_RECTANGLE, xa + la, y + 18, lt, 48, 'FCF6EC', ORF, tirets=True, ray=8, nom=f'Trou {i + 1}'); d.texte(xa + la + lt + (0 if b[:1] in '.,' else 2), y, largeur(typo(b), pt) + 1, 84, b if b[:1] != ' ' else '\u00a0' + b[1:], pt, an='m', nom=f'Fin {i + 1}', plie=False); L_.append((xa + la, y, lt, lm, tr))
+        for i, (a, m, b) in enumerate(TR):
+            xt, y, lt, lm, tr = L_[i]; x0 = pos[i] + 18; o = d.texte(x0, 160, lm + 4, 74, m, pt, True, BRUN, 'c', 'm', nom=f'Mot : {m}', plie=False); v = d.texte(xt + (lt - lm) / 2 - 2, y, lm + 4, 84, m, pt, True, VERT, 'c', 'm', nom=f'Mot trouvé : {m}', plie=False)
+            d.clic(f'Le mot de la phrase {i + 1} sort de la boîte et prend sa place.', a.replace('/', '').strip() + '… Quel mot ? Pourquoi ?', (a + m + b)); d.insiste(o, 0, 500, 1, 125); d.chemin(o, [(x0, 160), (xt + (lt - lm) / 2 - 2, y + 5)], 600, 1000, (x0, 160)); d.sort([o, tr], 'net', 1650); d.entre(v, 'net', 1650); d.insiste(v, 1700, 500, 1, 118)
+    D.diapo(trous, titre='Je corrige les phrases', etape=4, minutes=2, activite='Correction de la fiche 2', consigne='Dis le mot, puis relis toute la phrase.')
 
 def construire(n, etats=False):
     s = seance(n); p = s['p']; k = n % 4; qui = [PAIRES[(i + n) % 4] for i in range(4)]; quiA = {'amine': 'Amine regarde le modèle', 'lila': 'Lila regarde le modèle', 'salma': 'Salma regarde le modèle', 'samir': 'Samir regarde le modèle'}
@@ -166,22 +178,13 @@ def construire(n, etats=False):
     # ---------- 5 Seul
     seul(D, [('2A', 'Avec aide', 'Je complète avec la boîte à mots, puis je coche vrai ou faux.', 'lila', TEAL), ('2B', 'Commun', 'Je complète les phrases, puis je réponds à trois questions.', 'amine', BRUN), ('2C', 'Défi', 'Je remets les mots en ordre et je prouve mes réponses.', 'salma', ORANGE)] if n not in QUATRE else [('2A', 'Avec aide', 'Je complète avec la boîte à mots, puis je réponds aux questions.', 'lila', TEAL), ('2B', 'Commun', 'Je complète les phrases, puis je réponds aux quatre questions.', 'amine', BRUN), ('2C', 'Défi', 'Je remets les mots en ordre et je prouve mes réponses.', 'salma', ORANGE)], 'Quand j\'ai fini : je relis mes réponses et je vérifie avec le texte.', 9)
     TR = s['trous']; ordre = [(i * 3 + 2) % 4 for i in range(4)]
-    def trous(d):
-        pt = min([26] + [ajuste(a + 'mm' + m + b, 1060, 42, 28, gras=False) for a, m, b in TR]); ws = [max(largeur(m, pt, True) + 36, 84) for _, m, _ in TR]; x = (L - sum(ws) - 30 * 3) / 2; pos = {}; d.forme(F.ROUNDED_RECTANGLE, x - 30, 160, sum(ws) + 150, 74, OR, BRUN, ray=16, nom='Boîte à mots')
-        for j in ordre: pos[j] = x; x += ws[j] + 30
-        L_ = []
-        for i, (a, m, b) in enumerate(TR):
-            y = 250 + i * 96; d.carte(48, y, 1184, 84, nom=f'Phrase {i + 1}'); d.pastille(62, y + 25, i + 1); xa = 116; la = largeur(typo(a), pt); lm = largeur(m, pt, True); lt = max(lm + 8, 46); d.texte(xa, y, largeur(typo(a.rstrip()), pt) + 1, 84, a.rstrip(), pt, an='m', nom=f'Début {i + 1}', plie=False) if a.strip() else 0; tr = d.forme(F.ROUNDED_RECTANGLE, xa + la, y + 18, lt, 48, 'FCF6EC', ORF, tirets=True, ray=8, nom=f'Trou {i + 1}'); d.texte(xa + la + lt + (0 if b[:1] in '.,' else 2), y, largeur(typo(b), pt) + 1, 84, b if b[:1] != ' ' else '\u00a0' + b[1:], pt, an='m', nom=f'Fin {i + 1}', plie=False); L_.append((xa + la, y, lt, lm, tr))
-        for i, (a, m, b) in enumerate(TR):
-            xt, y, lt, lm, tr = L_[i]; x0 = pos[i] + 18; o = d.texte(x0, 160, lm + 4, 74, m, pt, True, BRUN, 'c', 'm', nom=f'Mot : {m}', plie=False); v = d.texte(xt + (lt - lm) / 2 - 2, y, lm + 4, 84, m, pt, True, VERT, 'c', 'm', nom=f'Mot trouvé : {m}', plie=False)
-            d.clic(f'Le mot de la phrase {i + 1} sort de la boîte et prend sa place.', a.replace('/', '').strip() + '… Quel mot ? Pourquoi ?', (a + m + b)); d.insiste(o, 0, 500, 1, 125); d.chemin(o, [(x0, 160), (xt + (lt - lm) / 2 - 2, y + 5)], 600, 1000, (x0, 160)); d.sort([o, tr], 'net', 1650); d.entre(v, 'net', 1650); d.insiste(v, 1700, 500, 1, 118)
-    D.diapo(trous, titre='Je corrige les phrases', etape=4, minutes=2, activite='Correction de la fiche 2', consigne='Dis le mot, puis relis toute la phrase.')
+    corriger_trous(D, TR, ordre)
     for i, q in enumerate(s['questions']): preuve(D, s, i + 1, q['q'], p['qp'][i], q['r'], f'Je corrige la question {i + 1}', 4, 'Correction de la fiche 2', mn=1)
     am, mc_, ml_ = p['pm']
     def produire(d):
         d.image(qui[1][0], 60, 176, 190, 210, 'Un élève écrit'); d.bulle(280, 168, 640, 150, s['prod'], (250, 280), ajuste(s['prod'], 590, 126, 28), BRUN); d.carte(280, 336, 640, 92, 'FFF9EE', ORF, nom='Début'); d.texte(300, 336, 600, 92, [[('Je peux commencer par : ', {'coul': GRIS, 'gras': False}), (am + ' …', {'coul': TEAL})]], ajuste('Je peux commencer par : ' + am + ' …', 590, 76, 25), True, an='m', nom='Début de la phrase')
         for i, t in enumerate(['Une majuscule au début', 'Un point à la fin', 'Un espace entre les mots']): d.forme(F.ROUNDED_RECTANGLE, 60 + i * 290, 460, 276, 74, VERTC, VERT, t, 18, True, VERT, ray=14, nom=f'Critère {i + 1}', marge=(40, 4)); d.forme(F.RECTANGLE, 76 + i * 290, 486, 22, 22, BLANC, VERT, nom='Case')
-        t_ = 'Fiche 2A : deux phrases, ou une avec le début donné. Fiche 2B : deux phrases ou plus. Fiche 2C : quatre phrases.'; d.texte(60, 552, 850, 72, t_, 19, coul=GRIS, an='m', nom='Selon la fiche')
+        t_ = 'Fiche 2A : le début est donné. Fiche 2B : toute la consigne. Fiche 2C : toute la consigne et une phrase de plus.'; d.texte(60, 552, 850, 72, t_, 19, coul=GRIS, an='m', nom='Selon la fiche')
         d.clic('Le chronomètre de trois minutes et demie part. L\'enseignant aide le groupe 2A.', 'Pensez d\'abord dans votre tête, puis écrivez.', ' '.join(ml_)); d.chrono(1080, 330, 120, 0, 210, 10, mode='ms', etiq='J\'écris')
     D.diapo(produire, titre='J\'écris mes phrases', etape=4, minutes=4, activite='Production', consigne='Écris tes phrases sur la fiche 2.')
     def relire(d):
@@ -230,7 +233,7 @@ def construire(n, etats=False):
     s['b2r'] = p['b2'][2]
     billet(D, [('Écris les trois mots dictés.', ('   ' if n == 16 else ', ').join(s['ml'])), (p['b2'][0], p['b2'][2])], 'Objectif atteint : les deux réponses sont justes.', 'C\'est votre billet de sortie. Travaillez seuls.', avant=' L\'enseignant dicte les trois mots au début, deux fois chacun.', corriges=corriges)
     bravo(D, 'À la maison : lis la fiche 1 à quelqu\'un de ta famille.')
-    controler(D, DUREES); D.s = s; return D
+    controler(D, DUREES); D.s = s; D.ar = AR; D.it = IT; return D
 if __name__ == '__main__':
     n, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); D = construire(n); D.sauver(f'{out}/FR {n:02d}.pptx')
     for d in D.diapos:

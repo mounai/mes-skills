@@ -31,7 +31,7 @@ def f1(L, c):
     L.pied_('FR 01 · fiche 1')
 
 def f2a(L, c):
-    L.page(); L.entete(CODE, '2A', 'Je comprends, avec aide', 'p-main', '11 min', 'Pendant le travail seul, avec l\'enseignant'); guide(L, 'lila', 'Je relis la phrase entière quand j\'ai écrit le mot.')
+    L.page(); L.entete(CODE, '2A', 'Je comprends, avec aide', 'p-main', '9 min', 'Pendant le travail seul, avec l\'enseignant'); guide(L, 'lila', 'Je relis la phrase entière quand j\'ai écrit le mot.')
     L.exo(60, 1, 'Complète avec les mots de la boîte.', 'p-stylo'); L.boite(22, 70, 166, 12, None, r=5, fill=G3, ep=1.25)
     for i, m in enumerate(['feuille', 'lettres', 'doigts', 'pieds']): L.boite(28 + i * 40, 72, 34, 8, m, r=4, pt=13, gras=True, al='c', marge=(0, 0), nom='Mot de la boîte')
     for i, (a, m, b) in enumerate(LISTE):
@@ -44,7 +44,7 @@ def vf(L, y, c):
         L.boite(12, y + i * 13, 186, 11, None, r=4); L.forme('rect', 16, y + i * 13, 120, 11, None, None, p, 13, marge=(0, 0), nom='Phrase')
         for k, (t, x) in enumerate([('vrai', 142), ('faux', 170)]): bon = c and (v == (k == 0)); L.forme('rect', x, y + i * 13 + 3, 5, 5, NOIR if bon else BL, NOIR, nom='Case ' + t); L.forme('rect', x + 7, y + i * 13, 18, 11, None, None, t, 12, bon, marge=(0, 0), nom=t)
 def f2b(L, c):
-    L.page(); L.entete(CODE, '2B', 'Je comprends', 'p-livre', '11 min', 'Pendant le travail seul'); guide(L, 'amine', 'Je cherche la réponse dans le texte de la fiche 1.')
+    L.page(); L.entete(CODE, '2B', 'Je comprends', 'p-livre', '9 min', 'Pendant le travail seul'); guide(L, 'amine', 'Je cherche la réponse dans le texte de la fiche 1.')
     L.exo(60, 1, 'Complète. La première lettre est donnée.', 'p-stylo')
     for i, (a, m, b) in enumerate(LISTE): L.forme('rect', 14, 71 + i * 12, 184, 10, None, None, [[(a, {}), (m if c else m[0] + VIDE, {'gras': c, 'ital': c}), (b, {})]], 14, nom=f'Phrase {i + 1}', marge=(1, 0))
     L.exo(122, 2, 'Réponds par une phrase.', 'p-loupe')
@@ -55,7 +55,7 @@ def prod(L, y, n, t, c, nb):
     L.exo(y, n, t, 'p-ampoule'); reglure(L, 14, y + 11, 128, nb, f'rp{nb}', ['Je pose mes pieds au sol.', 'Je tiens mon stylo avec trois doigts.', 'Je penche un peu ma feuille.', 'Je relis ma phrase.'][:max(2, nb - 2)] if nb < 6 else None, c)
     L.boite(146, y + 11, 52, 30, [[('Je vérifie', {'gras': True})], '☐ une majuscule', '☐ un point', '☐ un espace entre les mots'], r=4, pt=10, fill=G3, marge=(3, 1), interl=1.15)
 def f2c(L, c):
-    L.page(); L.entete(CODE, '2C', 'Je comprends, défi', 'p-etoile', '11 min', 'Pendant le travail seul'); guide(L, 'salma', 'Je prouve ma réponse avec une phrase du texte de la fiche 1.')
+    L.page(); L.entete(CODE, '2C', 'Je comprends, défi', 'p-etoile', '9 min', 'Pendant le travail seul'); guide(L, 'salma', 'Je prouve ma réponse avec une phrase du texte de la fiche 1.')
     L.exo(60, 1, 'Remets les mots en ordre et écris la phrase.', 'p-ciseaux')
     for i, (m, r) in enumerate(DESORDRE):
         y = 70 + i * 26; x = 14

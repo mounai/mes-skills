@@ -73,7 +73,9 @@ def seance(n):
             for a, b in nm.items(): t = re.sub(r'\b' + a + r'\b', b, t)
             return t.replace('’', '\'')
         return [r(x) for x in t] if isinstance(t, list) else {k: r(v) for k, v in t.items()} if isinstance(t, dict) else t
-    s = {k: r(v) for k, v in s.items()}; s['p'] = p; s['code'] = f'FR {n:02d}'; s['mots'] = [nu(m) for m in p['mm']]
+    s = {k: r(v) for k, v in s.items()}; s['p'] = p
+    if n == 17: s['phrases'] = [x.replace('Samedi matin /', 'Samedi matin, /').replace('dernière minute /', 'dernière minute, /') for x in s['phrases']]
+    s['code'] = f'FR {n:02d}'; s['mots'] = [nu(m) for m in p['mm']]
     s['phr'] = [re.sub(r'\s+', ' ', x.replace(' /', '')).strip() for x in s['texte'].split('//')]; s['vf'] = [(q, bool(v), k) for (q, v), k in zip(s['vf'], p['vfp'])]
     if n == 28: s['phr'][1] = 'J' + s['phr'][1][1:]; s['texte'] = s['texte'].replace('Omar, // je', 'Omar, // Je')
     s['retours'] = set(RETOURS.get(n, ())); s['titres'] = set(TITRES.get(n, ()))
@@ -82,7 +84,7 @@ def seance(n):
     for q in s['phrases']: a, m, b = TROUS.get((n, q)) or trou(q, pris); pris.add(m); s['trous'].append((a, m, b))
     s['ml'] = [nu(d[0]) for d in p['dic']]; s['dphrase'] = nu(p['phr'][0]).replace(' / ', ' ')
     s['lig'] = s['dialogue']; s['obj1'], _, c = s['obj'].partition(', avec '); s['obj1'] = s['obj1'].rstrip('.').replace('son voisin', 'ton voisin'); c = c.rstrip('.'); s['defi'] = DEFI.get(n) or (c + '.')
-    s['mesure'] = ('Pendant le travail seul, chaque élève lit à l\'enseignant les huit mots de la fiche 1, environ 40 secondes. Résultat noté sur la fiche 7.' if LECT.get(n) == 'mots' else 'Pendant le travail seul, chaque élève lit deux phrases du texte à l\'enseignant, environ 40 secondes. Résultat noté sur la fiche 7.' if n in LECT else 'La production de la fiche 2 mesure l\'objectif. Résultat noté sur la fiche 7.' if n in PROD else 'Les quatre questions de la fiche 2 mesurent l\'objectif. Résultat noté sur la fiche 7.' if n in QUATRE else 'La question 2 du billet de sortie mesure l\'objectif. Résultat noté sur la fiche 7.')
+    s['mesure'] = ('Pendant le travail seul et la préparation du jeu, chaque élève lit à l\'enseignant les huit mots de la fiche 1, environ 40 secondes. Résultat noté sur la fiche 7.' if LECT.get(n) == 'mots' else 'Pendant le travail seul et la préparation du jeu, chaque élève lit deux phrases du texte à l\'enseignant, environ 40 secondes. Résultat noté sur la fiche 7.' if n in LECT else 'La production de la fiche 2 mesure l\'objectif. Résultat noté sur la fiche 7.' if n in PROD else 'Les quatre questions de la fiche 2 mesurent l\'objectif. Résultat noté sur la fiche 7.' if n in QUATRE else 'La question 2 du billet de sortie mesure l\'objectif. Résultat noté sur la fiche 7.')
     s['colonne'] = 'Lecture sur 8' if LECT.get(n) == 'mots' else ('Critères sur 3' if n == 26 else 'Arrêts mal placés') if n in LECT else 'Production' if n in PROD else 'Questions sur 4' if n in QUATRE else 'Réponses sur 3'
     return s
 def prec(n): return ['l\'épicerie', 0] if n < 1 else None
