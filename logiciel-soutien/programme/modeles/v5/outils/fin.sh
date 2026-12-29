@@ -1,0 +1,2 @@
+# planche des états finals : fin.sh dossier colonnes ppp
+cd $1; python3 -I $(cat /tmp/sofpath)/soffice.py --headless --convert-to pdf etats.pptx >/dev/null 2>&1; rm -f v-*.png; pdftoppm -r ${2:-60} -png etats.pdf v 2>/dev/null; T=$(ls v-*.png | wc -l); L=""; for i in $(cat fin.txt); do L="$L $(ls v-*.png | sed -n ${i}p)"; done; montage $L -tile ${3:-3}x -geometry +5+5 F.png; echo $T $(cat fin.txt); identify F.png

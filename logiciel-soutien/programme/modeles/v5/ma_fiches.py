@@ -63,7 +63,7 @@ def f1(L, n, c):
     yy = y + 11 + 2 * (lh + 1); L.forme('rect', 12, yy, 186, 8, None, None, 'Signature d\'un parent : ……………………………………………', 11, marge=(1, 0), nom='Signature'); L.pied_(f'{code} · fiche 1')
 NIV = dict(A=('Je m\'entraîne, avec aide', 'p-main', 'lila', 'Je regarde l\'aide, puis je continue seul.', 'Pendant le travail seul, avec l\'enseignant'), B=('Je m\'entraîne', 'p-stylo', 'amine', 'Je travaille seul. Je vérifie chaque réponse avant de continuer.', 'Pendant le travail seul'), C=('Je m\'entraîne, défi', 'p-etoile', 'salma', 'Je cherche, j\'essaie, je recommence. J\'explique ma méthode.', 'Pendant le travail seul'))
 def f2(L, n, k, c):
-    z = Z[n]; code = f'MA {n:02d}'; t, p, qui, m, quand = NIV[k]; L.page(); L.entete(code, '2' + k, t, p, '12 min', quand); y = 37
+    z = Z[n]; code = f'MA {n:02d}'; t, p, qui, m, quand = NIV[k]; L.page(); L.entete(code, '2' + k, t, p, '10 min', quand); y = 37
     if n == 18:
         L.image(qui, 12, 37, 20, 22, 'Personnage'); L.boite(38, 37, 160, 40, r=3); dess(L, ('barres', JOURS, Z[18]['modele']['vis']['v']), 40, 42, 90, 34); L.forme('rect', 132, 40, 64, 34, None, None, [[('Livres prêtés par la bibliothèque', {'gras': True})], 'J\'utilise ce graphique quand la question parle de livres ou de jours.'], 11, marge=(1, 1), interl=1.15, nom='Légende'); y0 = 79
     else: msg(L, qui, m, h=15); y0 = 56
@@ -76,7 +76,7 @@ def f2(L, n, k, c):
         x, yy = 106, y0 + H + 2; L.boite(x, yy, 92, H, r=3, tirets=True); L.image('p-etoile', x + 3, yy + 2, 7, 7, 'Étoile'); L.forme('rect', x + 12, yy + 1.5, 78, 8, None, None, 'J\'invente un exercice', 12.5, True, marge=(0, 0), nom='Titre'); L.forme('rect', x + 3, yy + 9.5, 86, 7, None, None, 'Mon voisin le résout. Je vérifie sa réponse.' if not c else 'Réponse libre. Le voisin vérifie le calcul.', 10.5, marge=(0, 0), nom='Consigne'); carreaux(L, x + 3, yy + 17, 86, H - 19)
     yp = y0 + 2 * H + 6; probleme(L, n, k, yp, 276 - yp, c); L.pied_(f'{code} · fiche 2{k}')
 def f3(L, n, c):
-    z = Z[n]; code = f'MA {n:02d}'; q, r, ind = z['reinv']; L.page(); L.entete(code, 3, 'Dans la vie', 'p-duo', '10 min', 'Exercice 1 : à deux. Exercice 2 : si tu as fini.'); im = P[n]['vie'][:2]; L.boite(12, 37, 134, 34, q, r=5, pt=13.5, interl=1.2, marge=(5, 2)); [L.image(om(j), 150 + i * 24, 40, 22, 28, 'Illustration') for i, j in enumerate(im)]
+    z = Z[n]; code = f'MA {n:02d}'; q, r, ind = z['reinv']; L.page(); L.entete(code, 3, 'Dans la vie', 'p-duo', '8 min', 'Exercice 1 : à deux. Exercice 2 : si tu as fini.'); im = P[n]['vie'][:2]; L.boite(12, 37, 134, 34, q, r=5, pt=13.5, interl=1.2, marge=(5, 2)); [L.image(om(j), 150 + i * 24, 40, 22, 28, 'Illustration') for i, j in enumerate(im)]
     L.boite(12, 74, 186, 11, [[('Indice : ', {'gras': True}), (ind, {})]], r=4, pt=12, fill=G3, trait=None, marge=(4, 0)); L.exo(88, 1, 'Cherche avec ton voisin.', 'p-duo')
     ph = [p.strip() for p in phrases(r)]; W = [('Je dessine le problème', 'Dessin libre : il montre les données et la question.'), ('Je calcule', ' '.join(p for p in ph if re.search(r'\d.*[=<>÷×]', p)) or r)]
     for i, (t, v) in enumerate(W):
@@ -104,9 +104,9 @@ def f4(L, n, c):
         L.forme('rect', 12, y + 9, 186, 8, None, None, 'Ce que je veux revoir : ………………………………………………………………………………………', 11, marge=(1, 0), nom='À revoir')
         if h_ == 0: L.trait(8, 145, 198, 145, .75, True, G1); L.image('p-ciseaux', 10, 141.5, 7, 7, 'Ciseaux')
 def f5(L, n, c):
-    z = Z[n]; code = f'MA {n:02d}'; m, IT = z['remed']; L.page(); L.entete(code, 5, 'Je reprends pas à pas', 'p-duo', '10 min', 'Au rituel de la séance suivante, avec l\'enseignant'); msg(L, 'samir', m); L.exo(59, 1, 'Je complète la leçon.', 'p-livre'); y = 69
+    z = Z[n]; code = f'MA {n:02d}'; m, IT = z['remed']; L.page(); L.entete(code, 5, 'Je reprends pas à pas', 'p-duo', '10 min', 'Au rappel de la séance suivante, avec l\'enseignant'); msg(L, 'samir', m); L.exo(59, 1, 'Je complète la leçon.', 'p-livre'); y = 69
     for r, mo in zip(z['retenir'], P[n]['mots']):
-        a, b = r.split(mo, 1); hh = 9 if larg(r, 13) < 165 else 15; L.boite(12, y, 186, hh, [[(a, {}), (mo if c else '……………………', {'gras': c, 'ital': c}), (b, {})]], r=4, pt=13, marge=(4, 0)); y += hh + 2
+        a, b = r.split(mo, 1); hh = 9 if larg(r.replace(mo, '……………………'), 13) < 165 else 15; L.boite(12, y, 186, hh, [[(a, {}), (mo if c else '……………………', {'gras': c, 'ital': c}), (b, {})]], r=4, pt=13, marge=(4, 0)); y += hh + 2
     L.exo(y + 2, 2, 'Je fais avec le matériel de la fiche 6, puis j\'écris.', 'p-main'); y += 12; H = min(64, (196 - y)) if False else 62
     for i, (q, r) in enumerate(IT):
         q2 = 'Compare : ' + q if n == 11 else 'Écris en chiffres : ' + q if n == 3 else q; case(L, n, 'R', i, q2, r, 12 + (i % 2) * 94, y + (i // 2) * (H + 2), 92, H, c)
@@ -161,7 +161,7 @@ def f6(L, n):
             y = 47 + sum([34, 40, 48, 48, 34][:i]) + i * 2.5; L.boite(12, y, 186, h, r=3); L.pastille(15, y + 2, i + 1, 8); L.forme('rect', 26, y + 1.5, 40, 9, None, None, t, 14, True, marge=(0, 0), nom=t); L.forme('rect', 66, y + 1.5, 130, 9, None, None, a, 10.5, marge=(0, 0), nom='Conseils')
             [ligne(L, 18, y + 18 + j * 8, 174) for j in range(int((h - 14) // 8))] if i != 2 else None
 def f7(L, n, g, noms):
-    z = Z[n]; code = f'MA {n:02d}'; L.page(); L.entete(code, 7, f'Grille d\'observation, groupe {g}', 'p-loupe', '16 élèves', 'Pour l\'enseignant, pendant la séance', eleve=False); L.forme('rect', 12, 37, 186, 9, None, None, [[('Je note :  ', {'gras': True}), ('+  réussi seul       ±  réussi avec aide       −  non réussi', {})]], 11, marge=(1, 0), nom='Codes'); C = [('N°', 9), ('Élève', 57), ('Calcul mental', 24), ('À deux', 24), ('Fiche 2 sur 4', 24), ('Fiche 3', 24), ('Billet sur 2', 24)]; x = 12
+    z = Z[n]; code = f'MA {n:02d}'; L.page(); L.entete(code, 7, f'Grille d\'observation, groupe {g}', 'p-loupe', '16 élèves', 'Pour l\'enseignant, pendant la séance', eleve=False); L.forme('rect', 12, 37, 186, 9, None, None, [[('Je note :  ', {'gras': True}), ('+  réussi seul       ±  réussi avec aide       −  non réussi', {})]], 11, marge=(1, 0), nom='Codes'); C = [('N°', 9), ('Élève', 57), ('Dit la règle', 24), ('L\'explique', 24), ('Fiche 2 sur 4', 24), ('Fiche 3', 24), ('Billet sur 2', 24)]; x = 12
     for j, (t, w) in enumerate(C):
         L.forme('rect', x, 48, w, 10, G3, NOIR, t, 10, True, al='c', marge=(0, 0), nom=t)
         for i in range(16): L.forme('rect', x, 58 + i * 10, w, 10, BL, NOIR, str(i + 1) if j == 0 else noms[i] if j == 1 and noms else '', 10.5, j == 0, al='c' if j == 0 else 'g', marge=(1.5, 0), ep=.75, nom='Case')

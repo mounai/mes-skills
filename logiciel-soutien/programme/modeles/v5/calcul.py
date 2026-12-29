@@ -34,7 +34,7 @@ def addition(q):
     for i in range(W + d):
         v = [ch(j, i) for j in range(k)]; z = [int(x) for x in v if x not in ' z' and x != ''] ; z0 = z or ([0] if any(x == 'z' for x in v) else []); s_ = sum(z) + c; e = i + 1
         if not z0 and c == 0: break
-        av = ([str(c)] if c else []) + [str(x) for x in (z0 or [])]; u, c2 = s_ % 10, s_ // 10; dern = i == W + d - 1 or (all(x == ' ' for j in range(k) for x in [ch(j, i + 1)]) if i + 1 < W + d else True)
+        av = [str(x) for x in (z0 or [])] + ([str(c)] if c else []); u, c2 = s_ % 10, s_ // 10; dern = i == W + d - 1 or (all(x == ' ' for j in range(k) for x in [ch(j, i + 1)]) if i + 1 < W + d else True)
         O.cel.append((e, i, k + 1, str(u), 'r'))
         if c2 and dern: O.cel.append((e, i + 1, k + 1, str(c2), 'r'))
         elif c2: O.cel.append((e, i + 1, 0, str(c2), 'm'))

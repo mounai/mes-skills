@@ -5,21 +5,22 @@ def colonnes(s):
 def chiffre(v, x, c, y=-3.2, s=80): return T(v, s, c).move_to([x, y, 0])
 
 class S01(Base):
-    """138 + 245 : dix unités deviennent une dizaine."""
+    """347 + 285 : dix unités deviennent une dizaine, dix dizaines deviennent une centaine."""
     def construct(self):
-        colonnes(self); y1, y2 = 1.75, -.95
-        a = [pose([plaque()], XC - 1.3, y1, 2, 2.6, 0), pose([barre() for _ in range(3)], XD - .6, y1, 9, .42, 0), pose([unite() for _ in range(8)], XU - .7, y1 + .5, 5, .36, .42)]
-        b = [pose([plaque() for _ in range(2)], XC - 1.3, y2, 2, 2.6, 0), pose([barre() for _ in range(4)], XD - .6, y2, 9, .42, 0), pose([unite() for _ in range(5)], XU - .7, y2 + .5, 5, .36, .42)]
+        colonnes(self); y1, y2 = 1.75, -.95; px, dx, x0 = 2.0, .36, XD - 1.62; pl = lambda k: plaque().scale(.62)
+        a = [pose([pl(0) for _ in range(3)], XC - 1.65, y1 + .1, 3, 1.62, 0), pose([barre() for _ in range(4)], x0, y1, 10, dx, 0), pose([unite() for _ in range(7)], XU - .7, y1 + .5, 5, .36, .42)]
+        b = [pose([pl(0) for _ in range(2)], XC - 1.65, y2 - .1, 3, 1.62, 0), pose([barre() for _ in range(8)], x0, y2, 10, dx, 0), pose([unite() for _ in range(5)], XU - .7, y2 + .5, 5, .36, .42)]
         self.clic()
-        for l, y, t in ((a, y1, '138'), (b, y2, '245')):
+        for l in (a, b):
             for g in l: self.play(LaggedStart(*[FadeIn(o, shift=DOWN * .5) for o in g], lag_ratio=.12), run_time=.8)
         self.fin(); self.clic()
         un = a[2] + b[2]; self.play(*[o.animate.move_to([XU - .9 + (i % 5) * .45, .9 - (i // 5) * .45, 0]) for i, o in enumerate(un)], run_time=1.4)
-        n = T('13', 60, UN).move_to([XU, 1.9, 0]); self.play(FadeIn(n, scale=1.5)); dix = un[:10]; c = SurroundingRectangle(VGroup(*dix), color=ORF, stroke_width=6, buff=.12, corner_radius=.1); self.play(Create(c)); self.fin(); self.clic()
+        n = T('12', 60, UN).move_to([XU, 1.9, 0]); self.play(FadeIn(n, scale=1.5)); dix = un[:10]; c = SurroundingRectangle(VGroup(*dix), color=ORF, stroke_width=6, buff=.12, corner_radius=.1); self.play(Create(c)); self.fin(); self.clic()
         self.play(FadeOut(c), *[o.animate.move_to([XU - 1.1, 1.75 - i * U, 0]) for i, o in enumerate(dix)], run_time=1.3); br = barre().move_to(VGroup(*dix)); self.play(FadeOut(VGroup(*dix)), FadeIn(br), Flash(br, color=ORF, flash_radius=1.4, line_length=.4), run_time=.7)
-        self.play(br.animate(path_arc=-1).move_to([XD - .6 + 3 * .42, y1, 0]), Transform(n, T('3', 60, UN).move_to([XU, 1.9, 0])), run_time=1.5); self.play(Indicate(br, color=ORF, scale_factor=1.15)); self.fin(); self.clic()
-        r = [chiffre(3, XU, UN), chiffre(8, XD, DI), chiffre(3, XC, CE)]; self.play(ReplacementTransform(n, r[0]))
-        for g, d in ((a[1] + [br] + b[1], r[1]), (a[0] + b[0], r[2])): self.play(LaggedStart(*[Indicate(o, color=ORF, scale_factor=1.1) for o in g], lag_ratio=.2), run_time=1.4); self.play(FadeIn(d, scale=1.6), run_time=.5)
+        self.play(br.animate(path_arc=-1).move_to([x0 + 4 * dx, y1, 0]), Transform(n, T('2', 60, UN).move_to([XU, 1.9, 0])), run_time=1.5); self.play(Indicate(br, color=ORF, scale_factor=1.15)); self.fin(); self.clic()
+        bs = a[1] + [br] + b[1]; m = T('13', 60, DI).move_to([XD + 1.5, y1 + .1, 0]); self.play(*[o.animate.move_to([x0 + (i % 10) * dx, (y2 if i < 10 else y1), 0]) for i, o in enumerate(bs)], run_time=1.5); self.play(FadeIn(m, scale=1.5)); d2 = bs[:10]; c = SurroundingRectangle(VGroup(*d2), color=ORF, stroke_width=6, buff=.1, corner_radius=.1); self.play(Create(c)); self.play(FadeOut(c), *[o.animate.move_to([XD - 5 * U + (i + .5) * U, y2, 0]) for i, o in enumerate(d2)], run_time=1)
+        np = plaque().move_to([XD, y2, 0]); self.play(FadeOut(VGroup(*d2)), FadeIn(np), Flash(np, color=ORF, flash_radius=1.7, line_length=.4), run_time=.7); self.play(np.animate(path_arc=-.7).scale(.62).move_to([XC - 1.65 + 2 * 1.62, y2 - .1, 0]), Transform(m, T('3', 60, DI).move_to([XD + 1.5, y1 + .1, 0])), run_time=1.5); self.play(Indicate(np, color=ORF, scale_factor=1.12)); self.fin(); self.clic()
+        r = [chiffre(2, XU, UN), chiffre(3, XD, DI), chiffre(6, XC, CE)]; self.play(ReplacementTransform(n, r[0]), ReplacementTransform(m, r[1])); self.play(LaggedStart(*[Indicate(o, color=ORF, scale_factor=1.08) for o in a[0] + b[0] + [np]], lag_ratio=.25), run_time=1.8); self.play(FadeIn(r[2], scale=1.6), run_time=.5)
         self.fin()
 
 class S02(Base):
