@@ -11,11 +11,18 @@ def rappel(D, R, mn=3):
     D.diapo(f, titre='Je me souviens', etape=0, minutes=mn, activite='Rappel des règles', consigne='Complète de mémoire, sur l\'ardoise.')
 def sens(D, S, mn=4):
     def f(d):
-        for j, (im, a, b, t) in enumerate(S['situations']):
-            y = 168 + j * 162; g = [d.carte(48, y, 500, 150, nom=f'Situation {j + 1}')]; g += [d.image(om(im), 62 + i * 40, y + 12, 38, 60, im) for i in range(a)]; h = [d.image(om(im), 372 + i * 40, y + 12, 38, 60, im) for i in range(b)]; tx = d.texte(66, y + 82, 466, 62, t, ajuste(t, 460, 56, 22), True, BRUN, an='m', nom=f'Situation {j + 1} : texte')
-            d.clic(f'La situation {j + 1} apparaît, puis les deux groupes se rapprochent.', 'Que se passe-t-il ?', t); d.entre(g + h, 'fondu', 0, 400)
-            for o in h: x0, y0 = o.left / PX, o.top / PX; d.chemin(o, [(x0, y0), (x0 - 92, y0)], 900, 900, (x0, y0))
-            d.entre(tx, 'fondu', 1900)
+        for j, (im, a, b, t, *mo) in enumerate(S['situations']):
+            mo = mo[0] if mo else 'plus'; y = 168 + j * 162; g = [d.carte(48, y, 500, 150, nom=f'Situation {j + 1}')]; tx = d.texte(66, y + 82, 466, 62, t, ajuste(t, 460, 56, 22), True, BRUN, an='m', nom=f'Situation {j + 1} : texte'); ob = lambda x, w=38, yy=y + 12, h=60: d.image(om(im), x, yy, w, h, im)
+            if mo == 'plus':
+                g += [ob(62 + i * 40) for i in range(a)]; h = [ob(372 + i * 40) for i in range(b)]; d.clic(f'La situation {j + 1} apparaît, puis les deux groupes se rapprochent.', 'Que se passe-t-il ?', t); d.entre(g + h, 'fondu', 0, 400)
+                for o in h: x0, y0 = o.left / PX, o.top / PX; d.chemin(o, [(x0, y0), (x0 - 92, y0)], 900, 900, (x0, y0))
+            elif mo == 'moins':                      # a objets, b s'en vont
+                g += [ob(62 + i * 40) for i in range(a - b)]; h = [ob(62 + i * 40) for i in range(a - b, a)]; d.clic(f'La situation {j + 1} apparaît, puis une partie s\'en va.', 'Que se passe-t-il ?', t); d.entre(g + h, 'fondu', 0, 400)
+                for o in h: x0, y0 = o.left / PX, o.top / PX; d.chemin(o, [(x0, y0), (x0 + 110, y0)], 900, 900, (x0, y0)); d.sort(o, 'fondu', 1900, 400)
+            else:                                    # a groupes de b objets
+                w = 468 / a; d.clic(f'La situation {j + 1} apparaît, puis les groupes arrivent un par un.', 'Que se passe-t-il ?', t); d.entre(g, 'fondu', 0, 400); s_ = min(30, (w - 22) / min(b, 3)); l_ = -(-b // 3)
+                for k in range(a): X = 64 + k * w; f_ = [d.forme(F.ROUNDED_RECTANGLE, X, y + 10, w - 10, 70, OR if mo == 'groupes' else TEALC, BRUN if mo == 'groupes' else TEAL, ray=12, ep=1.5, nom=f'Groupe {k + 1}')] + [ob(X + (w - 10 - s_ * min(b, 3)) / 2 + (i % 3) * s_, s_ - 2, y + 45 - l_ * 15 + (i // 3) * 30, 28) for i in range(b)]; d.entre(f_, 'fondu', 400 + k * 400, 350)
+            d.entre(tx, 'fondu', 1900 if mo in ('plus', 'moins') else 500 + a * 400)
         d.carte(566, 168, 666, 312, nom='Écriture'); ws = [max(largeur(n, 17, True) + 22, 84) if len(t) == 1 and t.isalnum() or t.isdigit() else 48 for t, n, _ in S['expr']]; tot = sum(ws) + 8 * (len(ws) - 1); x = 566 + (666 - tot) / 2; pos = []
         for (t, n, c), w in zip(S['expr'], ws): pos.append((t, n, c, x, w)); x += w + 8
         E = [d.texte(x, 186, w, 100, t, 60, True, c, 'c', 'm', nom=f'Écriture : {t}') for t, n, c, x, w in pos]; d.clic('L\'écriture mathématique apparaît.', 'Comment l\'écrit-on ?', ' '.join(p[0] for p in pos)); d.entre(E, 'fondu')
@@ -24,7 +31,7 @@ def sens(D, S, mn=4):
             d.clic('Les noms apparaissent.' if k == 0 else 'Le nom du résultat apparaît.', dis, rep_); k += 1
             for t, n, c, x, w in grp: d.entre([d.trace([(x + w / 2, 296), (x + w / 2, 330)], c, 3, f'Lien {n}'), d.forme(F.ROUNDED_RECTANGLE, x, 330, w, 54, BLANC, c, n, 17, True, c, ray=14, ep=2.5, nom=f'Nom : {n}', marge=(2, 2))], 'fondu')
         q = d.forme(F.ROUNDED_RECTANGLE, 590, 402, 618, 62, OR, BRUN, [[('Elle répond à : ', {}), (S['question'], {'coul': ORANGE})]], 27, True, BRUN, ray=16, nom='Question'); d.clic('La question à laquelle l\'opération répond apparaît.', 'À quelle question répond-elle ?', S['question']); d.entre(q, 'zoom')
-        p = S['propriete']; d.clic('La propriété apparaît.', 'Et si on change l\'ordre ?', p); d.entre([d.forme(F.ROUNDED_RECTANGLE, 48, 500, 1184, 92, 'FFF3C4', ORF, p, ajuste(p, 1050, 76, 27), True, ENCRE, ray=16, nom='Propriété', marge=(76, 4)), d.image('p-ampoule', 66, 526, 40, 40, 'Ampoule')], 'gauche', 0, 600)
+        p = S['propriete']; d.clic('La propriété apparaît.', S.get('qprop', 'Et si on change l\'ordre ?'), p); d.entre([d.forme(F.ROUNDED_RECTANGLE, 48, 500, 1184, 92, 'FFF3C4', ORF, p, ajuste(p, 1050, 76, 27), True, ENCRE, ray=16, nom='Propriété', marge=(76, 4)), d.image('p-ampoule', 66, 526, 40, 40, 'Ampoule')], 'gauche', 0, 600)
         d.clics[0].update(fais='Demander d\'abord ce que les élèves savent déjà.', dis=S['titre'], rep=S['dire'][0])
     D.diapo(f, titre=S['titre'], etape=2, minutes=mn, activite='Sens et vocabulaire', consigne='Regarde l\'histoire, puis nomme chaque nombre.')
 def morceaux(p, niv, coul=TEAL):
@@ -39,8 +46,13 @@ def bloc_regle(d, R, x, y, w, h, pt, niv, nom):
     return d.texte(x, y, w, h, [morceaux(p, niv) for p in R], pt, an='m', interl=1.25, nom=nom)
 def formule(d, F_, x, y, w, h, cache, nom):
     """La forme écrite : mots visibles ou cases vides."""
-    T_ = [t if not (k and cache) else '……' for t, k in F_]; ws = [max(largeur(t, 30, True) + 36, 110) if k else largeur(t, 34, True) + 20 for t, k in F_]; tot = sum(ws) + 8 * (len(ws) - 1); X = x + (w - tot) / 2; g = []
-    for (t, k), tx, W in zip(F_, T_, ws): c = VERT if k and t == F_[-1][0] else BRUN; g.append(d.forme(F.ROUNDED_RECTANGLE, X, y, W, h, BLANC, c, tx, 30, True, ORANGE if cache else c, ray=14, ep=2.5, nom=f'{nom} : {t}', marge=(2, 2)) if k else d.texte(X, y, W, h, t, 34, True, ENCRE, 'c', 'm', nom=f'{nom} : {t}')); X += W + 8
+    T_ = [t if not (k and cache) else '……' for t, k in F_]; pf = 30
+    while True:
+        ws = [max(largeur(t, pf, True) + 30, 90) if k else largeur(t, pf + 4, True) + 14 for t, k in F_]; tot = sum(ws) + 8 * (len(ws) - 1)
+        if tot <= w or pf < 16: break
+        pf -= 1
+    X = x + (w - tot) / 2; g = []
+    for (t, k), tx, W in zip(F_, T_, ws): c = VERT if k and t == F_[-1][0] else BRUN; g.append(d.forme(F.ROUNDED_RECTANGLE, X, y, W, h, BLANC, c, tx, pf, True, ORANGE if cache else c, ray=14, ep=2.5, nom=f'{nom} : {t}', marge=(2, 2)) if k else d.texte(X, y, W, h, t, pf + 4, True, ENCRE, 'c', 'm', nom=f'{nom} : {t}')); X += W + 8
     return g
 def je_retiens(D, R, illus, mn=2):
     """illus(d, x, y, w, h) dessine l'exemple, dans le cadre de droite."""

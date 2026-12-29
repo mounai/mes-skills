@@ -44,6 +44,16 @@ def cloche(chemin):
     n, fr = int(1.6 * 22050), 22050; w = wave.open(chemin, 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(fr)
     w.writeframes(b''.join(struct.pack('<h', int(9500 * sum(a * math.sin(2 * math.pi * f * i / fr) * math.exp(-i / fr * d) for f, a, d in ((880, 1, 3), (1760, .5, 4.5), (2640, .25, 6))) * min(1, i / 60))) for i in range(n))); w.close()
 
+def sonnette(img, base):
+    """La sonnerie d'arrêt : la cloche bouge et sonne deux coups francs, comme dans les dictées 3AC. Petite vidéo, lancée seule à la fin du temps."""
+    import subprocess
+    if os.path.exists(base + '.mp4'): return
+    n, fr = int(1.9 * 44100), 44100; w = wave.open(base + '.wav', 'wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(fr); coup = lambda t: 0 if t < 0 else sum(a * math.sin(2 * math.pi * f * t) * math.exp(-t * d) for f, a, d in ((880, 1, 4.2), (1760, .35, 6), (2640, .15, 9))) * min(1, t * 400)
+    v = [coup(i / fr) + coup(i / fr - .42) for i in range(n)]; m = max(abs(x) for x in v); w.writeframes(b''.join(struct.pack('<h', int(29000 * x / m)) for x in v)); w.close()
+    os.makedirs(base + '-f', exist_ok=True); c = Image.open(img).convert('RGBA').resize((300, 300), Image.LANCZOS)
+    for k in range(48): t = k / 25; a = 16 * math.sin(2 * math.pi * 5 * t) * math.exp(-1.6 * t) if k < 44 else 0; im = Image.new('RGB', (360, 360), 'white'); r = c.rotate(a, Image.BICUBIC, center=(150, 30)); im.paste(r, (30, 30), r); im.save(f'{base}-f/{k:03d}.png'); (k == 0 or k == 47) and im.save(base + ('-debut.png' if k == 0 else '-fin.png'))
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-framerate', '25', '-i', base + '-f/%03d.png', '-i', base + '.wav', '-c:v', 'libx264', '-profile:v', 'high', '-level', '4.0', '-pix_fmt', 'yuv420p', '-crf', '20', '-c:a', 'aac', '-b:a', '96k', '-ar', '44100', '-movflags', '+faststart', '-shortest', base + '.mp4'], check=True)
+
 def fond(chemin):
     im = Image.new('RGB', (1280, 720), '#' + CREME); c = Image.new('RGB', im.size, '#' + CREME); d = ImageDraw.Draw(c)
     d.ellipse((-260, 430, 300, 960), fill='#FFEFC2'); d.ellipse((1000, -260, 1500, 220), fill='#FBE3DA'); d.ellipse((1060, 560, 1480, 900), fill='#E6F1EA'); d.ellipse((-200, -220, 180, 120), fill='#F3ECDD')
@@ -238,7 +248,10 @@ class Diapo:
             txt = str(v) if mode == 's' else f'{v // 60}:{v % 60:02d}' if mode == 'ms' else f'{v // 60} min'
             n = self.texte(cx - q, cy - q, 2 * q, 2 * q, txt, r * (.62 if len(txt) < 3 else .42 if len(txt) < 5 else .32), True, BRUN, 'c', 'm', nom=f'Chrono : {txt}', plie=False); a = d0 + (sec - v) * 1000
             self.entre(n, 'net', a, ou=ou); self.sort(n, 'net', a + pas * 1000, ou=ou)
-        fin = d0 + sec * 1000; stop = self.image('p-cloche', cx - q * .55, cy - q * .55, q * 1.1, q * 1.1, 'Cloche : le temps est fini', 'Cloche'); self.entre(stop, 'zoom', fin, 300, son=son, ou=ou); obj += [stop]
+        fin = d0 + sec * 1000; z = q * .62
+        if son and not self.deck.etats: base_ = IMG + '/sonnerie'; sonnette(IMG + '/p-cloche.png', base_); stop = self.video(base_, cx - z, cy - z, 2 * z, 2 * z, 'Cloche : le temps est fini'); self.entre(stop, 'fondu', fin, 100, ou=ou); self.joue(stop, 1900, fin, ou=ou)
+        else: stop = self.image('p-cloche', cx - q * .55, cy - q * .55, q * 1.1, q * 1.1, 'Cloche : le temps est fini', 'Cloche'); self.entre(stop, 'zoom', fin, 300, ou=ou)
+        obj += [stop]
         self.dernier_chrono = obj; return fin + 300
 
     # ---- vidéos (Manim), intégrées au fichier

@@ -60,18 +60,21 @@ def animer(D, base0, titre, S, mn, activite, k0=0, phase=0, consigne='Prévois, 
         D.diapo(f, titre=titre, etape=etape, minutes=mn if i == 0 else None, activite=activite, consigne=consigne, fluide=i > 0)
 # ---- correction d'une opération avec le zoom : nommer, poser, effectuer rang par rang, lire le résultat
 CORR = {}
-NOMS_OP = {'+': ('Terme 1', 'Terme 2', 'somme')}
+NOMS_OP = {'+': ('Terme 1', 'Terme 2', 'La somme'), '−': ('Diminuende', 'Diminuteur', 'La différence'), '×': ('Facteur 1', 'Facteur 2', 'Le produit'), '÷': ('Dividende', 'Diviseur', 'Le quotient')}
 def corr_ops(n):
     from corr_ops import liste
     return {k: v for k, v in liste(n, Z[n], lambda c, i: explic(n, c, i)).items() if os.path.exists(f'{VID}/{k}-1.mp4')}
 def noms_corr(n, place): return [k for k in sorted(CORR) if re.fullmatch(f'C{n:02d}{place}\\d?', k)]
 def corriger(D, nom, titre, mn, activite, etape, consigne='Dis l\'étape avant de la voir. Corrige en vert.', guide=False):
-    op, a, b, mode = CORR[nom]; q = f'{fr(nb(a))} {op} {fr(nb(b))}'; O = poser_op(q); t1, t2, res = NOMS_OP[op]; phr = f'{t1} : {fr(nb(a))}. {t2} : {fr(nb(b))}.'; lire = f'{q} = {O.res}. La {res} est {O.res}.'
+    op, a, b, mode = CORR[nom]
+    if op == '×' and len(a) < len(b): a, b = b, a
+    q = f'{fr(nb(a))} {op} {fr(nb(b))}'; O = poser_op(q); t1, t2, res = NOMS_OP[op]; phr = f'{t1} : {fr(nb(a))}. {t2} : {fr(nb(b))}.'; lire = f'{q} = {O.res}. {res} est {O.res}.' if op != '÷' else f'{res} est {O.quot}' + (f', le reste est {O.reste}. ' if O.reste else '. ') + O.verif + '.'
     if mode == 'seul': S = [('Qui dicte les étapes ?', lire)]
     else:
-        S = [('Comment nommer et poser les nombres ?', f'{phr} Les unités sous les unités.')]
-        for i, (c, p) in enumerate(O.pas): S.append(('Par quel rang commencer ?' if i == 0 else f'Et maintenant, les {c.split(" : ")[0].lower()} ?', f'{c}. {p}'))
-        S.append((f'Qui lit la {res} ?', lire))
+        S = [('Comment nommer et poser les nombres ?', phr + (' Je commence à gauche.' if op == '÷' else ' La virgule sous la virgule.' if ',' in a + b else ' Les unités sous les unités.'))]; RGS = ['unités', 'dizaines', 'centaines', 'mille']
+        for i, (c, p) in enumerate(O.pas):
+            Q = f'Dans {O.div[i]["v"]}, combien de fois {b} ?' if op == '÷' else ['Par quel chiffre commencer ?', 'Que vaut le chiffre des dizaines ?', 'Que faire des deux lignes ?'][i] if op == '×' and len(b) > 1 else ('Par quel rang commencer ?' if i == 0 else f'Et maintenant, les {RGS[i] if op == "×" else c.split(" : ")[0].lower()} ?'); S.append((Q, f'{c}. {p}'.replace('?.', '?').replace(' ? ', ' ? ')))
+        S.append((f'Qui lit {res[0].lower()}{res[1:]} ?', lire))
     animer(D, nom, titre, S, mn, activite, 0, None, consigne, etape, not guide)
 def manipuler(D, n, mn): animer(D, f'S{n:02d}', *MANIP[n], mn, 'Manipulation')
 def posee(D, n, G, mn):
