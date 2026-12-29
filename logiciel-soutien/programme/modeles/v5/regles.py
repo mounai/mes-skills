@@ -23,17 +23,32 @@ def sens(D, S, mn=4):
                 w = 468 / a; d.clic(f'La situation {j + 1} apparaît, puis les groupes arrivent un par un.', 'Que se passe-t-il ?', t); d.entre(g, 'fondu', 0, 400); s_ = min(30, (w - 22) / min(b, 3)); l_ = -(-b // 3)
                 for k in range(a): X = 64 + k * w; f_ = [d.forme(F.ROUNDED_RECTANGLE, X, y + 10, w - 10, 70, OR if mo == 'groupes' else TEALC, BRUN if mo == 'groupes' else TEAL, ray=12, ep=1.5, nom=f'Groupe {k + 1}')] + [ob(X + (w - 10 - s_ * min(b, 3)) / 2 + (i % 3) * s_, s_ - 2, y + 45 - l_ * 15 + (i // 3) * 30, 28) for i in range(b)]; d.entre(f_, 'fondu', 400 + k * 400, 350)
             d.entre(tx, 'fondu', 1900 if mo in ('plus', 'moins') else 500 + a * 400)
-        d.carte(566, 168, 666, 312, nom='Écriture'); ws = [max(largeur(n, 17, True) + 22, 84) if len(t) == 1 and t.isalnum() or t.isdigit() else 48 for t, n, _ in S['expr']]; tot = sum(ws) + 8 * (len(ws) - 1); x = 566 + (666 - tot) / 2; pos = []
+        d.carte(566, 168, 666, 312, nom='Écriture'); pe = 60
+        while True:
+            ws = [max(largeur(n, 17, True) + 22, 84, largeur(t, pe, True) + 12) if t[0].isalnum() else 48 for t, n, _ in S['expr']]
+            if sum(ws) + 8 * (len(ws) - 1) <= 640 or pe < 30: break
+            pe -= 2
+        tot = sum(ws) + 8 * (len(ws) - 1); x = 566 + (666 - tot) / 2; pos = []
         for (t, n, c), w in zip(S['expr'], ws): pos.append((t, n, c, x, w)); x += w + 8
-        E = [d.texte(x, 186, w, 100, t, 60, True, c, 'c', 'm', nom=f'Écriture : {t}') for t, n, c, x, w in pos]; d.clic('L\'écriture mathématique apparaît.', 'Comment l\'écrit-on ?', ' '.join(p[0] for p in pos)); d.entre(E, 'fondu')
+        E = [d.texte(x, 186, w, 100, t, pe, True, c, 'c', 'm', nom=f'Écriture : {t}') for t, n, c, x, w in pos]; d.clic('L\'écriture mathématique apparaît.', 'Comment l\'écrit-on ?', ' '.join(p[0] for p in pos)); d.entre(E, 'fondu')
         nb_ = [p for p in pos if p[0][0].isdigit()]; k = 0
         for grp, dis, rep_ in ((nb_[:-1], 'Comment s\'appellent ces nombres ?', S['dire'][1]), (nb_[-1:], 'Comment s\'appelle le résultat ?', S['dire'][2])):
             d.clic('Les noms apparaissent.' if k == 0 else 'Le nom du résultat apparaît.', dis, rep_); k += 1
             for t, n, c, x, w in grp: d.entre([d.trace([(x + w / 2, 296), (x + w / 2, 330)], c, 3, f'Lien {n}'), d.forme(F.ROUNDED_RECTANGLE, x, 330, w, 54, BLANC, c, n, 17, True, c, ray=14, ep=2.5, nom=f'Nom : {n}', marge=(2, 2))], 'fondu')
-        q = d.forme(F.ROUNDED_RECTANGLE, 590, 402, 618, 62, OR, BRUN, [[('Elle répond à : ', {}), (S['question'], {'coul': ORANGE})]], 27, True, BRUN, ray=16, nom='Question'); d.clic('La question à laquelle l\'opération répond apparaît.', 'À quelle question répond-elle ?', S['question']); d.entre(q, 'zoom')
+        q = d.forme(F.ROUNDED_RECTANGLE, 590, 402, 618, 62, OR, BRUN, [[('Elle répond à : ', {}), (S['question'], {'coul': ORANGE})]], ajuste('Elle répond à : ' + S['question'], 570, 40, 27), True, BRUN, ray=16, nom='Question'); d.clic('La question à laquelle l\'opération répond apparaît.', 'À quelle question répond-elle ?', S['question']); d.entre(q, 'zoom')
         p = S['propriete']; d.clic('La propriété apparaît.', S.get('qprop', 'Et si on change l\'ordre ?'), p); d.entre([d.forme(F.ROUNDED_RECTANGLE, 48, 500, 1184, 92, 'FFF3C4', ORF, p, ajuste(p, 1050, 76, 27), True, ENCRE, ray=16, nom='Propriété', marge=(76, 4)), d.image('p-ampoule', 66, 526, 40, 40, 'Ampoule')], 'gauche', 0, 600)
         d.clics[0].update(fais='Demander d\'abord ce que les élèves savent déjà.', dis=S['titre'], rep=S['dire'][0])
     D.diapo(f, titre=S['titre'], etape=2, minutes=mn, activite='Sens et vocabulaire', consigne='Regarde l\'histoire, puis nomme chaque nombre.')
+def vocab(D, S, mn=4):
+    """Séance sans opération : quatre mots, leur sens dit par la classe, puis un exemple."""
+    def f(d):
+        for i, (m, sens_, ex, c) in enumerate(S['lignes']):
+            x, y = 48 + (i % 2) * 598, 168 + (i // 2) * 236; d.carte(x, y, 586, 224, nom=f'Mot {i + 1}'); d.forme(F.ROUNDED_RECTANGLE, x + 16, y + 14, 554, 58, c, None, m, 28, True, BLANC, ray=14, nom=f'Mot : {m}')
+            a = d.texte(x + 22, y + 78, 542, 78, sens_, ajuste(sens_, 530, 72, 25), an='m', al='c', nom=f'{m} : sens'); b = d.forme(F.ROUNDED_RECTANGLE, x + 60, y + 160, 466, 52, OR, None, ex, ajuste(ex, 440, 44, 26), True, c, ray=14, nom=f'{m} : exemple', marge=(6, 2))
+            d.clic(f'Le sens du mot « {m} » apparaît, puis un exemple.', f'« {maj1(m)} » : qui explique avec ses mots ?', f'{sens_} Exemple : {ex}.'); d.entre(a, 'fondu'); d.entre(b, 'zoom', 700)
+        d.clics[0].update(fais='Les quatre mots sont affichés. Demander d\'abord ce que les élèves savent déjà.', dis='Quels mots connaissez-vous ?', rep='Réponses libres.')
+    D.diapo(f, titre=S['titre'], etape=2, minutes=mn, activite='Sens et vocabulaire', consigne='Dis le sens de chaque mot, puis donne un exemple.')
+maj1 = lambda t: t[0].upper() + t[1:]
 def morceaux(p, niv, coul=TEAL):
     """Une phrase de règle : niveau 0 complète (mots clés en couleur), 1 = [mot] caché, 2 = [mot] et {mot} cachés."""
     out = []

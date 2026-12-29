@@ -100,7 +100,7 @@ class Conversion(Corr):
         vg = T(',', 80, ORF).move_to([X(de) + w / 2, 1.35, 0]); t = lab(f'les unités du nombre vont sous « {p["de"]} »', BRUN, None, .75, 28).move_to([0, -.8, 0]); self.play(FadeIn(vg, scale=2), FadeIn(t), run_time=.7); self.fin()
         self.etape(); self.play(FadeOut(t), run_time=.2); pas = 1 if a > de else -1; k = 1
         for i in range(de, a, pas):
-            arc = ArcBetweenPoints([X(i), 3.35, 0], [X(i + pas), 3.35, 0], angle=-PI / 2 * pas, color=ORF, stroke_width=6).add_tip(tip_length=.2); k *= 10; q = T('× 10' if pas > 0 else '÷ 10', 24, BRUN).move_to([(X(i) + X(i + pas)) / 2, 3.78, 0]); j = i + pas
+            arc = ArcBetweenPoints([X(i), 3.35, 0], [X(i + pas), 3.35, 0], angle=-PI / 2 * pas, color=ORF, stroke_width=6).add_tip(tip_length=.2); k *= 10; q = T('× 10' if pas > 0 else '÷ 10', 24, BRUN).move_to([(X(i) + X(i + pas)) / 2, 3.72, 0]).set_stroke('#FFFEFB', 6, background=True); q.set_z_index(5); j = i + pas
             z = [FadeIn(M.setdefault(j, T('0', 64, FAUX).move_to([X(j), 1.7, 0])), scale=2)] if j not in M else []; self.play(Create(arc), FadeIn(q), vg.animate.move_to([X(j) + w / 2, 1.35, 0]), *z, run_time=1.1)
         kk = f'{k:,}'.replace(',', ' '); t = lab(f'1 {p["de"]} = {kk} {p["a"]} : je multiplie par {kk}' if pas > 0 else f'{kk} {p["de"]} = 1 {p["a"]} : je divise par {kk}', TEAL_, None, .85, 32).move_to([0, -.8, 0]); self.play(FadeIn(t), run_time=.6); self.fin(); self.etape(); self.play(Indicate(H[a], color=ORF), FadeOut(s0), run_time=.7); self.conclut(*p['fin'], y=-2.5, s=60)
 TEAL_ = '#0E6B6B'
