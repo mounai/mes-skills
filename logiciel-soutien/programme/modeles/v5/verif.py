@@ -45,6 +45,17 @@ def verif(path):
             A='{http://schemas.openxmlformats.org/drawingml/2006/main}'
             for p in x.iter(A+'p'):
                 if len(p.findall(A+'pPr'))>1: err.append(n+': pPr double')
+    # réglages de forme interdits : cause de « Réparer » confirmée le 29/12/2026
+    from pptx.enum.shapes import MSO_SHAPE; from pptx.shapes.autoshape import AutoShapeType
+    A='{http://schemas.openxmlformats.org/drawingml/2006/main}'; OK={'line':set(),'rect':set()}
+    for m in MSO_SHAPE:
+        try: OK[m.xml_value]={a for a,_ in AutoShapeType.default_adjustment_values(m)}
+        except Exception: pass
+    for n in N:
+        if re.match(r'ppt/(slides|slideLayouts|slideMasters)/[^/]*\.xml$',n):
+            for g in etree.fromstring(z.read(n)).iter(A+'prstGeom'):
+                b={x.get('name') for x in g.iter(A+'gd')}-OK.get(g.get('prst'),set())
+                if b: err.append(f'{n}: réglage interdit {g.get("prst")} {sorted(b)}')
     return err
 if __name__=='__main__':
     for f in sys.argv[1:]:
