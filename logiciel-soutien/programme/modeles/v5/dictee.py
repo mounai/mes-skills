@@ -11,18 +11,26 @@ def neuf_etapes(d, y=640):
         x = pos[i][0]; act.append([d.forme(F.ROUNDED_RECTANGLE, x, y, w, 26, TEAL, TEAL, t, 12, True, BLANC, 'd', ray=.5, ep=.75, nom=f'Étape {i + 1} en cours', marge=(11, 0)), d.forme(F.OVAL, x + 3, y + 3, 20, 20, BLANC, None, str(i + 1), 11, True, TEAL, marge=(0, 0), nom=f'Numéro {i + 1} en cours')])
     return act
 
+def couper(segs):
+    """Lignes d'un texte dicté : un segment « \\n » passe à la ligne."""
+    L_ = [[]]
+    for t, k in segs: L_.append([]) if t == '\n' else L_[-1].append((t, k))
+    return L_
 def segments(d, segs, x, y, w, h, pt, coul=ENCRE, nom='Mot'):
     """Pose un mot découpé en morceaux, chacun dans sa zone de texte modifiable. segs = [(texte, difficile)]."""
-    tot = sum(largeur(t, pt, True) for t, _ in segs); x += (w - tot) / 2; out = []
-    for t, dif in segs:
-        l = largeur(t, pt, True)
-        if t.strip(): out.append((d.texte(x, y, l + 2, h, t, pt, True, coul, 'g', 'm', nom=f'{nom} : {t.strip()}', plie=False), dif, x, l, t))
-        x += l
+    out = []; LG = couper(segs); hl = (h if len(LG) == 1 else h - 16) / len(LG); y0 = y if len(LG) == 1 else y + 4
+    for n, lg in enumerate(LG):
+        xx = x + (w - largeur(''.join(t for t, _ in lg), pt, True)) / 2; av = ''
+        for t, dif in lg:
+            l = largeur(t, pt, True)
+            if t.strip(): out.append((d.texte(xx, y0 + n * hl, l + 2, hl, t, pt, True, coul, 'g', 'm', nom=f'{nom} : {t.strip()}', plie=False), dif, xx, l, t, y0 + n * hl, hl))
+            xx += l
     return out
 
 def dictee(d, item):
     """item : segs, syll (morceaux à lire), attention [(repère, explication)], memo, ecrit (s), phrase (réemploi), dire, qui"""
-    segs = item['segs']; mot = ''.join(t for t, _ in segs); phrase = len(mot) > 12; pt = 36 if phrase else 84; X, Y, W, HH = 316, 172, 690, 214
+    segs = item['segs']; LG = couper(segs); LT = [''.join(t for t, _ in l) for l in LG]; mot = ' '.join(LT); phrase = item.get('phr', len(mot) > 12); X, Y, W, HH = 316, 172, 690, 214; pt = 36 if phrase else 84
+    while max(largeur(t, pt, True) for t in LT) > W - 40: pt -= 2
     act = neuf_etapes(d)
     d.image(item['qui'], 60, 176, 220, 230, item['alt']); carte = d.carte(X, Y, W, HH, nom='Carte du mot')
     d.texte(X, Y, W, HH, '?', 84, True, 'E6D8C9', 'c', 'm', nom='Mot caché'); cache = d.s.shapes[-1]
@@ -32,17 +40,23 @@ def dictee(d, item):
         o = [d.forme(F.OVAL, 1040, 200, 176, 176, f, c, ep=5, nom=f'Signe : {t}'), d.image(im, 1084, 244, 88, 88, t, f'Grand picto : {t}')]
         if barre: o.append(d.ligne(1066, 226, 1190, 350, c, 9, nom='Barre d\'interdiction'))
         o.append(d.texte(1010, 384, 236, 30, t, 18, True, c, 'c', 'm', nom=f'Légende : {t}')); return o
-    noir = segments(d, segs, X, Y, W, HH, pt); dif = [d.texte(x, Y, l + 2, HH, t, pt, True, ORANGE, 'g', 'm', nom=f'Difficulté : {t.strip()}', plie=False) for _, k, x, l, t in noir if k]
+    noir = segments(d, segs, X, Y, W, HH, pt); dif = [d.texte(x, yy, l + 2, hh, t, pt, True, ORANGE, 'g', 'm', nom=f'Difficulté : {t.strip()}', plie=False) for _, k, x, l, t, yy, hh in noir if k]
     # lecture : un arc sous chaque syllabe (ou chaque groupe de mots)
-    tot = sum(largeur(t, pt, True) for t, _ in segs); x0 = X + (W - tot) / 2; arcs = []; cur = 0; yb = Y + HH / 2 + (pt * .62 + 14 if not phrase else 40)
+    arcs = []; cur = 0; li = 0; hl = HH if len(LT) == 1 else (HH - 16) / 2
     for s in item['syll']:
-        i = mot.index(s, cur); a = x0 + largeur(mot[:i], pt, True); b = a + largeur(s, pt, True); cur = i + len(s); n = 14
+        if s not in LT[li][cur:]: li += 1; cur = 0
+        lt = LT[li]; i = lt.index(s, cur); x0 = X + (W - largeur(lt, pt, True)) / 2; a = x0 + largeur(lt[:i], pt, True); b = a + largeur(s, pt, True); cur = i + len(s); n = 14
+        yb = (Y + HH / 2 + (pt * .62 + 14 if not phrase else 40)) if len(LT) == 1 else Y + 4 + hl * (li + .5) + 24
         arcs.append(d.trace([(a + (b - a) * k / n, yb + 14 * math.sin(math.pi * k / n)) for k in range(n + 1)], TEAL, 4, f'Lecture : {s}'))
     # le mot écrit sur le lignage du cahier, pour vérifier et corriger
-    u = 24 if phrase else 40; cah = Cahier(d, X, Y, W, HH, u, 5 * u - (4 if phrase else 26)); cp = composer(mot, 0, 0, u); dx = X + (W - fin_x(cp)) / 2; cp = composer(mot, dx, cah.ligne(), u); ep = 4 if phrase else 6; encre = poser(d, cp, BLEU, ep, nom='Mon cahier')
-    fl = [k for t, k in segs for c in t if c != ' ']; gr = []; n = -1
+    u = 24 if phrase else 40
+    while max(fin_x(composer(t, 0, 0, u)) for t in LT) > W - 30: u -= 1
+    cah = Cahier(d, X, Y, W, HH, u, round(HH / 2 + u) if len(LT) == 1 else round(HH / 2 - u * 1.2)); cp = []
+    for n, t in enumerate(LT): cp += composer(t, X + (W - fin_x(composer(t, 0, 0, u))) / 2, cah.ligne(n), u)
+    ep = 4 if phrase else 6; encre = poser(d, cp, BLEU, ep, nom='Mon cahier')
+    gr = []; n = -1
     for t, k in segs:
-        lt = [c for c in t if c != ' ']; a = n + 1; n += len(lt)
+        lt = [c for c in t if c not in ' \n']; a = n + 1; n += len(lt)
         if k: gr.append(poser(d, cp[a:n + 1], ORANGE, ep + 1, nom='Lettre à vérifier'))
     modele = [cah.im, cah.cadre] + encre
     # observation

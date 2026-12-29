@@ -125,25 +125,75 @@ def sept_etapes(d, actives, y=640):
         d.forme(F.OVAL, x + 3, y + 3, 20, 20, BLANC if on else TEAL if av else 'E4ECEC', None, str(i + 1), 11, True, TEAL if on else BLANC if av else GRIS, marge=(0, 0), nom='Numéro d\'étape'); x += w + 6
 
 GESTES = {
- 'l': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', 'Je descends tout droit.', 'Je m\'arrête sur la ligne.'], haut=2, mot='une grande barre'),
- 'i': dict(dit=['Je pose la pointe un interligne au-dessus de la ligne.', 'Je descends tout droit et je m\'arrête sur la ligne.', 'Je lève le stylo. Je pose le point au-dessus.'], haut=1, mot='une petite barre et un point'),
- 't': dict(dit=['Je pars entre le premier et le deuxième interligne.', 'Je descends, puis je tourne un peu vers la droite.', 'Je lève le stylo. Je trace la petite barre sur l\'interligne.'], haut=1.6, mot='une barre et un trait'),
+ 'l': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', 'Je descends tout droit.', "Je m'arrête sur la ligne."], haut=2, bas=0, mot='une grande barre'),
+ 'i': dict(dit=['Je pose la pointe un interligne au-dessus de la ligne.', "Je descends tout droit et je m'arrête sur la ligne.", 'Je lève le stylo. Je pose le point au-dessus.'], haut=1, bas=0, mot='une petite barre et un point'),
+ 't': dict(dit=['Je pars entre le premier et le deuxième interligne.', 'Je descends, puis je tourne un peu vers la droite.', "Je lève le stylo. Je trace la petite barre sur l'interligne."], haut=1.6, bas=0, mot='une barre et un trait'),
+ 'a': dict(dit=['Je pose la pointe en haut à droite du rond.', 'Je tourne vers la gauche et je ferme le rond.', 'Je lève le stylo. Je descends la petite barre collée au rond.'], haut=1, bas=0, mot='un rond et une petite barre'),
+ 'b': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends tout droit jusqu'à la ligne.", 'Je repars du milieu et je ferme le rond à droite de la barre.'], haut=2, bas=0, mot='une grande barre et un rond'),
+ 'c': dict(dit=['Je pose la pointe en haut à droite.', 'Je tourne vers la gauche, comme pour faire un rond.', "Je m'arrête avant de fermer, près de la ligne."], haut=1, bas=0, mot='un rond ouvert à droite'),
+ 'd': dict(dit=['Je pose la pointe en haut à droite du rond.', 'Je tourne vers la gauche et je ferme le rond.', 'Je pars deux interlignes au-dessus. Je descends la grande barre.'], haut=2, bas=0, mot='un rond et une grande barre'),
+ 'e': dict(dit=["Je pose la pointe au milieu de l'interligne, à gauche.", 'Je trace un trait couché, je monte et je tourne vers la gauche.', "Je m'arrête en bas à droite, sans fermer."], haut=1, bas=0, mot='un trait couché et une boucle'),
+ 'f': dict(dit=['Je pars en haut à droite, sous le deuxième interligne.', "Je tourne vers la gauche, puis je descends jusqu'à la ligne.", "Je lève le stylo. Je trace la petite barre sur l'interligne."], haut=2, bas=0, mot='une canne et un trait'),
+ 'g': dict(dit=['Je pose la pointe en haut à droite du rond.', 'Je tourne vers la gauche et je ferme le rond.', 'Je descends sous la ligne et je tourne vers la gauche.'], haut=1, bas=1, mot='un rond et une queue'),
+ 'h': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends tout droit jusqu'à la ligne.", 'Je repars du milieu, je fais un pont et je descends.'], haut=2, bas=0, mot='une grande barre et un pont'),
+ 'j': dict(dit=['Je pose la pointe un interligne au-dessus de la ligne.', 'Je descends sous la ligne et je tourne vers la gauche.', 'Je lève le stylo. Je pose le point au-dessus.'], haut=1, bas=1, mot='une queue et un point'),
+ 'k': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends tout droit jusqu'à la ligne.", 'Je trace un trait vers la barre, puis un trait vers la ligne.'], haut=2, bas=0, mot='une grande barre et deux traits'),
+ 'm': dict(dit=['Je pose la pointe un interligne au-dessus de la ligne.', "Je descends la petite barre jusqu'à la ligne.", 'Je fais un premier pont, puis un deuxième pont.'], haut=1, bas=0, mot='une petite barre et deux ponts'),
+ 'n': dict(dit=['Je pose la pointe un interligne au-dessus de la ligne.', "Je descends la petite barre jusqu'à la ligne.", 'Je repars du haut, je fais un pont et je descends.'], haut=1, bas=0, mot='une petite barre et un pont'),
+ 'o': dict(dit=['Je pose la pointe en haut, au milieu.', "Je tourne vers la gauche et je descends jusqu'à la ligne.", 'Je remonte et je ferme le rond.'], haut=1, bas=0, mot='un rond'),
+ 'p': dict(dit=['Je pose la pointe un interligne au-dessus de la ligne.', 'Je descends tout droit, un interligne sous la ligne.', 'Je remonte et je ferme le rond à droite de la barre.'], haut=1, bas=1, mot='une barre qui descend et un rond'),
+ 'q': dict(dit=['Je pose la pointe en haut à droite du rond.', 'Je tourne vers la gauche et je ferme le rond.', 'Je descends la barre, un interligne sous la ligne.'], haut=1, bas=1, mot='un rond et une barre qui descend'),
+ 'r': dict(dit=['Je pose la pointe un interligne au-dessus de la ligne.', "Je descends la petite barre jusqu'à la ligne.", 'Je repars du milieu et je fais un petit crochet vers la droite.'], haut=1, bas=0, mot='une petite barre et un crochet'),
+ 's': dict(dit=['Je pose la pointe en haut à droite.', 'Je tourne vers la gauche, puis vers la droite.', "Je m'arrête en bas à gauche, sur la ligne."], haut=1, bas=0, mot='un petit serpent'),
+ 'u': dict(dit=['Je pose la pointe un interligne au-dessus de la ligne.', 'Je descends, je tourne sur la ligne et je remonte.', 'Je lève le stylo. Je descends la petite barre de droite.'], haut=1, bas=0, mot='un creux et une petite barre'),
+ 'v': dict(dit=['Je pose la pointe un interligne au-dessus de la ligne.', "Je descends en biais jusqu'à la ligne.", 'Je remonte en biais vers la droite.'], haut=1, bas=0, mot='deux traits en biais'),
+ 'w': dict(dit=['Je pose la pointe un interligne au-dessus de la ligne.', 'Je descends et je remonte en biais.', 'Je recommence : je descends et je remonte.'], haut=1, bas=0, mot='deux v qui se suivent'),
+ 'x': dict(dit=['Je pose la pointe un interligne au-dessus de la ligne.', 'Je descends en biais vers la droite.', 'Je repars en haut à droite et je croise le premier trait.'], haut=1, bas=0, mot='deux traits qui se croisent'),
+ 'y': dict(dit=['Je pose la pointe un interligne au-dessus de la ligne.', "Je descends en biais jusqu'à la ligne.", 'Je repars en haut à droite et je descends sous la ligne.'], haut=1, bas=1, mot='deux traits et une queue'),
+ 'z': dict(dit=['Je pose la pointe un interligne au-dessus de la ligne.', 'Je trace un trait couché, puis un trait en biais vers la gauche.', 'Je finis par un trait couché sur la ligne.'], haut=1, bas=0, mot='trois traits sans lever le stylo'),
+ 'A': dict(dit=['Je pose la pointe au sommet, deux interlignes au-dessus.', 'Je descends en biais vers la gauche.', 'Je descends vers la droite, puis je trace la barre du milieu.'], haut=2, bas=0, mot='un toit et une barre'),
+ 'B': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends tout droit jusqu'à la ligne.", 'Je repars du haut : un petit ventre, puis un deuxième.'], haut=2, bas=0, mot='une barre et deux ventres'),
+ 'C': dict(dit=['Je pose la pointe en haut à droite.', 'Je tourne vers la gauche, comme pour faire un grand rond.', "Je m'arrête en bas à droite, sans fermer."], haut=2, bas=0, mot='un grand rond ouvert'),
+ 'D': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends tout droit jusqu'à la ligne.", 'Je repars du haut et je fais un grand ventre.'], haut=2, bas=0, mot='une barre et un grand ventre'),
+ 'E': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends tout droit jusqu'à la ligne.", 'Je trace trois traits : en haut, au milieu, en bas.'], haut=2, bas=0, mot='une barre et trois traits'),
+ 'F': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends tout droit jusqu'à la ligne.", 'Je trace deux traits : en haut et au milieu.'], haut=2, bas=0, mot='une barre et deux traits'),
+ 'G': dict(dit=['Je pose la pointe en haut à droite.', 'Je tourne vers la gauche et je remonte un peu à droite.', "Je lève le stylo. Je trace le petit trait vers l'intérieur."], haut=2, bas=0, mot='un grand rond ouvert et un trait'),
+ 'H': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends la première barre jusqu'à la ligne.", 'Je descends la deuxième barre, puis je trace le trait du milieu.'], haut=2, bas=0, mot='deux barres et un trait'),
+ 'J': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', 'Je descends tout droit.', "Je tourne vers la gauche et je m'arrête sur la ligne."], haut=2, bas=0, mot='une canne vers la gauche'),
+ 'K': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends tout droit jusqu'à la ligne.", 'Je trace un trait vers la barre, puis un trait vers la ligne.'], haut=2, bas=0, mot='une barre et deux traits'),
+ 'L': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends tout droit jusqu'à la ligne.", 'Je tourne et je trace un trait couché vers la droite.'], haut=2, bas=0, mot='une barre et un trait couché'),
+ 'M': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends la première barre jusqu'à la ligne.", 'Je repars du haut : je descends, je remonte, je descends.'], haut=2, bas=0, mot='deux barres et un creux'),
+ 'N': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends la première barre jusqu'à la ligne.", 'Je repars du haut : je descends en biais, puis je remonte.'], haut=2, bas=0, mot='deux barres et un trait en biais'),
+ 'O': dict(dit=['Je pose la pointe en haut, au milieu.', "Je tourne vers la gauche et je descends jusqu'à la ligne.", 'Je remonte et je ferme le grand rond.'], haut=2, bas=0, mot='un grand rond'),
+ 'P': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends tout droit jusqu'à la ligne.", "Je repars du haut et je fais un ventre jusqu'au milieu."], haut=2, bas=0, mot='une barre et un ventre'),
+ 'Q': dict(dit=['Je pose la pointe en haut, au milieu.', 'Je tourne vers la gauche et je ferme le grand rond.', 'Je lève le stylo. Je trace le petit trait en bas à droite.'], haut=2, bas=0, mot='un grand rond et un petit trait'),
+ 'R': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends tout droit jusqu'à la ligne.", "Je fais un ventre jusqu'au milieu, puis une jambe en biais."], haut=2, bas=0, mot='une barre, un ventre, une jambe'),
+ 'S': dict(dit=['Je pose la pointe en haut à droite.', 'Je tourne vers la gauche, puis vers la droite.', "Je m'arrête en bas à gauche, sur la ligne."], haut=2, bas=0, mot='un grand serpent'),
+ 'T': dict(dit=['Je pose la pointe en haut à gauche, sur le deuxième interligne.', 'Je trace le trait couché vers la droite.', 'Je repars du milieu et je descends tout droit.'], haut=2, bas=0, mot='un trait couché et une barre'),
+ 'U': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', 'Je descends et je tourne sur la ligne.', "Je remonte tout droit jusqu'au deuxième interligne."], haut=2, bas=0, mot='un grand creux'),
+ 'V': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', "Je descends en biais jusqu'à la ligne.", 'Je remonte en biais vers la droite.'], haut=2, bas=0, mot='deux grands traits en biais'),
+ 'W': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', 'Je descends et je remonte en biais.', 'Je recommence : je descends et je remonte.'], haut=2, bas=0, mot='deux grands V qui se suivent'),
+ 'X': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', 'Je descends en biais vers la droite.', 'Je repars en haut à droite et je croise le premier trait.'], haut=2, bas=0, mot='deux grands traits qui se croisent'),
+ 'Z': dict(dit=['Je pose la pointe deux interlignes au-dessus de la ligne.', 'Je trace un trait couché, puis un trait en biais vers la gauche.', 'Je finis par un trait couché sur la ligne.'], haut=2, bas=0, mot='trois traits sans lever le stylo'),
 }
 
 def lettre(d, l, tete=None):
     """Étapes 1 à 3 pour une lettre : observer le modèle, regarder la main, dire le geste."""
     G = GESTES[l]; u = 72; c = Cahier(d, 48, 168, 790, 456, u, 316, 56); b = c.ligne(); x = c.m + 58
     comp = composer(l, x, b, u); mod = poser(d, comp, 'B9AFA6', 10, nom='Lettre modèle')
-    xm = x - 26; hh = G['haut'] * u; acc = d.forme(F.LEFT_BRACE, xm - 14, b - hh, 18, hh, None, ORANGE, ep=2.25, nom='Hauteur')
-    et = d.etiquette(x + comp[0][2] + 34, b - hh / 2 - 15, {2: '2 interlignes', 1: '1 interligne', 1.6: '1 interligne et demi'}[G['haut']], ORANGE, nom='Nom de la hauteur')
+    xm = x - 26; hh = G['haut'] * u; bb = G['bas'] * u; acc = d.forme(F.LEFT_BRACE, xm - 14, b - hh, 18, hh + bb, None, ORANGE, ep=2.25, nom='Hauteur')
+    et = d.etiquette(x + comp[0][2] + 34, b - hh / 2 - 15, '1 en haut, 1 en bas' if bb else {2: '2 interlignes', 1: '1 interligne', 1.6: '1 interligne et demi'}[G['haut']], ORANGE, nom='Nom de la hauteur')
     dep = comp[0][3][0][1][0]; pd = d.forme(F.OVAL, dep[0] - 11, dep[1] - 11, 22, 22, VERT, BLANC, '1', 12, True, BLANC, marge=(0, 0), nom='Départ 1')
-    q = comp[0][3][1:]; pd2 = []
-    for i, t in enumerate(q):
-        z = t[1] if t[0] == 'p' else t[1][0]; pd2.append(d.forme(F.OVAL, z[0] - (11 if t[0] == 'l' else 11) - (16 if t[0] == 'l' else 24), z[1] - 11, 22, 22, VERT, BLANC, str(i + 2), 12, True, BLANC, marge=(0, 0), nom=f'Départ {i + 2}'))
+    pd2 = []; pris = [dep]
+    for i, t in enumerate(comp[0][3][1:]):
+        z = t[1] if t[0] == 'p' else t[1][0]; mx, my = next((p for p in [(z[0] + a_, z[1] + b_) for a_, b_ in ((-16 if t[0] == 'l' else -24, 0), (0, -26), (22, -14), (26, 8), (-24, 18), (0, 28), (30, 30))] if all(math.dist(p, o) > 25 for o in pris)), z); pris.append((mx, my))
+        pd2.append(d.forme(F.OVAL, mx - 11, my - 11, 22, 22, VERT, BLANC, str(i + 2), 12, True, BLANC, marge=(0, 0), nom=f'Départ {i + 2}'))
     x2, x3 = c.m + 4 * u + 60, c.m + 8 * u + 20
     g1 = Geste(d, composer(l, x3, b, u), 10, vitesse=62, taille=330); g2 = Geste(d, composer(l, x2, b, u), 10, vitesse=62, taille=330)
     R = 862; cartes = []
-    d.etiquette(R, 170, f'La lettre « {l} » : {G["mot"]}', TEAL, pt=14)
+    nl = f'La lettre « {l} » : {G["mot"]}'; pl = 14
+    while largeur(nl, pl, True) + 28 > 370: pl -= .5
+    d.etiquette(R, 170, nl, TEAL, pt=pl)
     for i, t in enumerate(G['dit']): cartes.append([d.carte(R, 212 + i * 128, 370, 112, nom=f'Carte {i + 1}'), d.pastille(R + 14, 212 + i * 128 + 39, i + 1), d.texte(R + 62, 212 + i * 128 + 8, 296, 96, t, 19, an='m', nom=f'Geste {i + 1}')])
     bt = d.forme(F.ROUNDED_RECTANGLE, 700, 178, 128, 34, TEAL, None, 'Revoir', 14, True, BLANC, 'd', ray=.5, nom='Bouton : revoir le geste', marge=(18, 0)); ic = d.image('p-revoir', 714, 186, 18, 18, 'Revoir', 'Icône revoir')
     g1.poser_main(); g2.poser_main(); sept_etapes(d, [1, 2, 3])
@@ -156,8 +206,8 @@ def lettre(d, l, tete=None):
     n = len(g2.traits); dires = G['dit']
     d.clic('La pointe se pose au point de départ.', dires[0]); d.entre(cartes[0], 'fondu'); d.entre(g2.main, 'fondu', 200, 300)
     if n == 1:
-        d.clic('La main descend.', dires[1]); d.entre(cartes[1], 'fondu'); g2.jouer(500, sortie=False, entree=False, garde=g2.base)
-        d.clic('La pointe est arrêtée sur la ligne.', dires[2]); d.entre(cartes[2], 'fondu'); d.sort(g2.main, 'fondu', 900)
+        d.clic('La main trace la lettre.', dires[1]); d.entre(cartes[1], 'fondu'); g2.jouer(500, sortie=False, entree=False, garde=g2.base)
+        d.clic('La main s\'arrête à la fin du geste.', dires[2]); d.entre(cartes[2], 'fondu'); d.sort(g2.main, 'fondu', 900)
     else:
         d.clic('La main trace le premier trait.', dires[1]); d.entre(cartes[1], 'fondu'); g2.jouer(500, 0, 1, sortie=False, entree=False, garde=g2.base)
         d.clic('Le stylo se lève, puis la main trace la fin de la lettre.', dires[2]); d.entre(cartes[2], 'fondu'); g2.jouer(500, 1, None, entree=False, garde=g2.pos)
