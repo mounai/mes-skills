@@ -34,10 +34,10 @@ function cahier(S) {
   const m = larg([1, 1]); k.push(table(m, [[lab(L.sig, m[0]), lab(L.visa, m[1])], [cell('', m[0]), cell('', m[1])]], { rtl: r, h: [300, r ? 750 : 900] }));
   return k;
 }
-async function ecrire(f, kids, pied, titre) {
+async function ecrire(f, kids, pied, titre, marges = {}) {
   const doc = new D.Document({ creator: 'Programme de soutien', title: titre, styles: { default: { document: { run: { font: FONT, size: 21 } } } },
     numbering: { config: [{ reference: 'b', levels: [{ level: 0, format: D.LevelFormat.BULLET, text: '•', alignment: AlignmentType.LEFT, style: { paragraph: { indent: { left: 340, hanging: 220 } } } }] }] },
-    sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 680, bottom: 680, left: 850, right: 850, footer: 340 } } },
+    sections: [{ properties: { page: { size: { width: 11906, height: 16838 }, margin: { top: 680, bottom: 680, left: 850, right: 850, footer: 340, ...marges } } },
       footers: { default: new Footer({ children: [new Paragraph({ alignment: AlignmentType.CENTER, bidirectional: isAr(pied) || undefined, children: [run(pied + ' · ', { size: 16 }), new TextRun({ children: [PageNumber.CURRENT, '/', PageNumber.TOTAL_PAGES], font: FONT, size: 16, sizeComplexScript: 16 })] })] }) }, children: kids }] });
   const z = await JSZip.loadAsync(await D.Packer.toBuffer(doc)), q = new JSZip();
   for (const n of Object.keys(z.files)) if (!z.files[n].dir) q.file(n, await z.files[n].async('uint8array'), { createFolders: false });
