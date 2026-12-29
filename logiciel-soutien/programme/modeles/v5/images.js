@@ -1,0 +1,10 @@
+/* Prépare toutes les images : personnages et scènes (dessins.js), pictogrammes (Lucide), tracés des lettres. Usage : node images.js dossier */
+const fs = require('fs'), path = require('path'), sharp = require('sharp'), D = require('./dessins'), { tracer, FR } = require('../../contenus/lettres');
+const LUC = path.join(path.dirname(require.resolve('lucide-static/package.json')), 'icons'), dir = process.argv[2] || '/tmp/gen/img5'; fs.mkdirSync(dir, { recursive: true });
+const P = { megaphone: ['megaphone', '#FFFFFF'], cloche: ['bell-ring', '#C2571A'], oeil: ['eye'], stylo: ['pencil'], main: ['hand'], oreille: ['ear'], livre: ['book-open'], bulle: ['message-circle'], duo: ['users'], seul: ['user'], groupe: ['users-round'], cible: ['target'], coche: ['check', '#1F7A3D'], cocheb: ['check', '#FFFFFF'], croixb: ['x', '#FFFFFF'], croix: ['x', '#B3261E'], loupe: ['search'], cerveau: ['brain'], chrono: ['timer'], revoir: ['rotate-ccw', '#FFFFFF'], ampoule: ['lightbulb'], attention: ['triangle-alert', '#C2571A'], cahier: ['notebook-pen'], etoile: ['star', '#D4A21E'], sac: ['backpack'], regle: ['ruler'], ciseaux: ['scissors'], porte: ['door-open'] };
+(async () => {
+  for (const [k, [f, c = '#713D1C']] of Object.entries(P)) for (const nb of [0, 1]) await sharp(Buffer.from(fs.readFileSync(`${LUC}/${f}.svg`, 'utf8').replace(/currentColor/g, nb ? (c === '#FFFFFF' ? c : '#111111') : c).replace(/width="24"/, 'width="192"').replace(/height="24"/, 'height="192"'))).png({ compressionLevel: 9 }).toFile(`${dir}/p-${k}${nb ? '-nb' : ''}.png`);
+  for (const n of D.noms) for (const nb of [false, true]) fs.writeFileSync(`${dir}/${n}${nb ? '-nb' : ''}.png`, await sharp(await D.dessin(n, n === 'classe' ? 1400 : 640, nb)).png({ palette: true, quality: 92 }).toBuffer());
+  await sharp(path.join(__dirname, 'images/main.png')).resize({ width: 620 }).png({ palette: true, quality: 95 }).toFile(`${dir}/main.png`);
+  const T = {}; for (const l of Object.keys(FR)) T[l] = tracer(l); fs.writeFileSync(`${dir}/lettres.json`, JSON.stringify(T)); console.log('images', fs.readdirSync(dir).length);
+})();
