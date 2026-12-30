@@ -57,6 +57,7 @@ if AR:
 GRIS_NB = {'C6D6EF': 'D9D9D9', 'F4CFB8': 'BDBDBD', ORANGE: '8A8A8A', TEAL: 'C9C9C9', ORF: 'D9D9D9', OR: 'EDEDED', ORANGEC: 'EDEDED', TEALC: 'EDEDED', VERTC: 'EDEDED', BLEUC: 'EDEDED', ROSE: 'EDEDED', ROUGEC: 'FFFFFF'}
 class ToileWord(Toile):
     """k = millimètres par unité."""
+    mini = 8
     def __init__(s, L, x, y, k): super().__init__(x, y, k); s.L = L; s.f = k / .264583
     def rect(s, x, y, w, h, fill=BLANC, trait=ENCRE, ep=1.5, ray=None, nom='Case', tirets=False, transp=None):
         if ray: s.L.boite(s.x + x * s.k, s.y + y * s.k, w * s.k, h * s.k, r=ray * s.k, fill=GRIS_NB.get(fill, fill if fill in (None, BLANC) else 'EDEDED'), trait='1A1A1A' if trait else None, ep=max(.75, ep * .6), tirets=tirets, nom=nom)
@@ -70,7 +71,7 @@ class ToileWord(Toile):
         s.L.fleche(s.x + x1 * s.k, s.y + y1 * s.k, s.x + max(x2, x1 + .02) * s.k, s.y + (y2 if y2 != y1 else y1 + .02) * s.k, ep=max(.75, ep * .6))
     def tri(s, pts, fill, trait=ENCRE, ep=2, nom='Figure'): a, b, c = pts; s.trait(*a, *b, ep=ep); s.trait(*b, *c, ep=ep); s.trait(*c, *a, ep=ep)
     def texte(s, x, y, w, h, t, pt, gras=True, coul=ENCRE, al='c', nom=None):
-        s.L.forme('rect', s.x + x * s.k - (1 if al == 'c' else 0), s.y + y * s.k - .6, w * s.k + (2 if al == 'c' else 0), h * s.k + 1.2, None, None, t, max(8, round(pt * s.f * 2) / 2), gras, al=al, marge=(0, 0), nom=nom or 'Texte')
+        s.L.forme('rect', s.x + x * s.k - (1 if al == 'c' else 0), s.y + y * s.k - .6, w * s.k + (2 if al == 'c' else 0), h * s.k + 1.2, None, None, t, max(s.mini, round(pt * s.f * 2) / 2), gras, al=al, marge=(0, 0), nom=nom or 'Texte')
     def image(s, n, x, y, w, h, alt=''): s.L.image(om(n), s.x + x * s.k, s.y + y * s.k, w * s.k, h * s.k, alt or n)
 if AR:
     for _n in ('rect', 'rond', 'trait', 'texte', 'image'): setattr(ToileWord, _n, _gardew(getattr(ToileWord, _n)))

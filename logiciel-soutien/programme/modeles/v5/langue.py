@@ -35,7 +35,8 @@ def accord(t):
         n = m[1].replace('\u00a0', '').replace(' ', '')
         if ',' in n: return m[0]
         n = int(n); w = m[3]; r = n % 100
-        return m[1] + m[2] + (PLUR.get(w, w) if 3 <= r <= 10 else NOMS.get(w, w) if r > 10 else (NOMS.get(w, PLUR.get(w) and w or w)).removesuffix('ا') if (n == 1 or n > 10) and (w in NOMS or w in PLUR) else w)
+        p = PLUR.get(w, w); g = NOMS.get(p, w)
+        return m[1] + m[2] + (p if 3 <= r <= 10 else g if r > 10 else g.removesuffix('ا') if g != w and (n == 1 or n > 10) or w in PLUR and n > 10 else w)
     return re.sub(rf'(?<![\d,/])({NB})([ \u00a0])([\u0621-\u064a]+)(?![\u0621-\u064a])', f, t)
 LET = dict(zip('abcdefgh', 'أبجدهوزح'))
 def decoupe(k):

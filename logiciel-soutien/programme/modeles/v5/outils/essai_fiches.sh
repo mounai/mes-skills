@@ -1,0 +1,2 @@
+# images des fiches de deux pages : bash outils/essai_fiches.sh ma|fr n dossier
+cd "$(dirname $0)/.."; o=$3; mkdir -p $o; python3 $1_fiches.py $2 $o && cd $o && rm -f *.pdf && HOME=/tmp/hx$2 python3 -I $(cat /tmp/sofpath)/soffice.py --headless --convert-to pdf *"Fiches de l'élève.docx" *Corrigé.docx >/dev/null 2>&1; pdfinfo *élève.pdf | grep Pages; pdftoppm -r 110 -png *élève.pdf e; pdftoppm -r 110 -png *Corrigé.pdf c

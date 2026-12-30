@@ -169,7 +169,9 @@ def f7(L, n, g, noms):
         x += w
     L.boite(12, 222, 186, 54, [[('Objectif : ', {'gras': True}), (OBJ[n], {})], [('Fiche 2 : ', {'gras': True}), ('0, 1 ou 2 sur 4 : fiche 5 avec l\'enseignant. 3 ou 4 sur 4 : objectif atteint.', {})], [('Difficulté à surveiller : ', {'gras': True}), (z['dif'] + '.', {})], 'Élèves à revoir : ………………………………………………………………………………………', '………………………………………………………………………………………………………………'], r=4, pt=10.5, an='m', marge=(4, 2), interl=1.25)
 def fiches(n, out, noms={}):
-    code = f'MA {n:02d}'; N = [lambda L, c: f1(L, n, c)] + [lambda L, c, k=k: f2(L, n, k, c) for k in 'ABC'] + [lambda L, c, f=f: f(L, n, c) for f in (f3, f4, f5)]
-    L = Livret(f'{code} - Fiches de l\'élève', code); [f(L, False) for f in N]; f6(L, n); [f7(L, n, g, noms.get(str(g))) for g in (1, 2)]; L.sauver(f'{out}/{code} - Fiches de l\'élève.docx')
-    L = Livret(f'{code} - Corrigé', code); [f(L, True) for f in N]; L.sauver(f'{out}/{code} - Corrigé.docx')
-if __name__ == '__main__': os.makedirs(sys.argv[2], exist_ok=True); fiches(int(sys.argv[1]), sys.argv[2], json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {})
+    """Feuille de l'élève (deux pages), corrigé (deux pages), matériel et grilles pour l'enseignant (trois pages)."""
+    import ma_compact; code = f'MA {n:02d}'
+    L = Livret(f'{code} - Fiches de l\'élève', code); ma_compact.deux(L, n, False); L.sauver(f'{out}/{code} - Fiches de l\'élève.docx')
+    L = Livret(f'{code} - Corrigé', code); ma_compact.deux(L, n, True); L.sauver(f'{out}/{code} - Corrigé.docx')
+    L = Livret(f'{code} - Matériel et grilles', code); f6(L, n); [f7(L, n, g, noms.get(str(g))) for g in (1, 2)]; L.sauver(f'{out}/{code} - Matériel et grilles.docx')
+if __name__ == '__main__': sys.modules.setdefault('ma_fiches', sys.modules['__main__']); os.makedirs(sys.argv[2], exist_ok=True); fiches(int(sys.argv[1]), sys.argv[2], json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {})
