@@ -1,0 +1,38 @@
+"""Module 3 : additionner et soustraire des fractions de dénominateurs différents."""
+U, D, C, V, B, R, T = '1F4FA3', 'C2571A', '6B3FA0', '1F7A3D', '713D1C', 'B3261E', '0E7C7B'
+b_ = lambda *l: ('bandes', *[(k, d, '') for k, d in l])
+M = dict(
+ objectif='Additionner et soustraire deux fractions de dénominateurs différents, avec trois résultats justes sur quatre.',
+ z=dict(t='Additionner et soustraire des fractions différentes', ar='جمع وطرح كسرين مختلفي المقام', dom='Nombres et calcul : fractions', obj='additionner et soustraire deux fractions qui n\'ont pas le même dénominateur', pre=['2/3 = …/6', '4/6'], dif='hauts et bas additionnés', mat='bandes de fractions de la fiche 6',
+  cm=dict(regle='Je cherche un nombre qui est dans les deux tables.', ex=['2 et 3', 'table de 3 : 3, 6…', '6 est aussi dans la table de 2'], items=[['2 et 5 : …', 10], ['3 et 4 : …', 12], ['2 et 4 : …', 4], ['3 et 5 : …', 15], ['4 et 6 : …', 12], ['2 et 8 : …', 8]]),
+  sit=dict(txt='Nora mange 1/2 d\'une galette. Samir mange 1/3 de la même galette. Quelle partie de la galette mangent-ils ensemble ?', ar='أكلت نورة 1/2 من رغيف، وأكل سمير 1/3 من الرغيف نفسه. ما الجزء الذي أكلاه معا؟', est='Plus de la moitié, mais moins de 1.', op='1/2 + 1/3', rep='Ils mangent 5/6 de la galette.'),
+  modele=dict(q='1/2 + 1/3', vis=dict(type='fdeno', a=1, b=2, c=1, d=3, D=6, op='+'), pas=[['1/2 = 3/6', 'Je coupe le demi en 3.'], ['1/3 = 2/6', 'Je coupe le tiers en 2.'], ['3 + 2 = 5', 'Les parts sont pareilles : j\'ajoute les hauts.']], rep='1/2 + 1/3 = 5/6'),
+  err=dict(q='3/4 − 1/2', faux='2/2', pourquoi='L\'élève a soustrait les hauts et les bas. Il faut d\'abord des parts égales : 1/2 = 2/4.', juste='3/4 − 2/4 = 1/4'),
+  guide=[['1/2 + 1/4', '3/4'], ['2/3 + 1/6', '5/6'], ['3/4 − 1/3', '5/12']],
+  A=[['1/2 + 1/6', '4/6 = 2/3'], ['1/4 + 3/8', '5/8'], ['1/2 − 1/4', '1/4'], ['2/3 − 1/6', '3/6 = 1/2']],
+  B=[['1/2 + 1/5', '7/10'], ['2/3 + 1/4', '11/12'], ['5/6 − 1/2', '2/6 = 1/3'], ['3/4 + 1/2', '5/4']],
+  C=[['2/5 + 3/4', '23/20'], ['5/6 − 3/8', '11/24'], ['1/2 + 1/3 + 1/6', '1']],
+  pb=dict(A=['Amine boit 1/2 litre d\'eau le matin et 1/4 de litre le soir. Quelle quantité boit-il en tout ?', '1/2 + 1/4 = 3/4. Il boit 3/4 de litre.'],
+   B=['Un réservoir est plein aux 3/4. On utilise 2/5 du réservoir. Quelle partie du réservoir reste-t-il ?', '3/4 − 2/5 = 15/20 − 8/20 = 7/20. Il reste 7/20 du réservoir.'],
+   C=['Lila fait 1/3 de son travail lundi et 1/4 mardi. Quelle partie du travail lui reste-t-il ?', '1/3 + 1/4 = 7/12 et 12/12 − 7/12 = 5/12. Il lui reste 5/12 du travail.']),
+  reinv=['Un agriculteur plante 1/2 de son champ en blé et 2/5 en légumes. Quelle partie du champ est plantée ? Quelle partie reste libre ?', '1/2 + 2/5 = 9/10. Il reste 1/10 du champ.', 'Je mets tout en dixièmes.'],
+  billet=[['1/3 + 1/6', '3/6 = 1/2'], ['1/2 − 1/3', '1/6']],
+  remed=['Je pose les bandes, je les coupe en parts égales, puis je calcule.', [['1/4 + 1/8', '3/8'], ['1/2 + 1/8', '5/8'], ['1/2 − 1/8', '3/8']]]),
+ p=dict(couv=['flatbread', '=samir', 'pie'], sit=['flatbread', '=samir'], vie=['sheaf of rice', 'carrot', '=amine'], mots=['taille', 'même', 'hauts'], mat='fractions',
+  G=[[('1/2 = 2/4', 'Je coupe le demi en 2.'), ('2 + 1 = 3', 'Le bas reste 4.')], [('2/3 = 4/6', 'Je coupe chaque tiers en 2.'), ('4 + 1 = 5', 'Le bas reste 6.')], [('3/4 = 9/12 et 1/3 = 4/12', '12 est dans la table de 4 et de 3.'), ('9 − 4 = 5', 'Le bas reste 12.')]],
+  X=dict(A=['1/2 = 3/6, puis 3 + 1 = 4.', '1/4 = 2/8, puis 2 + 3 = 5.', '1/2 = 2/4, puis 2 − 1 = 1.', '2/3 = 4/6, puis 4 − 1 = 3.'], B=['5/10 + 2/10 = 7/10.', '8/12 + 3/12 = 11/12.', '5/6 − 3/6 = 2/6.', '3/4 + 2/4 = 5/4, plus que 1.'], C=['8/20 + 15/20 = 23/20.', '20/24 − 9/24 = 11/24.', '3/6 + 2/6 + 1/6 = 6/6.'], billet=['2/6 + 1/6 = 3/6.', '3/6 − 2/6 = 1/6.'])),
+ pbx={'A': ('1/2 = 2/4. 2/4 + 1/4 = 3/4', 'Il boit 3/4 de litre.', 'Il boit …… de litre.')},
+ manip=('Des parts de même taille', [('1 demi et 1 tiers : combien en tout ?', 'Les parts n\'ont pas la même taille : on ne peut pas les compter ensemble.'), ('Et si on répond 2/5 ?', '2/5 est plus petit que 1/2 : impossible !'), ('Comment avoir des parts égales ?', 'Je coupe tout en 6 : 1/2 = 3/6 et 1/3 = 2/6.'), ('Combien de sixièmes en tout ?', '3 + 2 = 5 sixièmes : 5/6.'), ('3/4 − 1/2 : que faire d\'abord ?', 'La même chose : 1/2 = 2/4.'), ('Combien reste-t-il ?', '3 quarts moins 2 quarts : 1 quart.')]),
+ ec=([('1/2 + 1/4 = 3/4', 1, '1/2 = 2/4, et 2 + 1 = 3.'), ('1/2 + 1/3 = 2/5', 0, '2/5 est plus petit que 1/2.'), ('5/6 − 1/3 = 3/6', 1, '1/3 = 2/6, et 5 − 2 = 3.'), ('1/3 + 1/4 = 2/12', 0, '4/12 + 3/12 = 7/12.')], 'Des parts de même taille d\'abord. Ensuite, je calcule seulement en haut.'),
+ sch=dict(vie=([('blé : 5/10', 5, 'FDE9B8'), ('légumes : 4/10', 4, 'C4E6E5'), ('?', 1, 'FFFFFF', '1/10')], ('champ entier : 10/10',))),
+ regle=dict(
+  rappel=[('Même bas : j\'additionne les nombres du', 'haut'), ('1/2 =', '3/6'), ('Un nombre dans les tables de 3 et de 4 :', '12')],
+  vocab=dict(titre='Avant de calculer', lignes=[('même taille', 'On ajoute des sixièmes avec des sixièmes.', '3/6 + 2/6', U), ('dénominateur commun', 'Un nombre qui est dans les deux tables.', '2 et 3 : 6', R), ('somme', 'Le résultat de l\'addition.', '1/2 + 1/3 = 5/6', V), ('différence', 'Le résultat de la soustraction.', '3/4 − 1/2 = 1/4', D)]),
+  regle=['On ajoute des parts de même [taille].', 'Je mets d\'abord le [même] {bas}.', 'Ensuite, je calcule avec les [hauts]. Le bas ne {change} pas.'],
+  formule=[('1/2', 0), ('+', 0), ('1/3', 0), ('=', 0), ('3/6', 1), ('+', 0), ('2/6', 1), ('=', 0), ('5/6', 1)], meth=['1. Je cherche le même bas.', '2. Je change les fractions.', '3. Je calcule en haut.'], pbm='J\'enlève : 3/4 − 2/5. Je mets tout en vingtièmes.',
+  questions=[('Pourquoi mettre le même bas ?', 'Pour compter des parts de même taille.'), ('Comment trouver le même bas ?', 'Un nombre dans les deux tables.'), ('Pourquoi le bas ne change-t-il pas ensuite ?', 'La taille des parts ne change plus.'), ('1/2 + 1/3 = 2/5 : pourquoi est-ce faux ?', '2/5 est plus petit que 1/2.'), ('Que faire à la fin ?', 'Simplifier, si c\'est possible.'), ('Et pour soustraire ?', 'La même méthode : même bas, puis je soustrais les hauts.')],
+  remed=dict(consigne='Je dis les parts avec leur nom.', tete=['fraction', 'je coupe', 'en sixièmes'], coul=[B, U, V], lignes=[['1/2', 'en 3', '3 sixièmes'], ['1/3', 'en 2', '2 sixièmes'], ['en tout', '3 + 2', '5 sixièmes']], fin='3 sixièmes + 2 sixièmes = 5 sixièmes', dire=['Un demi, combien de sixièmes ?', 'Un tiers, combien de sixièmes ?', 'Combien en tout ?', 'Comme 3 pommes et 2 pommes.'])),
+ corr=lambda K: dict(g1=K.denom(1, 2, '+', 1, 4, 4), g2=K.denom(2, 3, '+', 1, 6, 6), g3=K.denom(3, 4, '−', 1, 3, 12), b1=K.denom(1, 2, '+', 1, 5, 10), b2=K.denom(2, 3, '+', 1, 4, 12), b3=K.denom(5, 6, '−', 1, 2, 6), b4=K.denom(3, 4, '+', 1, 2, 4),
+  p1=K.denom(3, 4, '−', 2, 5, 20, 'Il reste 7/20 du réservoir'), v1=K.denom(1, 2, '+', 2, 5, 10, '9/10 planté : il reste 1/10'), s1=K.denom(1, 3, '+', 1, 6, 6), s2=K.denom(1, 2, '−', 1, 3, 6), e=K.denom(3, 4, '−', 1, 2, 4)),
+ appuis=dict(A=[b_((1, 2), (1, 6)), b_((1, 4), (3, 8)), b_((1, 2), (1, 4)), b_((2, 3), (1, 6))], R=[b_((1, 4), (1, 8)), b_((1, 2), (1, 8)), b_((1, 2), (1, 8))]),
+)

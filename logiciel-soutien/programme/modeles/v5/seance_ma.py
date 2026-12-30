@@ -1,12 +1,13 @@
 """PowerPoint des séances de mathématiques. Usage : python3 seance_ma.py numéro dossier [e]"""
 import sys, json, langue, subprocess, glob
 from commun_ppt import *; from ma_plus import P, MA01, DESSINS, PBX; from ma_anim import MANIP, EC, SCH
-from regles import *; from ma_regles import REGLES
+from mods import MODS; from regles import *; from ma_regles import REGLES
 _r = subprocess.run(['node', '-e', "console.log(JSON.stringify(require('../../contenus/ma-seances')))"], capture_output=True, text=True, cwd=ICI)
 PRENOMS = {'Adam': 'Samir', 'Rayan': 'Samir', 'Malak': 'Salma', 'Yahya': 'Amine', 'Fatima': 'Salma', 'Sara': 'Lila', 'Ali': 'Samir', 'Ilyas': 'Samir', 'سارة': 'ليلى', 'علي': 'سمير', 'إلياس': 'سمير'}  # personnages dessinés, jamais un prénom de la classe
 Z = {z['n']: z for z in json.loads(re.sub('|'.join(rf'\b{k}\b' for k in PRENOMS), lambda m: PRENOMS[m[0]], _r.stdout))}; Z[1] = json.loads(re.sub('|'.join(rf'\b{k}\b' for k in PRENOMS), lambda m: PRENOMS[m[0]], json.dumps(MA01, ensure_ascii=False)))
+Z.update({n: {'n': n, **m['z']} for n, m in MODS.items()}); code_ = lambda n: f'MA {n:02d}' if n < 20 else f'MOD {n - 20:02d}'          # modules hors calendrier : 21 à 30
 for n_, r_ in REGLES.items(): Z[n_]['retenir'] = [nue(p) for p in r_['regle']]; P[n_]['mots'] = [re.search(r'[\[{]([^\]}]*)', p)[1] for p in r_['regle']]  # une seule formulation partout
-OBJ = {n: json.loads(subprocess.run(['node', '-e', f"console.log(JSON.stringify(require('../../contenus/objectifs')({{disc:'ma',numero:{n}}},{{}})))"], capture_output=True, text=True, cwd=ICI).stdout) for n in range(1, 20)}
+OBJ = {n: json.loads(subprocess.run(['node', '-e', f"console.log(JSON.stringify(require('../../contenus/objectifs')({{disc:'ma',numero:{n}}},{{}})))"], capture_output=True, text=True, cwd=ICI).stdout) for n in range(1, 20)}; OBJ.update({n: m['objectif'] for n, m in MODS.items()})
 rep = lambda r: fr(r) if isinstance(r, (int, float)) and not isinstance(r, bool) else str(r)
 maj = lambda t: t[0].upper() + t[1:]
 def explic(n, k, i): return P[n].get('X', {}).get(k, [None] * 9)[i]
@@ -119,8 +120,8 @@ def reponse_schema(d, q, r, t=300):
     if q: d.sort(q, 'net', t)
     if r: d.entre(r, 'zoom', t, 500)
 def construire(n, etats=False):
-    z, p = Z[n], P[n]; code = f'MA {n:02d}'; R = REGLES[n]; G_ = R.get('posee'); D = Deck(f'{code} - {z["t"]}', ETAPES_MA, f'Mathématiques, séance {n}', etats); D.entete = f'{code} · {z["t"]}'; S = z['sit']; M = z['modele']; pas = M.get('pas') if M['vis']['type'] not in ('op', 'sous', 'mult', 'mult2', 'div', 'addec') else poser_op(M['q']).pas
-    CORR.clear(); CORR.update(corr_ops(n)); couverture(D, 'Mathématiques', n, z['t'], z['obj'] + '.', p['couv'], 'Que voyez-vous ? Quand utilise-t-on ces nombres dans la vie ?' if n not in (8, 9, 14, 15, 16) else 'Que voyez-vous ? Où rencontre-t-on cela dans la vie ?', 'Réponses libres : au souk, à la maison, à l\'école.')
+    z, p = Z[n], P[n]; code = code_(n); R = REGLES[n]; G_ = R.get('posee'); D = Deck(f'{code} - {z["t"]}', ETAPES_MA, f'Mathématiques, séance {n}' if n < 20 else f'Mathématiques, module {n - 20}', etats); D.entete = f'{code} · {z["t"]}'; S = z['sit']; M = z['modele']; pas = M.get('pas') if M['vis']['type'] not in ('op', 'sous', 'mult', 'mult2', 'div', 'addec') else poser_op(M['q']).pas
+    CORR.clear(); CORR.update(corr_ops(n)); couverture(D, 'Mathématiques', n if n < 20 else f'Mathématiques · module {n - 20}', z['t'], z['obj'] + '.', p['couv'], 'Que voyez-vous ? Quand utilise-t-on ces nombres dans la vie ?' if n not in (8, 9, 14, 15, 16) and n < 20 else 'Que voyez-vous ? Où rencontre-t-on cela dans la vie ?', 'Réponses libres : au souk, à la maison, à l\'école.')
     page_guide(D, ['règles d\'avant, astuce, calcul mental', 'objectif, prérequis', 'problème, sens, matériel, technique', 'règle, mémoire, questions, erreurs', 'trois exercices guidés', 'fiche 2, puis correction', 'un problème à deux', 'règle redite, billet de sortie'], DUREES, f'ardoises, stylo vert, fiches 1 à 7, {z["mat"]}.', ['Un clic ou la flèche droite : l\'élément suivant apparaît.', 'Flèche gauche : l\'élément précédent revient.', 'Animations : lire la question, faire parler, puis cliquer. « Revoir » la montre encore.', *([] if langue.AR else ['Le bouton « عربي » affiche le problème en arabe, puis le cache.']), 'Les chronomètres et la cloche se lancent seuls après le clic.', 'Un clic avant la fin du chronomètre passe à la correction.', 'Les paroles et les réponses attendues sont dans les notes de chaque diapositive.'], ETAPES_MA); rappel(D, R['rappel'])
     C = z['cm']
     def astuce(d):
@@ -177,7 +178,7 @@ def construire(n, etats=False):
             def exo_(d):
                 d.forme(F.ROUNDED_RECTANGLE, 1012, 108, 220, 42, TEAL, None, mode[1], 18, True, BLANC, ray=.5, nom='Façon de travailler', marge=(4, 2)); d.carte(48, 168, 800, 300, nom='Exercice'); d.etiquette(72, 186, f'Exercice {i + 1}', BRUN, pt=20, h=40); gr = n == 18 and i == 0; qa = {(8, 0): '1 part prise sur 3 : quelle fraction ?', (8, 2): '4 parts coloriées sur 9 : quelle fraction ?', (16, 1): 'Deux droites gardent la même distance. Comment sont-elles ?', (16, 2): 'Un triangle a un angle droit. Quel est son nom ?', (18, 2): 'J\'ai 100 DH. J\'achète 2 livres à 35 DH. Combien reste-t-il ?'}.get((n, i), signe(q)); cp = re.match(r'(Compare|Décompose|Écris) : (.+)', qa); lg = max(cp.groups(), key=len) if cp else qa; d.texte(72, 236, 300 if gr else 752, 210, [cp[1] + ' :', cp[2]] if cp else qa, min(56, ajuste(lg, 740, 90, 56)) if cp else ajuste(qa, 290 if gr else 720, 180, 30 if gr else 72 if len(qa) < 24 else 52), True, BRUN, 'c', 'm', nom='Énoncé')
                 if gr: w_, h_, _ = dessin(Muette(), *DESSINS[n][i]); k_ = min(440 / w_, 270 / h_); dessin(ToilePPT(d, 390 + (440 - w_ * k_) / 2, 184 + (270 - h_ * k_) / 2, k_), *DESSINS[n][i])
-                g = [bandeau(d, 48 + k * 272, 490, 256, 120, t, OR, BRUN, 23, nom=f'Rappel {k + 1}') for k, t in enumerate(['1. Je pense à un objet connu.', '2. Je compare les masses.', '3. Je choisis l\'unité.'] if (n, i) == (13, 2) else ['1. Je prends la règle.', '2. Je mesure l\'écart à deux endroits.', '3. Je compare.'] if (n, i) == (16, 1) else R.get('meth', ['1. Je pose l\'opération.', '2. Je calcule rang par rang.', '3. Je lis le résultat.']))]
+                g = [bandeau(d, 48 + k * 272, 490, 256, 120, t, OR, BRUN, 23, nom=f'Rappel {k + 1}') for k, t in enumerate(['1. Je pense à un objet connu.', '2. Je compare les masses.', '3. Je choisis l\'unité.'] if (n, i) == (13, 2) else ['1. Je prends la règle.', '2. Je mesure l\'écart à deux endroits.', '3. Je compare.'] if (n, i) == (16, 1) else R['methg'][i] if i in R.get('methg', {}) else R.get('meth', ['1. Je pose l\'opération.', '2. Je calcule rang par rang.', '3. Je lis le résultat.']))]
                 d.clic(f'Les élèves cherchent {mode[1].lower()} pendant {mode[2]} secondes. La cloche sonne. Ensuite, passer à la correction.', signe(q), rep(r)); d.chrono(1048, 330, 140, 0, mode[2], 5, etiq='Je cherche')
             D.diapo(exo_, titre=['On calcule ensemble', 'À deux', 'À toi, sur l\'ardoise'][i], etape=4, minutes=[4, 3, 3][i], activite='Exercices guidés', consigne=cons); corriger(D, f'C{n:02d}g{i + 1}', f'Correction : {signe(q) if autre(CORR[f"C{n:02d}g{i + 1}"]) else signe(q).replace(" = …", "")}', None, 'Correction guidée', 4, guide=i == 0); continue
         def guide_(d):
@@ -243,5 +244,5 @@ class Muette:
     def __getattr__(s, _): return lambda *a, **k: None
 def dims(z): return visuel(Muette(), z)[:2]
 if __name__ == '__main__':
-    n, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); D = construire(n); D.sauver(f'{out}/MA {n:02d}.pptx'); print('MA', n, 'diapositives', len(D.diapos), 'clics', sum(len(d.clics) - 1 for d in D.diapos))
+    n, out = int(sys.argv[1]), sys.argv[2]; os.makedirs(out, exist_ok=True); D = construire(n); D.sauver(f'{out}/{code_(n)}.pptx'); print('MA', n, 'diapositives', len(D.diapos), 'clics', sum(len(d.clics) - 1 for d in D.diapos))
     if len(sys.argv) > 3: construire(n, True).sauver(f'{out}/etats.pptx'); i = 0; fin = [(i := i + len(d.clics)) for d in D.diapos if not getattr(d, 'cachee', False)]; open(f'{out}/fin.txt', 'w').write(' '.join(map(str, fin)))

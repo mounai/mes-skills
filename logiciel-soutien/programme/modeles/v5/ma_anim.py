@@ -57,3 +57,5 @@ SCH = {
  17: dict(pb=(_n(9, '18', B) + _n(1, '10 %', R, '18'), ('180 DH', '180 − 18 = 162 DH')), vie=(_n(4, '4 pts', B, '20 %') + _n(1, '4 pts', W, '20 %'), ('20 points = 100 %',))),
  18: dict(pb=([('achat : 12 × 60', 720, O, '720 DH'), ('?', 180, B, '180')], ('900 DH',))),
 }
+
+from mods import MODS; MANIP.update({n: m['manip'] for n, m in MODS.items()}); EC.update({n: m['ec'] for n, m in MODS.items()}); SCH.update({n: m.get('sch', {}) for n, m in MODS.items()})

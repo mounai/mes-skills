@@ -1,0 +1,3 @@
+# planches des états finaux : bash outils/voir_mod.sh 21 → /tmp/w/ve/21/R0.png…, documents : /tmp/w/ve/21/D.png
+cd "$(dirname $0)/.."; export NODE_PATH=/tmp/gen/node_modules; n=$1; export SOUTIEN_IMG=/tmp/w/imgm$n; python3 seance_ma.py $n /tmp/w/ve/$n e >/dev/null 2>&1; bash outils/voir.sh /tmp/w/ve/$n etats.pptx 55 >/dev/null 2>&1; python3 /tmp/w/pl2.py $n
+o="/tmp/w/sortie/4 Modules de mathématiques/Module $(printf %02d $((n-20)))"; rm -f /tmp/w/ve/$n/d-*.png; pdftoppm -r 75 -png "$o"/*Corrig*.pdf /tmp/w/ve/$n/d-1; pdftoppm -r 75 -png "$o"/*Fiches*.pdf /tmp/w/ve/$n/d-0; pdftoppm -r 75 -f 1 -l 1 -png "$o"/*Mat*.pdf /tmp/w/ve/$n/d-2; montage /tmp/w/ve/$n/d-*.png -tile 5x -geometry +4+4 -background '#888' /tmp/w/ve/$n/D.png

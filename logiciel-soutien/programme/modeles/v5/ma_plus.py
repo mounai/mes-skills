@@ -97,3 +97,4 @@ PBX = {
  (16, 'A'): ('Le haut et le bas gardent la même distance. Le haut et un côté forment un angle droit.', 'Haut et bas : parallèles. Haut et côté : perpendiculaires.', 'Haut et bas : ……………………….  Haut et côté : ……………………….'), (16, 'B'): ('Les deux diagonales mesurent environ 7,1 cm. L\'équerre montre un angle droit.', 'Les diagonales sont de même longueur et perpendiculaires.', None), (16, 'C'): ('1. Tracer [AB] de 7 cm.  2. En A et en B, tracer deux perpendiculaires de 3 cm, du même côté.  3. Relier les deux extrémités.', 'Le rectangle a 4 angles droits.', None),
  (18, 'C'): ('45 + 32 = 77. 95 − 77 = 18. Le prix de l\'essence est inutile.', 'Il reste 18 km.', None),
 }
+from mods import MODS; P.update({n: m['p'] for n, m in MODS.items()}); APPUIS.update({n: m.get('appuis', {}) for n, m in MODS.items()}); PBX.update({(n, k): v for n, m in MODS.items() for k, v in m.get('pbx', {}).items()})

@@ -99,3 +99,5 @@ REGLES = {
   remed=dict(consigne='Je compte les DH, puis les centimes.', tete=['', 'DH', 'centimes'], coul=[B, U, '0E7C7B'], lignes=[['12,50', '12', '50'], ['3,75', '3', '75'], ['en tout', '15', '125']], fin='15 DH + 1 DH 25 = 16,25 DH', dire=['12,50 DH, c\'est combien de DH et de centimes ?', 'Et 3,75 DH ?', 'J\'ajoute les DH, puis les centimes.', '125 centimes font 1 DH et 25 centimes : 16,25 DH.'])),
 }
 from ma_regles2 import AUTRES; REGLES.update(AUTRES)
+
+from mods import MODS; REGLES.update({n: m['regle'] for n, m in MODS.items()})

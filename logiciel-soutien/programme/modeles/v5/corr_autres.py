@@ -69,4 +69,5 @@ A = {
 }
 # problème de la vie, séance 6 : division trop grande pour la table, partage en deux morceaux
 A[6] = dict(v1=etapes([('68 DH', U), ('4 amis', C), ('parts égales', B)], 'la part de chacun', [('Je partage 40 DH', [('10', 1, 'c')] * 4, '40 DH', '40 ÷ 4 = 10 DH'), ('Je partage les 28 DH qui restent', [('7', 1, 'u')] * 4, '28 DH', '28 ÷ 4 = 7 DH')], 'Chacun paie 10 + 7 = 17 DH.', [('Que sait-on ? Que cherche-t-on ?', '68 DH pour 4 amis. On cherche la part de chacun.'), ('Par quoi commencer ?', '4 × 10 = 40 : 10 DH chacun.'), ('Combien reste-t-il à partager ?', '68 − 40 = 28, et 28 ÷ 4 = 7.'), ('Quelle phrase réponse ?', '10 + 7 = 17. Chacun paie 17 DH.')]))
+import corr_mods; from mods import MODS; A.update({n: m['corr'](corr_mods) for n, m in MODS.items()})
 def toutes(): return {f'C{n:02d}{k}': (*v, k[0] in 'se') for n, z in A.items() for k, v in z.items()}

@@ -70,12 +70,36 @@ def visuel(T, z):
         for j, l in enumerate((v['l1'], v['l2'])):
             for i, c in enumerate(l): x, w = (0, 180) if i == 0 else (180 + (i - 1) * 120, 120); y = 60 + j * 100; add(0, T.rect(x, y, w, 100, OR if i == 0 else BLANC, BRUN, 2)); e = (1 if i == 1 else 2 if i == 3 else 0) if j else 0; add(e, T.texte(x, y, w, 100, str(c), 19 if i == 0 else 34, coul=(ORANGE if e == 1 else VERT if e == 2 else ENCRE)))
         add(1, T.texte(0, 274, 540, 44, 'Prix = masse × 12', 25, coul=TEAL)); add(3, T.texte(0, 0, 540, 50, 'Plus de pommes : prix plus grand', 21, coul=VERT)); return 540, 324, G
+    if t == 'mixte':
+        n, d = v['n'], v['d']; q, r = divmod(n, d); nb_ = q + (r > 0); w = (540 - 20 * (nb_ - 1)) / nb_; u = w / d
+        for k in range(nb_):
+            x = k * (w + 20)
+            for i in range(d): add(0, T.rect(x + i * u, 60, u, 110, BLANC, ENCRE, 2, nom='Part')); (k * d + i < n) and add(1 if k < q else 3, T.rect(x + i * u, 60, u, 110, NUMC if k < q else NUMD, ENCRE, 2, nom='Part prise'))
+            add(2 if k < q else 3, T.texte(x, 172, w, 58, '1' if k < q else f'{r}/{d}', 32, coul=ORANGE if k < q else BLEU))
+        add(0, T.texte(0, 6, 540, 46, f'{n}/{d} : {n} parts, il en faut {d} pour faire 1', 21, coul=BRUN)); add(3, T.rect(70, 240, 400, 76, VERTC, VERT, 2, 14), T.texte(70, 240, 400, 76, f'{n}/{d} = {q} + {r}/{d}', 36, coul=VERT)); return 540, 320, G
+    if t == 'dess':
+        h = 0
+        for e, d in v['d']: w_, h_, Q = dessin(T, *d); h = max(h, h_); add(e, *Q)
+        if v.get('fin'): add(n, T.rect(20, h + 8, 500, 60, VERTC, VERT, 2, 14), T.texte(20, h + 8, 500, 60, v['fin'], 28, coul=VERT)); h += 70
+        return 540, h, G
+    if t == 'fdeno':
+        a, b, c, d, D, op = (v[k] for k in ('a', 'b', 'c', 'd', 'D', 'op')); A, C_ = a * D // b, c * D // d
+        def bd(y, m, k, w, col, e, lib):
+            u = w / m; add(e, T.texte(0, y, 70, 62, lib, 26, coul=BLEU))
+            for i in range(m): add(e, T.rect(80 + i * u, y, u, 62, col if i < k else BLANC, ENCRE, 2, nom='Part'))
+        bd(0, b, a, 460, NUMC, 0, f'{a}/{b}'); bd(74, D, A, 460, NUMC, 1, f'{A}/{D}'); bd(160, d, c, 460, NUMD, 0, f'{c}/{d}'); bd(234, D, C_, 460, NUMD, 2, f'{C_}/{D}')
+        f = f'{a}/{b} {op} {c}/{d}' + ('' if op in '<>=' else f' = {A + C_ if op == "+" else A - C_}/{D}'); add(3, T.rect(80, 312, 460, 62, VERTC, VERT, 2, 14), T.texte(80, 312, 460, 62, f, 32, coul=VERT)); return 540, 376, G
+    if t == 'fmul':
+        a, b, c, d = v['a'], v['b'], v['c'], v['d']; w, h = 540 / d, 240 / b
+        for i in range(b):
+            for j in range(d): add(0, T.rect(j * w, i * h, w, h, NUMC if j < c else BLANC, ENCRE, 2, nom='Case')); (i < a and j < c) and add(1, T.rect(j * w, i * h, w, h, NUMD, ENCRE, 4, nom='Case en double'), T.texte(j * w, i * h, w, h, str(i * c + j + 1), 24))
+        add(2, T.texte(0, 246, 540, 40, f'{b} × {d} = {b * d} cases en tout', 21, coul=ROUGE)); add(3, T.rect(40, 294, 460, 66, VERTC, VERT, 2, 14), T.texte(40, 294, 460, 66, v['fin'], 32, coul=VERT)); return 540, 362, G
     if t == 'barres':
         u = 13; b0 = 300
         for k in range(0, 21, 5): add(0, T.trait(46, b0 - k * u, 540, b0 - k * u, 'C9BDB1' if k else ENCRE, 1.5 if k else 3, f'Repère {k}'), T.texte(0, b0 - k * u - 15, 40, 30, str(k), 15, al='d'))
         for i, (l, x) in enumerate(zip(v['l'], v['v'])): add(0, T.rect(74 + i * 118, b0 - x * u, 80, x * u, TEALC, TEAL, 2, nom=f'Barre {l}'), T.texte(54 + i * 118, b0 + 4, 120, 32, l, 16)); add(1 if x == max(v['v']) else 2, T.texte(74 + i * 118, b0 - x * u - 34, 80, 32, str(x), 20, coul=ORANGE if x == max(v['v']) else ENCRE))
         add(1, T.rect(74 + 118, b0 - 18 * u, 80, 18 * u, ORF, ORANGE, 3, nom='La plus haute')); add(3, T.texte(40, b0 + 40, 500, 40, '12 + 18 + 9 + 15 = 54 livres', 23, coul=VERT)); return 540, 380, G
-    raise ValueError(t)
+    import visuels_geo; return visuels_geo.dessin(T, *S)
 def horloge(T, add, x, y, D, h=None, m=None):
     c = D / 2; add(T.rond(x, y, D, D, BLANC, ENCRE, 4, 'Cadran'))
     for i in range(60):
@@ -100,6 +124,12 @@ def dessin(T, *S):
             y = j * 112; add(T.texte(0, y, 540, 32, l, 18, coul=BRUN, al='g')); u = 540 / d
             for i in range(d): add(T.rect(i * u, y + 34, u, 62, (NUMC if j % 2 == 0 else NUMD) if i < k else BLANC, ENCRE, 2, nom=f'Part {i + 1}'))
         return 540, 112 * len(a) - 14, Q
+    if t == 'grille':
+        a_, b_, c_, d_ = a; w, h = 540 / d_, 190 / b_; [add(T.rect(j * w, i * h, w, h, (NUMD if i < a_ else NUMC) if j < c_ else BLANC, ENCRE, 2, nom='Case')) for i in range(b_) for j in range(d_)]; return 540, 192, Q
+    if t == 'unites':
+        n, d = a[:2]; q = max(1, -(-n // d)); w = (540 - 20 * (q - 1)) / q; u = w / d
+        for k in range(q): [add(T.rect(k * (w + 20) + i * u, 0, u, 80, NUMC if k * d + i < n else BLANC, ENCRE, 2, nom='Part')) for i in range(d)]
+        return 540, 82, Q
     if t == 'dec':
         for i, (c, x, w) in enumerate((('unités', 0, 150), ('dixièmes', 190, 170), ('centièmes', 360, 170))): add(T.texte(x, 0, w, 34, c, 16, coul=BRUN))
         for j, m in enumerate(a):
@@ -151,4 +181,4 @@ def dessin(T, *S):
         return 545, 252, Q
     if t == 'img':
         im, l = a; w = min(150, 520 / len(im)); x0 = (540 - w * len(im)) / 2; [add(T.image(i, x0 + j * w + 4, 0, w - 8, w - 8, 'Illustration')) for j, i in enumerate(im)]; add(T.texte(0, w + 6, 540, 46, l, 24, coul=VERT)); return 540, w + 54, Q
-    raise ValueError(t)
+    import visuels_geo; return visuels_geo.dessin(T, *S)

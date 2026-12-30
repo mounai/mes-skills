@@ -55,7 +55,7 @@ def cas(L, n, k, i, q, r, x, y, w, h, c):
 def pb(L, n, k, y, h, c):
     q, r = Z[n]['pb'][k]; ph = [p.strip() for p in phrases(r)]; cal, ans = (' '.join(ph[:-1]), ph[-1]) if len(ph) > 1 else ('', r); cal, ans, tr = PBX.get((n, k), (cal, ans, None)); tr = tr or trou(ans); lab = lambda t, x, yv: L.forme('roundRect', x, yv, 21, 5.4, NOIR, None, t, 8.5, True, BL, 'c', marge=(0, 0), nom=t)
     L.pastille(8, y + .5, 2, 6, True, 9.5); txt(L, 15.5, y, 85, h - 15.5, q, 10.5, boite=True, fill=G3, trait=None, marge=(2, .6)); ch = ' '.join(x.strip() for x in phrases(q) if '?' in x) or phrases(q)[-1].strip(); yy = y + h - 14; lab('Je cherche', 8, yy + .2)
-    rep_(L, 30, yy - .3, 70.5, ch, c, 9); xx = 104; lab('Je dessine' if n in (8, 15, 16) else 'Je calcule', xx, y)
+    rep_(L, 30, yy - .3, 70.5, ch, c, 9); xx = 104; lab('Je dessine' if n in (8, 15, 16) or 20 < n < 29 else 'Je calcule', xx, y)
     if c: txt(L, xx + 22.5, y, 75.5, h - 8, cal, 11, True, boite=True, marge=(2, .5))
     else:
         carreaux(L, xx + 22.5, y, 75.5, h - 8, 4.5)
@@ -70,7 +70,7 @@ def bloc2(L, n, k, y, H, hp, c):
         x = 8 + 3 * (w + 1.6); L.boite(x, y, w, H, r=2, tirets=True); txt(L, x + 1.5, y + .8, w - 3, 5.4, 'J\'invente un exercice', 9.5, True, marge=(0, 0), nom='Titre'); txt(L, x + 1.5, y + 6, w - 3, 7, 'Mon voisin le résout. Je vérifie sa réponse.' if not c else 'Réponse libre. Le voisin vérifie le calcul.', 8, marge=(0, 0), interl=1, nom='Consigne'); carreaux(L, x + 1, y + 13.6, w - 2, H - 14.2, 4.5)
     pb(L, n, k, y + H + 1.8, hp, c); return y + H + 1.8 + hp + 1.6
 def tete(L, n, p, c=False):
-    code = f'MA {n:02d}'; L.nom = f'page {p}'; L.boite(8, 7, 194, 10, r=3, ep=1.25); L.forme('roundRect', 10, 8.6, 17, 6.8, NOIR, None, code, 11, True, BL, 'c', marge=(0, 0), nom='Code')
+    code = code_(n); L.nom = f'page {p}'; L.boite(8, 7, 194, 10, r=3, ep=1.25); L.forme('roundRect', 10, 8.6, 17, 6.8, NOIR, None, code, 11, True, BL, 'c', marge=(0, 0), nom='Code')
     txt(L, 29, 7.4, 74, 9.2, OBJ_T[n], 11.5, True, marge=(0, 0), interl=1, nom='Titre'); txt(L, 104, 8, 96, 8, 'Corrigé' if c else 'Prénom et nom : ………………………………      Date : …… / ……', 13 if c else 9.5, c, al='d' if c else 'g', marge=(0, 0), nom='Nom et date')
 OBJ_T = {n: Z[n]['t'] for n in Z}
 def page1(L, n, c):

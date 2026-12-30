@@ -208,4 +208,5 @@ class Etapes(Corr):
             if tot: b = BraceBetweenPoints([-W / 2, -.45, 0], [W / 2, -.45, 0], color=BRUN); t = T(tot, 32, BRUN).move_to([0, -1.15, 0]); self.play(GrowFromCenter(b), FadeIn(t), run_time=.6); g.add(b, t)
             m = borne(T(cal, 54, JUSTE), 12).move_to([0, -2.05, 0]); self.play(FadeIn(m, scale=1.4), run_time=.8); g.add(m); av = g; self.fin()
         self.etape(); self.conclut(*p['fin'], y=-3.2, s=48)
-for nom, (sc, par, S, seul) in toutes().items(): globals()[nom] = type(nom, (globals()[sc],), dict(P=par, SEUL=seul, V=.6 if seul else .72 if nom[3] != 'g' else .85, __module__=__name__))
+for nom, (sc, par, S, seul) in toutes().items():
+    if sc in globals(): globals()[nom] = type(nom, (globals()[sc],), dict(P=par, SEUL=seul, V=.6 if seul else .72 if nom[3] != 'g' else .85, __module__=__name__))

@@ -53,7 +53,7 @@ def probleme(L, n, k, y, h, c):
     lab('Je réponds', yy + 10 + hc)
 
 def f1(L, n, c):
-    z = Z[n]; code = f'MA {n:02d}'; L.page(); L.entete(code, 1, 'Ma leçon', 'p-livre', '10 min', 'À garder dans le cahier, à relire à la maison'); msg(L, 'maitre_parle', f'Je sais {z["obj"]}.'); L.exo(59, 1, 'Je retiens.', 'p-etoile'); y = 69; t = [f'{i + 1}. {r}' for i, r in enumerate(z['retenir'])] + ([' '.join(q for q, _ in REGLES[n]['formule'])] if n in REGLES else []); hh = sum(math.ceil(larg(q, 13) * 1.05 / 174) for q in t) * 6.6 + 5; L.boite(12, y, 186, hh, t, r=4, pt=13, ep=1.75, interl=1.2, marge=(5, 1)); y += hh + 4
+    z = Z[n]; code = code_(n); L.page(); L.entete(code, 1, 'Ma leçon', 'p-livre', '10 min', 'À garder dans le cahier, à relire à la maison'); msg(L, 'maitre_parle', f'Je sais {z["obj"]}.'); L.exo(59, 1, 'Je retiens.', 'p-etoile'); y = 69; t = [f'{i + 1}. {r}' for i, r in enumerate(z['retenir'])] + ([' '.join(q for q, _ in REGLES[n]['formule'])] if n in REGLES else []); hh = sum(math.ceil(larg(q, 13) * 1.05 / 174) for q in t) * 6.6 + 5; L.boite(12, y, 186, hh, t, r=4, pt=13, ep=1.75, interl=1.2, marge=(5, 1)); y += hh + 4
     L.exo(y, 2, 'Je regarde l\'exemple' + (' : ' + z['modele']['q'] if larg(z['modele']['q'], 12.5, True) < 100 else '.'), 'p-oeil'); y += 10; O = poser_op(z['modele']['q']); w, h = dims(z); tit = O and O.signe != '÷'; H = 78 if n in (8, 9, 14, 15, 16, 18) else 70; k = min(88 / w, (H - 6 - (5 if tit else 0)) / h, .165); L.boite(12, y, 96, H, r=3); visuel(ToileWord(L, 12 + (96 - w * k) / 2, y + 3 + (5 if tit else 0) + (H - 6 - (5 if tit else 0) - h * k) / 2, k), z)
     pp = z['modele'].get('pas') if z['modele']['vis']['type'] == 'partage' or not O else O.pas; hp = min(20, (H - 2 * (len(pp) - 1)) / len(pp))
     for i, (a, b) in enumerate(pp): yy = y + i * (hp + 2); L.boite(112, yy, 86, hp, None, r=3); L.pastille(114, yy + hp / 2 - 3.5, i + 1); p2 = 10.5 if larg(b, 10.5) < (148 if hp > 17 else 73) and larg(a, 10.5, True) < 74 else 9; L.forme('rect', 123, yy + .5, 74, hp - 1, None, None, [[(a, {'gras': True})], b], p2, marge=(0, 0), nom=f'Étape {i + 1}')
@@ -63,7 +63,7 @@ def f1(L, n, c):
     yy = y + 11 + 2 * (lh + 1); L.forme('rect', 12, yy, 186, 8, None, None, 'Signature d\'un parent : ……………………………………………', 11, marge=(1, 0), nom='Signature'); L.pied_(f'{code} · fiche 1')
 NIV = dict(A=('Je m\'entraîne, avec aide', 'p-main', 'lila', 'Je regarde l\'aide, puis je continue seul.', 'Pendant le travail seul, avec l\'enseignant'), B=('Je m\'entraîne', 'p-stylo', 'amine', 'Je travaille seul. Je vérifie chaque réponse avant de continuer.', 'Pendant le travail seul'), C=('Je m\'entraîne, défi', 'p-etoile', 'salma', 'Je cherche, j\'essaie, je recommence. J\'explique ma méthode.', 'Pendant le travail seul'))
 def f2(L, n, k, c):
-    z = Z[n]; code = f'MA {n:02d}'; t, p, qui, m, quand = NIV[k]; L.page(); L.entete(code, '2' + k, t, p, '10 min', quand); y = 37
+    z = Z[n]; code = code_(n); t, p, qui, m, quand = NIV[k]; L.page(); L.entete(code, '2' + k, t, p, '10 min', quand); y = 37
     if n == 18:
         L.image(qui, 12, 37, 20, 22, 'Personnage'); L.boite(38, 37, 160, 40, r=3); dess(L, ('barres', JOURS, Z[18]['modele']['vis']['v']), 40, 42, 90, 34); L.forme('rect', 132, 40, 64, 34, None, None, [[('Livres prêtés par la bibliothèque', {'gras': True})], 'J\'utilise ce graphique quand la question parle de livres ou de jours.'], 11, marge=(1, 1), interl=1.15, nom='Légende'); y0 = 79
     else: msg(L, qui, m, h=15); y0 = 56
@@ -76,7 +76,7 @@ def f2(L, n, k, c):
         x, yy = 106, y0 + H + 2; L.boite(x, yy, 92, H, r=3, tirets=True); L.image('p-etoile', x + 3, yy + 2, 7, 7, 'Étoile'); L.forme('rect', x + 12, yy + 1.5, 78, 8, None, None, 'J\'invente un exercice', 12.5, True, marge=(0, 0), nom='Titre'); L.forme('rect', x + 3, yy + 9.5, 86, 7, None, None, 'Mon voisin le résout. Je vérifie sa réponse.' if not c else 'Réponse libre. Le voisin vérifie le calcul.', 10.5, marge=(0, 0), nom='Consigne'); carreaux(L, x + 3, yy + 17, 86, H - 19)
     yp = y0 + 2 * H + 6; probleme(L, n, k, yp, 276 - yp, c); L.pied_(f'{code} · fiche 2{k}')
 def f3(L, n, c):
-    z = Z[n]; code = f'MA {n:02d}'; q, r, ind = z['reinv']; L.page(); L.entete(code, 3, 'Dans la vie', 'p-duo', '6 min', 'Exercice 1 : à deux. Exercice 2 : si tu as fini.'); im = P[n]['vie'][:2]; L.boite(12, 37, 134, 34, q, r=5, pt=13.5, interl=1.2, marge=(5, 2)); [L.image(om(j), 150 + i * 24, 40, 22, 28, 'Illustration') for i, j in enumerate(im)]
+    z = Z[n]; code = code_(n); q, r, ind = z['reinv']; L.page(); L.entete(code, 3, 'Dans la vie', 'p-duo', '6 min', 'Exercice 1 : à deux. Exercice 2 : si tu as fini.'); im = P[n]['vie'][:2]; L.boite(12, 37, 134, 34, q, r=5, pt=13.5, interl=1.2, marge=(5, 2)); [L.image(om(j), 150 + i * 24, 40, 22, 28, 'Illustration') for i, j in enumerate(im)]
     L.boite(12, 74, 186, 11, [[('Indice : ', {'gras': True}), (ind, {})]], r=4, pt=12, fill=G3, trait=None, marge=(4, 0)); L.exo(88, 1, 'Cherche avec ton voisin.', 'p-duo')
     ph = [p.strip() for p in phrases(r)]; W = [('Je dessine le problème', 'Dessin libre : il montre les données et la question.'), ('Je calcule', ' '.join(p for p in ph if re.search(r'\d.*[=<>÷×]', p)) or r)]
     for i, (t, v) in enumerate(W):
@@ -92,7 +92,7 @@ def f3(L, n, c):
     else: ligne(L, 12, 254, 186); ligne(L, 12, 263, 186)
     L.pied_(f'{code} · fiche 3')
 def f4(L, n, c):
-    z = Z[n]; code = f'MA {n:02d}'; L.page()
+    z = Z[n]; code = code_(n); L.page()
     for h_ in (0, 1):
         o = h_ * 141; L.boite(12, 9 + o, 186, 15, r=5, ep=1.5); L.forme('ellipse', 15, 10.5 + o, 12, 12, NOIR, None, '4', 16, True, BL, 'c', marge=(0, 0), nom='Numéro'); L.forme('rect', 31, 9.5 + o, 104, 14, None, None, 'Mon billet de sortie', 17, True, marge=(0, 0), nom='Titre'); L.image('p-porte', 138, 11 + o, 11, 11, 'Porte'); L.boite(153, 11 + o, 42, 11, [[(code, {'gras': True}), (' · 4 min', {})]], fill=G3, trait=None, al='c', r=5)
         L.forme('rect', 12, 25 + o, 186, 8, None, None, 'Prénom et nom : ………………………………………………………………      Date : …… / …… / …………', 11, marge=(1, 0), nom='Nom et date'); L.exo(35 + o, 1, 'Réponds seul aux deux questions.', 'p-seul'); H = 72
@@ -104,7 +104,7 @@ def f4(L, n, c):
         L.forme('rect', 12, y + 9, 186, 8, None, None, 'Ce que je veux revoir : ………………………………………………………………………………………', 11, marge=(1, 0), nom='À revoir')
         if h_ == 0: L.trait(8, 145, 198, 145, .75, True, G1); L.image('p-ciseaux', 10, 141.5, 7, 7, 'Ciseaux')
 def f5(L, n, c):
-    z = Z[n]; code = f'MA {n:02d}'; m, IT = z['remed']; L.page(); L.entete(code, 5, 'Je reprends pas à pas', 'p-duo', '10 min', 'Au rappel de la séance suivante, avec l\'enseignant'); msg(L, 'samir', m); L.exo(59, 1, 'Je complète la leçon.', 'p-livre'); y = 69
+    z = Z[n]; code = code_(n); m, IT = z['remed']; L.page(); L.entete(code, 5, 'Je reprends pas à pas', 'p-duo', '10 min', 'Au rappel de la séance suivante, avec l\'enseignant'); msg(L, 'samir', m); L.exo(59, 1, 'Je complète la leçon.', 'p-livre'); y = 69
     for r, mo in zip(z['retenir'], P[n]['mots']):
         a, b = r.split(mo, 1); hh = 9 if larg(r.replace(mo, '……………………'), 13) < 165 else 15; L.boite(12, y, 186, hh, [[(a, {}), (mo if c else '……………………', {'gras': c, 'ital': c}), (b, {})]], r=4, pt=13, marge=(4, 0)); y += hh + 2
     L.exo(y + 2, 2, 'Je fais avec le matériel de la fiche 6, puis j\'écris.', 'p-main'); y += 12; H = min(64, (196 - y)) if False else 62
@@ -113,9 +113,9 @@ def f5(L, n, c):
     x, yy = 106, y + H + 2; L.boite(x, yy, 92, H, None, r=3, fill=G3, trait=None); L.forme('rect', x + 4, yy + 3, 84, 9, None, None, 'Je suis prêt si…', 13, True, marge=(0, 0), nom='Titre'); 
     for i, t in enumerate(['je sais redire la règle', 'j\'ai deux réponses justes', 'j\'explique à mon voisin']): L.forme('rect', x + 6, yy + 16 + i * 13, 6, 6, BL, NOIR, nom='Case'); L.forme('rect', x + 15, yy + 14 + i * 13, 74, 10, None, None, t, 12.5, marge=(0, 0), nom=t)
     L.pied_(f'{code} · fiche 5')
-MAT6 = {'etiquettes': 'Étiquettes à échanger', 'numeration': 'Tableau de numération et cartes chiffres', 'tables': 'Tables de multiplication', 'fractions': 'Bandes de fractions', 'decimaux': 'Tableau des décimaux et prix', 'conversion': 'Tableaux de conversion', 'horloge': 'Horloge à construire', 'quadrillage': 'Quadrillage et carreaux', 'figures': 'Figures planes à classer', 'prix': 'Étiquettes de prix et bandes de 10 %', 'resolution': 'Grille pour résoudre un problème'}
+MAT6 = {'tiges': 'Bandes pour construire des triangles', 'rapporteur': 'Rapporteur et cartes angles', 'patron': 'Patrons du cube et du pavé', 'aires': 'Carré de 1 dm² et tableau des aires', 'monnaie': 'Billets et pièces à découper', 'etiquettes': 'Étiquettes à échanger', 'numeration': 'Tableau de numération et cartes chiffres', 'tables': 'Tables de multiplication', 'fractions': 'Bandes de fractions', 'decimaux': 'Tableau des décimaux et prix', 'conversion': 'Tableaux de conversion', 'horloge': 'Horloge à construire', 'quadrillage': 'Quadrillage et carreaux', 'figures': 'Figures planes à classer', 'prix': 'Étiquettes de prix et bandes de 10 %', 'resolution': 'Grille pour résoudre un problème'}
 def f6(L, n):
-    m = P[n]['mat']; code = f'MA {n:02d}'; L.page(); L.entete(code, 6, MAT6[m].split(' et ')[0] if len(MAT6[m]) > 34 else MAT6[m], 'p-ciseaux', '1 pour 2', 'À découper ou à compléter, pour le groupe 2A et la reprise'); T = lambda t: L.forme('rect', 12, 37, 186, 8, None, None, t, 11, marge=(1, 0), nom='Consigne'); grille = lambda x, y, w, h, lig, pt=14, tete=True: [L.forme('rect', x + j * w / len(l), y + i * h, w / len(l), h, G3 if tete and i == 0 else BL, NOIR, str(v), pt if not (tete and i == 0) else min(pt, 12), True, al='c', marge=(.5, 0), nom='Case') for i, l in enumerate(lig) for j, v in enumerate(l)]
+    m = P[n]['mat']; code = code_(n); L.page(); L.entete(code, 6, MAT6[m].split(' et ')[0] if len(MAT6[m]) > 34 else MAT6[m], 'p-ciseaux', '1 pour 2', 'À découper ou à compléter, pour le groupe 2A et la reprise'); T = lambda t: L.forme('rect', 12, 37, 186, 8, None, None, t, 11, marge=(1, 0), nom='Consigne'); grille = lambda x, y, w, h, lig, pt=14, tete=True: [L.forme('rect', x + j * w / len(l), y + i * h, w / len(l), h, G3 if tete and i == 0 else BL, NOIR, str(v), pt if not (tete and i == 0) else min(pt, 12), True, al='c', marge=(.5, 0), nom='Case') for i, l in enumerate(lig) for j, v in enumerate(l)]
     if m == 'etiquettes':
         T('Découpe. 10 étiquettes d\'une sorte s\'échangent contre 1 étiquette de la sorte plus grande.')
         for (v, nb_, w, h, c_), y in zip([('100', 9, 20.6, 30, 9), ('10', 20, 18.6, 18, 10), ('1', 20, 18.6, 18, 10)], (48, 82, 122)): [L.forme('rect', 12 + (i % c_) * w, y + (i // c_) * h, w, h, BL, G1, v, 22 if v != '1' else 20, True, al='c', tirets=True, marge=(0, 0), nom=f'Étiquette {v}') for i in range(nb_)]
@@ -155,6 +155,7 @@ def f6(L, n):
             x, y = 12 + (i % 4) * 47, 48 + (i // 4) * 50; L.forme('rect', x, y, 45, 48, BL, G1, tirets=True, nom='Étiquette'); L.image(om(im), x + 9, y + 3, 27, 27, t); L.forme('rect', x, y + 33, 45, 12, None, None, t, 18, True, al='c', marge=(0, 0), nom='Prix')
         [L.forme('rect', 12 + i * 37.4, 150, 36.4, 18, G3, NOIR, t, 18, True, al='c', tirets=True, marge=(0, 0), nom='Réduction') for i, t in enumerate(['− 10 %', '− 20 %', '− 25 %', '− 30 %', '− 50 %'])]
         L.exo(173, 1, 'Chaque case vaut 10 %. Colorie la réduction.', 'p-main'); [L.forme('rect', 12 + i * 18.6, 184 + j * 16, 18.6, 13, BL, NOIR, '10 %', 10, al='c', marge=(0, 0), nom='10 %') for j in range(3) for i in range(10)]; L.exo(233, 2, 'Note tes calculs.', 'p-stylo'); grille(12, 243, 186, 10, [['prix', 'réduction', 'je retire', 'nouveau prix'], ['', '', '', ''], ['', '', '', '']], 12)
+    elif m in ('tiges', 'rapporteur', 'patron', 'aires', 'monnaie'): import fiche6_mod; fiche6_mod.page(m, L, T, grille)
     elif m == 'resolution':
         T('Utilise cette grille pour chaque problème. Coche quand l\'étape est faite.')
         for i, (t, a, h) in enumerate([('Je lis', '☐ Je lis deux fois.  ☐ Je raconte l\'histoire.  ☐ Je souligne la question.', 34), ('Je cherche', '☐ J\'entoure les nombres utiles.  ☐ Je barre ce qui ne sert pas.', 40), ('Je dessine', '☐ Un dessin simple ou un tableau.', 48), ('Je calcule', '☐ Étape 1.  ☐ Étape 2.  ☐ Je vérifie avec un calcul rapide.', 48), ('Je réponds', '☐ Une phrase.  ☐ L\'unité : DH, kg, m, élèves…', 34)]):
@@ -162,7 +163,7 @@ def f6(L, n):
             [ligne(L, 18, y + 18 + j * 8, 174) for j in range(int((h - 14) // 8))] if i != 2 else None
 def f7(L, n, g, noms):
     langue.LATIN.update(noms or [])
-    z = Z[n]; code = f'MA {n:02d}'; L.page(); L.entete(code, 7, f'Grille d\'observation, groupe {g}', 'p-loupe', '16 élèves', 'Pour l\'enseignant, pendant la séance', eleve=False); L.forme('rect', 12, 37, 186, 9, None, None, [[('Je note :  ', {'gras': True}), ('+  réussi seul       ±  réussi avec aide       −  non réussi', {})]], 11, marge=(1, 0), nom='Codes'); C = [('N°', 9), ('Élève', 57), ('Dit la règle', 24), ('L\'explique', 24), ('Fiche 2 sur 4', 24), ('Fiche 3', 24), ('Billet sur 2', 24)]; x = 12
+    z = Z[n]; code = code_(n); L.page(); L.entete(code, 7, f'Grille d\'observation, groupe {g}', 'p-loupe', '16 élèves', 'Pour l\'enseignant, pendant la séance', eleve=False); L.forme('rect', 12, 37, 186, 9, None, None, [[('Je note :  ', {'gras': True}), ('+  réussi seul       ±  réussi avec aide       −  non réussi', {})]], 11, marge=(1, 0), nom='Codes'); C = [('N°', 9), ('Élève', 57), ('Dit la règle', 24), ('L\'explique', 24), ('Fiche 2 sur 4', 24), ('Fiche 3', 24), ('Billet sur 2', 24)]; x = 12
     for j, (t, w) in enumerate(C):
         L.forme('rect', x, 48, w, 10, G3, NOIR, t, 10, True, al='c', marge=(0, 0), nom=t)
         for i in range(16): L.forme('rect', x, 58 + i * 10, w, 10, BL, NOIR, str(i + 1) if j == 0 else noms[i] if j == 1 and noms else '', 10.5, j == 0, al='c' if j == 0 else 'g', marge=(1.5, 0), ep=.75, nom='Case')
@@ -170,7 +171,7 @@ def f7(L, n, g, noms):
     L.boite(12, 222, 186, 54, [[('Objectif : ', {'gras': True}), (OBJ[n], {})], [('Fiche 2 : ', {'gras': True}), ('0, 1 ou 2 sur 4 : fiche 5 avec l\'enseignant. 3 ou 4 sur 4 : objectif atteint.', {})], [('Difficulté à surveiller : ', {'gras': True}), (z['dif'] + '.', {})], 'Élèves à revoir : ………………………………………………………………………………………', '………………………………………………………………………………………………………………'], r=4, pt=10.5, an='m', marge=(4, 2), interl=1.25)
 def fiches(n, out, noms={}):
     """Feuille de l'élève (deux pages), corrigé (deux pages), matériel et grilles pour l'enseignant (trois pages)."""
-    import ma_compact; code = f'MA {n:02d}'
+    import ma_compact; code = code_(n)
     L = Livret(f'{code} - Fiches de l\'élève', code); ma_compact.deux(L, n, False); L.sauver(f'{out}/{code} - Fiches de l\'élève.docx')
     L = Livret(f'{code} - Corrigé', code); ma_compact.deux(L, n, True); L.sauver(f'{out}/{code} - Corrigé.docx')
     L = Livret(f'{code} - Matériel et grilles', code); f6(L, n); [f7(L, n, g, noms.get(str(g))) for g in (1, 2)]; L.sauver(f'{out}/{code} - Matériel et grilles.docx')

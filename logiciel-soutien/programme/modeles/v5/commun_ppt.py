@@ -5,7 +5,7 @@ def riche(t, coul=TEAL): return [(p, {'gras': True, 'coul': coul}) if i % 2 else
 def bandeau(d, x, y, w, h, t, f=VERTC, c=VERT, pt=26, nom='Bandeau', al='c'): return d.forme(F.ROUNDED_RECTANGLE, x, y, w, h, f, c, t, ajuste(t if isinstance(t, str) else ' '.join(t), w - 40, h - 10, pt), True, c, al, ray=16, nom=nom, marge=(18, 4))
 def couverture(D, disc, n, titre, sous, imgs, dis, rep):
     def f(d):
-        d.carte(48, 96, 600, 400, BRUN, None, nom='Tableau'); d.forme(F.ROUNDED_RECTANGLE, 76, 124, 330, 36, OR, None, f'{disc} · séance {n}', 17, True, BRUN, ray=.5, nom='Discipline')
+        d.carte(48, 96, 600, 400, BRUN, None, nom='Tableau'); d.forme(F.ROUNDED_RECTANGLE, 76, 124, 330, 36, OR, None, f'{disc} · séance {n}' if isinstance(n, int) else n, 17, True, BRUN, ray=.5, nom='Discipline')
         t = d.s.shapes.title; t.left, t.top, t.width, t.height = [Emu(v * PX) for v in (76, 176, 544, 220)]; r = t.text_frame.paragraphs[0].runs[0]; p = 46
         while p > 28:
             lig, cur = 1, 0

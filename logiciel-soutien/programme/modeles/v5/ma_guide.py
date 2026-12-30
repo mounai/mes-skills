@@ -13,7 +13,7 @@ def detail(n, k, i, q, r):
     if O: return egal(q, r) + ' ' + ' ; '.join(p[0] for p in O.pas) + '.' + (f' Vérification : {O.verif}.' if hasattr(O, 'verif') else '')
     return egal(q, r) + ' ' + (explic(n, k, i) or '')
 def fiche(n, out):
-    z, p = Z[n], P[n]; code = f'MA {n:02d}'; C, S, M, E, op = z['cm'], z['sit'], z['modele'], z['err'], z['obj']; O = poser_op(M['q']); pas = O.pas if O and M['vis']['type'] != 'partage' else M['pas']; cher = ' '.join(x.strip() for x in phrases(S['txt']) if '?' in x) or phrases(S['txt'])[-1].strip()
+    z, p = Z[n], P[n]; code = code_(n); C, S, M, E, op = z['cm'], z['sit'], z['modele'], z['err'], z['obj']; O = poser_op(M['q']); pas = O.pas if O and M['vis']['type'] != 'partage' else M['pas']; cher = ' '.join(x.strip() for x in phrases(S['txt']) if '?' in x) or phrases(S['txt'])[-1].strip()
     gestes = ['La règle est oubliée : montrer la phrase de « Je retiens » qui manque, puis reprendre l\'étape.']; comp = z['dom'] + '.'; mode = ['avec la classe', 'à deux', 'seul, sur l\'ardoise']
     PG = [poser_op(q).pas if poser_op(q) else p['G'][i] for i, (q, r) in enumerate(z['guide'])]
     pbcor = []; Rg = REGLES[n]; G_ = Rg.get('posee')
