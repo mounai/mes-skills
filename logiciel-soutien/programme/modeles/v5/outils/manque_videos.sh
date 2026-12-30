@@ -1,0 +1,3 @@
+# textes des vidéos pas encore traduits : bash outils/manque_videos.sh S01 P01 C01g1… → /tmp/w/ar/v/NOM.json (vide ou absent = rien à traduire)
+cd "$(dirname $0)/../manim"; export SOUTIEN_LANGUE=ar; mkdir -p /tmp/w/ar/v
+printf '%s\n' $* | xargs -P4 -I{} sh -c 's={}; case $s in P*|M*) src=scenes_op;; C*) grep -q "\"$s\"" corr.json && src=scenes_op || src=scenes_corr;; *) src=scenes_ma;; esac; rm -f /tmp/w/ar/v/$s.json; SOUTIEN_MANQUE=/tmp/w/ar/v/$s.json /tmp/manimenv/bin/manim render -ql -s --dry_run --media_dir /tmp/manim/dry/$s -v ERROR --progress_bar none $src.py $s 2>&1 | grep -iE "error|exception|line [0-9]+" | head -5 | sed "s/^/$s /"'

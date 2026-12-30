@@ -28,14 +28,14 @@ def sens(D, S, mn=4):
             ws = [max(largeur(n, 17, True) + 22, 84, largeur(t, pe, True) + 12) if t[0].isalnum() else 48 for t, n, _ in S['expr']]
             if sum(ws) + 8 * (len(ws) - 1) <= 640 or pe < 30: break
             pe -= 2
-        tot = sum(ws) + 8 * (len(ws) - 1); x = 566 + (666 - tot) / 2; pos = []
+        bl = d.bloc(); bl.__enter__(); tot = sum(ws) + 8 * (len(ws) - 1); x = 566 + (666 - tot) / 2; pos = []
         for (t, n, c), w in zip(S['expr'], ws): pos.append((t, n, c, x, w)); x += w + 8
         E = [d.texte(x, 186, w, 100, t, pe, True, c, 'c', 'm', nom=f'Écriture : {t}') for t, n, c, x, w in pos]; d.clic('L\'écriture mathématique apparaît.', 'Comment l\'écrit-on ?', ' '.join(p[0] for p in pos)); d.entre(E, 'fondu')
         nb_ = [p for p in pos if p[0][0].isdigit()]; k = 0
         for grp, dis, rep_ in ((nb_[:-1], 'Comment s\'appellent ces nombres ?', S['dire'][1]), (nb_[-1:], 'Comment s\'appelle le résultat ?', S['dire'][2])):
             d.clic('Les noms apparaissent.' if k == 0 else 'Le nom du résultat apparaît.', dis, rep_); k += 1
             for t, n, c, x, w in grp: d.entre([d.trace([(x + w / 2, 296), (x + w / 2, 330)], c, 3, f'Lien {n}'), d.forme(F.ROUNDED_RECTANGLE, x, 330, w, 54, BLANC, c, n, 17, True, c, ray=14, ep=2.5, nom=f'Nom : {n}', marge=(2, 2))], 'fondu')
-        q = d.forme(F.ROUNDED_RECTANGLE, 590, 402, 618, 62, OR, BRUN, [[('Elle répond à : ', {}), (S['question'], {'coul': ORANGE})]], ajuste('Elle répond à : ' + S['question'], 570, 40, 27), True, BRUN, ray=16, nom='Question'); d.clic('La question à laquelle l\'opération répond apparaît.', 'À quelle question répond-elle ?', S['question']); d.entre(q, 'zoom')
+        bl.__exit__(); q = d.forme(F.ROUNDED_RECTANGLE, 590, 402, 618, 62, OR, BRUN, [[('Elle répond à : ', {}), (S['question'], {'coul': ORANGE})]], ajuste('Elle répond à : ' + S['question'], 570, 40, 27), True, BRUN, ray=16, nom='Question'); d.clic('La question à laquelle l\'opération répond apparaît.', 'À quelle question répond-elle ?', S['question']); d.entre(q, 'zoom')
         p = S['propriete']; d.clic('La propriété apparaît.', S.get('qprop', 'Et si on change l\'ordre ?'), p); d.entre([d.forme(F.ROUNDED_RECTANGLE, 48, 500, 1184, 92, 'FFF3C4', ORF, p, ajuste(p, 1050, 76, 27), True, ENCRE, ray=16, nom='Propriété', marge=(76, 4)), d.image('p-ampoule', 66, 526, 40, 40, 'Ampoule')], 'gauche', 0, 600)
         d.clics[0].update(fais='Demander d\'abord ce que les élèves savent déjà.', dis=S['titre'], rep=S['dire'][0])
     D.diapo(f, titre=S['titre'], etape=2, minutes=mn, activite='Sens et vocabulaire', consigne='Regarde l\'histoire, puis nomme chaque nombre.')
@@ -66,9 +66,9 @@ def formule(d, F_, x, y, w, h, cache, nom):
         ws = [max(largeur(t, pf, True) + 30, 90) if k else largeur(t, pf + 4, True) + 14 for t, k in F_]; tot = sum(ws) + 8 * (len(ws) - 1)
         if tot <= w or pf < 16: break
         pf -= 1
-    X = x + (w - tot) / 2; g = []
+    X = x + (w - tot) / 2; g = []; bl = d.bloc(); ltr = AR and not any(ARA.search(tr(t, False)) for t, _ in F_); ltr and bl.__enter__()
     for (t, k), tx, W in zip(F_, T_, ws): c = VERT if k and t == F_[-1][0] else BRUN; g.append(d.forme(F.ROUNDED_RECTANGLE, X, y, W, h, BLANC, c, tx, pf, True, ORANGE if cache else c, ray=14, ep=2.5, nom=f'{nom} : {t}', marge=(2, 2)) if k else d.texte(X, y, W, h, t, pf + 4, True, ENCRE, 'c', 'm', nom=f'{nom} : {t}')); X += W + 8
-    return g
+    ltr and bl.__exit__(); return g
 def je_retiens(D, R, illus, mn=2):
     """illus(d, x, y, w, h) dessine l'exemple, dans le cadre de droite."""
     P = R['regle']
@@ -103,10 +103,11 @@ def compris(D, R, mn=3):
 def remediation(D, M, mn=1):
     L_, C = M['lignes'], M['coul']; n = len(L_[0]); w, h = 1184 / n, 74
     def f(d):
+        bl = d.bloc(); bl.__enter__()
         for j, t in enumerate(M['tete']): 
             if t: d.forme(F.ROUNDED_RECTANGLE, 48 + j * w + 4, 172, w - 8, 44, C[j], None, t, 21, True, BLANC, ray=12, nom=f'Colonne {t}')
         for i, l in enumerate(L_):
             y = 226 + i * (h + 8); der = i == len(L_) - 1; g = [d.forme(F.ROUNDED_RECTANGLE, 48 + j * w + 4, y, w - 8, h, OR if der and j else BLANC, C[j], v, ajuste(v, w - 24, h - 10, 36), True, C[j], ray=12, ep=2, nom=f'Ligne {i + 1} : {v}') for j, v in enumerate(l)]; d.clic(f'La ligne {i + 1} apparaît.', M['dire'][i], ' ; '.join(l)); d.entre(g[0], 'fondu'); [d.entre(o, 'zoom', 300 + 350 * j, 350) for j, o in enumerate(g[1:])]
-        d.clic('Le résultat apparaît.', 'Trouve-t-on le même résultat ?', M['dire'][-1]); d.entre(bandeau(d, 48, 226 + len(L_) * (h + 8) + 14, 1184, 92, M['fin'], pt=38, nom='Résultat'), 'gauche', 0, 700)
+        bl.__exit__(); d.clic('Le résultat apparaît.', 'Trouve-t-on le même résultat ?', M['dire'][-1]); d.entre(bandeau(d, 48, 226 + len(L_) * (h + 8) + 14, 1184, 92, M['fin'], pt=38, nom='Résultat'), 'gauche', 0, 700)
         d.clics[0].update(fais='Cette page sert si quatre élèves ou plus n\'ont pas compris. Sinon, passer aux exercices.', dis='On regarde le même calcul d\'une autre façon.', rep='')
     D.diapo(f, titre='On reprend autrement', etape=3, minutes=mn, activite='Remédiation immédiate', consigne=M['consigne'])

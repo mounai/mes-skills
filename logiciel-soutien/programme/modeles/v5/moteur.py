@@ -12,6 +12,7 @@ from pptx.opc.package import Part
 from pptx.opc.packuri import PackURI
 from PIL import ImageFont, Image, ImageDraw, ImageFilter
 
+import langue; from langue import AR, tr, ARA
 ICI = os.path.dirname(os.path.abspath(__file__)); IMG = os.environ.get('SOUTIEN_IMG', '/tmp/gen/img5')
 PX = 9525; L, H = 1280, 720
 BRUN, OR, ORF, CREME, ENCRE = '713D1C', 'FDE9B8', 'D4A21E', 'FFF9EE', '2B211B'
@@ -29,15 +30,20 @@ def en_lettres(n):
     return d if not u else d + (' et un' if u == 1 else '-' + NOMBRES[u])
 
 _pol = {}
-def police(pt, gras=False, titre=False):
-    k = (round(pt * 10), gras, titre)
+def police(pt, gras=False, titre=False, ar=False):
+    k = (round(pt * 10), gras, titre, ar)
     if k not in _pol:
         f = ('/Caladea-Bold.ttf' if gras else '/Caladea-Regular.ttf') if titre else ('/LiberationSans-Bold.ttf' if gras else '/LiberationSans-Regular.ttf')
+        if ar: f = '/DejaVuSans-Bold.ttf' if gras else '/DejaVuSans.ttf'       # plus large que l'arabe d'Arial : marge de sécurité
         import subprocess
         if f not in _pol: _pol[f] = [l.split(':')[0] for l in subprocess.run(['fc-list'], capture_output=True, text=True).stdout.splitlines() if f in l][0]
         _pol[k] = ImageFont.truetype(_pol[f], round(pt * 10))
     return _pol[k]
-def largeur(t, pt, gras=False, titre=False): return police(pt, gras, titre).getlength(t) / 10 / .75   # en px
+def largeur(t, pt, gras=False, titre=False):
+    if AR:
+        t = tr(t, False)
+        if ARA.search(t): return sum(police(pt, gras, titre, bool(ARA.search(m))).getlength(m) for m in re.split(r'(\s+)', t)) / 10 / .75
+    return police(pt, gras, titre).getlength(t) / 10 / .75   # en px
 
 def cloche(chemin):
     """Une cloche douce (deux partiels amortis), créée ici : aucun son extérieur."""
@@ -62,6 +68,7 @@ def fond(chemin):
 NS = 'xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"'
 
 def typo(t):
+    if AR and ARA.search(t): return langue.bidi(t)
     """Espaces insécables : ponctuation, milliers, unités."""
     t = re.sub(r' ([?!:;»%])', '\u00a0\\1', t).replace('« ', '«\u00a0').replace('= …', '=\u00a0…'); t = re.sub(r'(?<=\d) (?=\d{3}(?!\d))', '\u00a0', t)
     return re.sub(r'(\d) (?=(DH|km|cm|mm|m|kg|g|h|min|L|cL|mL|cm²|m²)\b)', '\\1\u00a0', re.sub(r'(\d) h (?=\d\d)', '\\1\u00a0h\u00a0', t))
@@ -69,7 +76,7 @@ class Deck:
     def __init__(self, titre, etapes, sujet='', etats=False):
         self.etats, self.etapes, self.diapos, self.guide = etats, etapes, [], []
         p = self.p = Presentation(); p.slide_width, p.slide_height = Emu(L * PX), Emu(H * PX)
-        cp = p.core_properties; cp.title, cp.author, cp.subject, cp.keywords, cp.comments = titre, 'École ELHOUAOUES, soutien scolaire', sujet, '', ''
+        cp = p.core_properties; cp.title, cp.author, cp.subject, cp.keywords, cp.comments = tr(titre), 'École ELHOUAOUES, soutien scolaire', tr(sujet), '', ''
         os.makedirs(IMG, exist_ok=True); fnd = IMG + '/fond.png'; fond(fnd); self.son = IMG + '/cloche.wav'; cloche(self.son)
         # une seule mise en page : « Titre seul »
         m = p.slide_master; garder = p.slide_layouts[5]
@@ -90,7 +97,7 @@ class Deck:
         for k, v in dict(dk1=ENCRE, lt1=BLANC, dk2=BRUN, lt2=CREME, accent1=BRUN, accent2=ORF, accent3=ORANGE, accent4=TEAL, accent5=VERT, accent6=BLEU).items():
             e = x.find(f'.//{A}clrScheme/{A}{k}'); [e.remove(c) for c in list(e)]; etree.SubElement(e, A + 'srgbClr').set('val', v)
         x.set('name', 'Soutien'); x.find(f'.//{A}majorFont/{A}latin').set('typeface', TITRE); x.find(f'.//{A}minorFont/{A}latin').set('typeface', TEXTE); th._blob = etree.tostring(x, xml_declaration=True, encoding='UTF-8', standalone=True)
-        ts = m._element.find('.//' + qn('p:titleStyle') + '/' + qn('a:lvl1pPr')); ts.set('algn', 'l'); rp = ts.find(qn('a:defRPr')); rp.set('sz', '3000'); rp.set('b', '1')
+        ts = m._element.find('.//' + qn('p:titleStyle') + '/' + qn('a:lvl1pPr')); ts.set('algn', 'r' if AR else 'l'); AR and ts.set('rtl', '1'); rp = ts.find(qn('a:defRPr')); rp.set('sz', '3000'); rp.set('b', '1')
         sf = rp.find(qn('a:solidFill')); [sf.remove(c) for c in list(sf)]; etree.SubElement(sf, qn('a:schemeClr')).set('val', 'tx2')
         self._total = None
     def total(self, n): self._total = n
@@ -108,12 +115,16 @@ class Deck:
 
 ALG = {'g': PP_ALIGN.LEFT, 'c': PP_ALIGN.CENTER, 'd': PP_ALIGN.RIGHT}; ANC = {'h': MSO_ANCHOR.TOP, 'm': MSO_ANCHOR.MIDDLE, 'b': MSO_ANCHOR.BOTTOM}
 
+class Bloc:
+    def __init__(s, d, cle=None): s.d = d; s.cle = cle
+    def __enter__(s): s.avant = s.d.bloc_; s.d.nbloc += 1; s.d.bloc_ = s.cle or s.avant or f'b{s.d.nbloc}'; return s
+    def __exit__(s, *a): s.d.bloc_ = s.avant
 class Diapo:
     def __init__(self, deck, titre=None, etape=None, consigne=None, numero=None, cachee=False, minutes=None, activite=None, nu=False, fluide=False):
         self.deck, self.titre, self.etape, self.minutes, self.activite, self.cachee = deck, titre, etape, minutes, activite, cachee
         self.num = numero or len(deck.diapos) + 1; self.s = deck.p.slides.add_slide(deck.lay); self.alertes = []
         self.clics = [dict(eff=[], fais='La diapositive s\'affiche.', dis='', rep='', auto=True)]; self.interactifs = []; self.grp = {}; self.sons = None; self.videos = []; self.fluide = fluide
-        t = self.s.shapes.title; t.text_frame.text = titre or ''; b = t.text_frame._txBody.bodyPr
+        self.blocs, self.bloc_, self.nbloc, self.fich = {}, None, 0, {}; t = self.s.shapes.title; t.text_frame.text = typo(tr(titre or '')); b = t.text_frame._txBody.bodyPr
         for a in ('lIns', 'rIns', 'tIns', 'bIns'): b.set(a, '0')
         b.set('anchor', 'ctr'); [b.remove(c) for c in list(b)]; etree.SubElement(b, qn('a:noAutofit'))
         if titre and largeur(titre, 30, True, True) > 1184: self.alertes.append('titre trop long')
@@ -121,11 +132,17 @@ class Diapo:
         if cachee: self.s._element.set('show', '0')
         if etape is not None: self.barre(etape)
         if consigne: self.consigne(consigne)
-        txt = f'{self.num} · {en_lettres(self.num)}'; w = largeur(txt, 12, True) + 40
+        txt = f'{self.num} · {(langue.en_lettres if AR else en_lettres)(self.num)}'; w = largeur(txt, 12, True) + 40
         self.forme(F.ROUNDED_RECTANGLE, (L - w) / 2, 678, w, 26, BRUN, None, txt, 12, True, BLANC, ray=.5, nom='Numéro')
 
     # ---- formes
+    def bloc(self):
+        """with d.bloc(): … garde l'ordre de gauche à droite dans la version arabe (calculs, tableaux de numération)."""
+        return Bloc(self)
     def _nom(self, sh, nom, alt=None):
+        if AR:
+            if self.bloc_: self.blocs[sh.shape_id] = self.bloc_
+            if alt is not None: a = tr(alt, False); alt = a if ARA.search(a) or not langue.LAT.search(a) else 'رسم توضيحي'
         if nom: sh.name = nom
         if alt is not None: sh._element.xpath('.//p:cNvPr')[0].set('descr', alt)
         return sh
@@ -151,6 +168,7 @@ class Diapo:
         tf = sh.text_frame; tf.word_wrap = plie; tf.vertical_anchor = ANC[an]; tf.margin_left = tf.margin_right = Emu(int(marge[0] * PX)); tf.margin_top = tf.margin_bottom = Emu(int(marge[1] * PX))
         if texte is None: return
         paras = texte if isinstance(texte, list) else [texte]; haut = 0
+        if AR: return self._ecrire_ar(tf, paras, pt, gras, coul, al, titre, interl, w - 2 * marge[0], h - 2 * marge[1], plie, texte)
         for i, para in enumerate(paras):
             p = tf.paragraphs[0] if i == 0 else tf.add_paragraph(); p.alignment = ALG[al]
             if interl: p.line_spacing = interl
@@ -171,13 +189,76 @@ class Diapo:
             if not plie and lig > 1: lig = 1
             haut += lig * max([q for _, q, _ in brut] or [pt]) / .75 * 1.17 * (interl or 1)
         if haut > h - 2 * marge[1] + 2: self.alertes.append(f'texte trop haut ({haut:.0f} > {h - 2 * marge[1]:.0f}) « {str(texte)[:50]} »')
+    def _ecrire_ar(self, tf, paras, pt, gras, coul, al, titre, interl, w, h, plie, texte):
+        P = [langue.runs(p if isinstance(p, (list, tuple)) else [p]) for p in paras]; ech = 1; al = al if self.bloc_ else {'g': 'd', 'd': 'g'}.get(al, al)
+        def mesure(e):
+            haut, large = 0, 0
+            for rs in P:
+                lig, cur = 1, 0
+                for t, o in rs:
+                    q, g = o.get('pt', pt) * e, o.get('gras', gras)
+                    for m in re.findall(r'\S+\s*', typo(t)):
+                        lw, ln = largeur(m, q, g, titre), largeur(m.rstrip(), q, g, titre); large = max(large, ln)
+                        if plie and cur + ln > w + .5 and cur > 0: lig += 1; cur = 0
+                        cur += lw
+                    if not plie: large = max(large, cur)
+                haut += lig * max([o.get('pt', pt) * e for _, o in rs] or [pt]) / .75 * (1.32 if any(ARA.search(t) for t, _ in rs) else 1.17) * (interl or 1)
+            return haut, large
+        while ech > .55:
+            a, b = mesure(ech)
+            if a <= h + 2 and b <= w + 1: break
+            ech -= .04
+        else: self.alertes.append(f'texte arabe trop grand « {str(texte)[:60]} »')
+        if ech < .7: self.alertes.append(f'texte arabe réduit à {ech:.2f} « {str(texte)[:60]} »')
+        for i, rs in enumerate(P):
+            p = tf.paragraphs[0] if i == 0 else tf.add_paragraph(); p.alignment = ALG[al]; ar = any(ARA.search(t) for t, _ in rs)
+            if ar: p._p.get_or_add_pPr().set('rtl', '1')
+            if interl: p.line_spacing = interl
+            for t, o in rs:
+                if not t: continue
+                z = p.add_run(); z.text = typo(t); f = z.font; f.size = Pt(round(o.get('pt', pt) * ech * 2) / 2); f.bold = o.get('gras', gras); f.italic = (o.get('ital') or None) if not ar else None; f.color.rgb = RGBColor.from_string(o.get('coul', coul))
+                if titre or o.get('titre'): f.name = TITRE
+                if o.get('sou'): f.underline = True
+                r = z._r.get_or_add_rPr(); r.set('lang', 'ar-MA' if ARA.search(t) else 'fr-FR'); etree.SubElement(r, qn('a:cs')).set('typeface', TEXTE)
+    def miroir(self):
+        """Version arabe : la diapositive se lit de droite à gauche. Les blocs (calculs) se déplacent d'une pièce, sans s'inverser."""
+        if not AR: return
+        T = {s.shape_id: s for s in self.s.shapes}; B = {}
+        for i, b in self.blocs.items():
+            if i in T: s = T[i]; q = B.setdefault(b, [1e12, -1e12]); q[0] = min(q[0], s.left); q[1] = max(q[1], s.left + s.width)
+        for i, s in T.items():
+            e = s._element; b = self.blocs.get(i)
+            if b: s.left = Emu(int(s.left + L * PX - B[b][0] - B[b][1])); continue
+            if e.tag == qn('p:sp') and e.find(qn('p:spPr')).find(qn('a:xfrm')) is None: continue
+            s.left = Emu(L * PX - s.left - s.width); sp = e.find(qn('p:spPr')); x = sp.find(qn('a:xfrm')); g = sp.find(qn('a:prstGeom'))
+            if sp.find(qn('a:custGeom')) is not None or (g is not None and g.get('prst') in ('rightArrow', 'line')) or re.match(r'(amine|lila|samir|salma|maitre|eleve)', self.fich.get(i, '')): x.set('flipH', '1')
+            if g is not None and 'Callout' in g.get('prst', ''):
+                for q in g.iter(qn('a:gd')):
+                    if q.get('name') == 'adj1': q.set('fmla', f'val {-int(q.get("fmla").split()[1])}')
+            bp = e.find('.//' + qn('a:bodyPr'))
+            if bp is not None and bp.get('lIns') != bp.get('rIns'): l, r = bp.get('lIns', '91440'), bp.get('rIns', '91440'); bp.set('lIns', r); bp.set('rIns', l)
+        for eff in [c['eff'] for c in self.clics] + [e for _, e in self.interactifs]:
+            for e in eff:
+                if e['sh'].shape_id in self.blocs: continue
+                c = e['corps']
+                if 'wipe(left)' in c: e['corps'] = c.replace('wipe(left)', 'wipe(right)'); e['sub'] = 2
+                elif 'wipe(right)' in c: e['corps'] = c.replace('wipe(right)', 'wipe(left)'); e['sub'] = 8
+                elif 'path="' in c:
+                    z = re.search(r'path="([^"]*)"', c)[1].split(' '); k = 0
+                    for j, v in enumerate(z):
+                        if v in 'MLE': k = 0; continue
+                        if k == 0: z[j] = f'{-float(v):.5f}'
+                        k += 1
+                    e['corps'] = re.sub(r'path="[^"]*"', 'path="' + ' '.join(z) + '"', c)
     def image(self, nom, x, y, w=None, h=None, alt='', de=None):
         ch = nom if os.path.isabs(nom) else f'{IMG}/{nom}.png'; iw, ih = Image.open(ch).size
         if w and h:
             r = min(w / iw, h / ih); x += (w - iw * r) / 2; y += (h - ih * r) / 2; w, h = iw * r, ih * r
         elif w: h = ih * w / iw
         else: w = iw * h / ih
-        sh = self.s.shapes.add_picture(ch, *[Emu(int(round(v * PX))) for v in (x, y, w, h)]); return self._nom(sh, de or 'Illustration', alt or 'Illustration')
+        sh = self.s.shapes.add_picture(ch, *[Emu(int(round(v * PX))) for v in (x, y, w, h)])
+        if AR: self.fich[sh.shape_id] = os.path.basename(ch)
+        return self._nom(sh, de or 'Illustration', alt or 'Illustration')
     def ligne(self, x1, y1, x2, y2, coul=BRUN, ep=2, tirets=False, fleche=False, nom='Trait'):
         return self.trace([(x1, y1), (x2, y2)], coul, ep, nom, fleche, tirets)
     def trace(self, pts, coul=BLEU, ep=6, nom='Tracé', fleche=False, tirets=False):
@@ -293,6 +374,7 @@ class Diapo:
         cond = '<p:cond delay="indefinite"/>' + ('<p:cond evt="onBegin" delay="0"><p:tn val="2"/></p:cond>' if auto else '') if not inter else '<p:cond delay="0"/>'
         return f'<p:par><p:cTn id="{a}" fill="hold"><p:stCondLst>{cond}</p:stCondLst><p:childTnLst><p:par><p:cTn id="{b}" fill="hold"><p:stCondLst><p:cond delay="0"/></p:stCondLst><p:childTnLst>{corps}</p:childTnLst></p:cTn></p:par></p:childTnLst></p:cTn></p:par>'
     def finir(self):
+        self.miroir()
         el = self.s._element; self._n = 2; gr = []
         for i, c in enumerate(self.clics):
             if c['eff']: gr.append(self._groupe(c['eff'], auto=(i == 0)))
@@ -317,10 +399,18 @@ class Diapo:
             if i == 0 and not (c['dis'] or c['rep']) : 
                 if len(self.clics) > 1: continue
             n += [('À l\'affichage' if i == 0 else f'Clic {i}') + f' : {c["fais"]}'] + ([f'   Je dis : « {c["dis"]} »'] if c['dis'] else []) + ([f'   Réponse attendue : {c["rep"]}'] if c['rep'] else [])
+        if AR:
+            t_ = lambda x: typo(langue.tr(x)); n = [f'الشريحة {self.num}: {t_(self.titre or "")}'] + ([f'المرحلة: {t_(self.deck.etapes[self.etape])}' + (f' ({self.minutes} min)' if self.minutes else '')] if self.etape is not None else []) + ['']
+            for i, c in enumerate(self.clics):
+                if i == 0 and not (c['dis'] or c['rep']) and len(self.clics) > 1: continue
+                n += [('عند العرض' if i == 0 else f'النقرة {i}') + f': {t_(c["fais"])}'] + ([f'   أقول: « {t_(c["dis"])} »'] if c['dis'] else []) + ([f'   الجواب المنتظر: {t_(c["rep"])}'] if c['rep'] else [])
         self.s.notes_slide.notes_text_frame.text = '\n'.join(n)
+        if AR:
+            for p in self.s.notes_slide.notes_text_frame.paragraphs: q = p._p.get_or_add_pPr(); q.set('algn', 'r'); q.set('rtl', '1')
         self.deck.guide.append(dict(num=self.num, titre=self.titre, etape=self.etape, minutes=self.minutes, activite=self.activite, clics=[{k: c[k] for k in ('fais', 'dis', 'rep')} for c in self.clics], cachee=self.cachee))
         if self.alertes: print(f'  ! diapo {self.num} « {self.titre} » :', *self.alertes, sep='\n      ')
     def garder(self, k):
+        self.miroir()
         """Mode « états » : ne garde que ce qui est visible à la fin du clic k."""
         vis = {}
         for c in self.clics + [dict(eff=e) for _, e in self.interactifs]:

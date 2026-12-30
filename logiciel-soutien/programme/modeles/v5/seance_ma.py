@@ -1,5 +1,5 @@
 """PowerPoint des séances de mathématiques. Usage : python3 seance_ma.py numéro dossier [e]"""
-import sys, json, subprocess, glob
+import sys, json, langue, subprocess, glob
 from commun_ppt import *; from ma_plus import P, MA01, DESSINS, PBX; from ma_anim import MANIP, EC, SCH
 from regles import *; from ma_regles import REGLES
 _r = subprocess.run(['node', '-e', "console.log(JSON.stringify(require('../../contenus/ma-seances')))"], capture_output=True, text=True, cwd=ICI)
@@ -143,7 +143,8 @@ def construire(n, etats=False):
     D.diapo(prereq, titre='Je vérifie ce que je sais', etape=1, minutes=2, activite='Prérequis à l\'ardoise', consigne='Réponds sur l\'ardoise, puis lève-la à la cloche.')
     def situation(d):
         d.carte(48, 168, 760, 210); d.texte(76, 176, 704, 194, S['txt'], ajuste(S['txt'], 696, 180, 27, gras=False), an='m', nom='Problème'); d.forme(F.ROUNDED_RECTANGLE, 830, 168, 402, 210, OR, None, ray=20, nom='Fond'); w = 402 / len(p['sit']); [d.image(om(i), 838 + j * w, 184, w - 16, 178, 'Illustration du problème') for j, i in enumerate(p['sit'])]
-        bt = d.forme(F.ROUNDED_RECTANGLE, 690, 128, 118, 34, TEAL, None, 'عربي', 16, True, BLANC, ray=.5, nom='Bouton : texte en arabe'); a = arabe(d.forme(F.ROUNDED_RECTANGLE, 48, 168, 760, 210, 'FFFDF7', TEAL, S['ar'], 26, False, ENCRE, 'd', ray=16, ep=2.5, nom='Problème en arabe', marge=(26, 6))); e = d.au_clic_sur(bt); d.entre(a, 'fondu', 0, 300, ou=e); d.sort(a, 'fondu', 12000, 300, ou=e)
+        if not langue.AR:
+            bt = d.forme(F.ROUNDED_RECTANGLE, 690, 128, 118, 34, TEAL, None, 'عربي', 16, True, BLANC, ray=.5, nom='Bouton : texte en arabe'); a = arabe(d.forme(F.ROUNDED_RECTANGLE, 48, 168, 760, 210, 'FFFDF7', TEAL, S['ar'], 26, False, ENCRE, 'd', ray=16, ep=2.5, nom='Problème en arabe', marge=(26, 6))); e = d.au_clic_sur(bt); d.entre(a, 'fondu', 0, 300, ou=e); d.sort(a, 'fondu', 12000, 300, ou=e)
         cher = ' '.join(x.strip() for x in phrases(S['txt']) if '?' in x) or phrases(S['txt'])[-1].strip(); K = [('Je cherche', cher, TEAL), ('J\'estime', S['est'], ORANGE), ('Je choisis', S['op'], BRUN)]
         Q = [('Que cherche-t-on ?', cher), ('Sans calculer, quel est l\'ordre de grandeur ?', S['est']), ('Quel calcul ou quelle méthode choisir ?', S['op'])]
         for i, (t, v, c) in enumerate(K): x = 48 + i * 400; g = [d.carte(x, 400, 384, 214, nom=t), d.etiquette(x + 16, 414, t, c, pt=17, h=34), d.texte(x + 20, 456, 344, 150, v, ajuste(v, 336, 140, 26 if i < 2 else 32), i == 2, ENCRE if i < 2 else BRUN, 'c', 'm', nom=f'{t} : texte')]; d.clic(f'« {t} » apparaît.', Q[i][0], Q[i][1]); d.entre(g, 'fondu')

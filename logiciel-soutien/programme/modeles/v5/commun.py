@@ -38,6 +38,22 @@ class ToilePPT(Toile):
         a, b, c = pts; return [s.trait(*a, *b, trait, ep, nom), s.trait(*b, *c, trait, ep, nom), s.trait(*c, *a, trait, ep, nom)]
     def texte(s, x, y, w, h, t, pt, gras=True, coul=ENCRE, al='c', nom=None): return s.d.texte(s.x + x * s.k, s.y + y * s.k, w * s.k, h * s.k, t, max(9, round(pt * s.k * 2) / 2), gras, coul, al, 'm', nom=nom or f'Texte : {t}', plie=False)
     def image(s, n, x, y, w, h, alt=''): return s.d.image(om(n), s.x + x * s.k, s.y + y * s.k, w * s.k, h * s.k, alt or n)
+if AR:
+    import itertools; _num = itertools.count(1)
+    def cle(s):
+        if not hasattr(s, 'cle_'): s.cle_ = next(_num)      # id() est réutilisé par Python : numéro propre à chaque dessin
+        return s.cle_
+    def _garde(f):
+        def g(s, *a, **k):
+            with Bloc(s.d, f't{cle(s)}'): return f(s, *a, **k)
+        return g
+    for _n in ('rect', 'rond', 'trait', 'texte', 'image'): setattr(ToilePPT, _n, _garde(getattr(ToilePPT, _n)))
+    def _gardew(f):
+        def g(s, *a, **k):
+            av, s.L.ltr = s.L.ltr, s.L.ltr or cle(s)
+            try: return f(s, *a, **k)
+            finally: s.L.ltr = av
+        return g
 GRIS_NB = {'C6D6EF': 'D9D9D9', 'F4CFB8': 'BDBDBD', ORANGE: '8A8A8A', TEAL: 'C9C9C9', ORF: 'D9D9D9', OR: 'EDEDED', ORANGEC: 'EDEDED', TEALC: 'EDEDED', VERTC: 'EDEDED', BLEUC: 'EDEDED', ROSE: 'EDEDED', ROUGEC: 'FFFFFF'}
 class ToileWord(Toile):
     """k = millimètres par unité."""
@@ -56,3 +72,5 @@ class ToileWord(Toile):
     def texte(s, x, y, w, h, t, pt, gras=True, coul=ENCRE, al='c', nom=None):
         s.L.forme('rect', s.x + x * s.k - (1 if al == 'c' else 0), s.y + y * s.k - .6, w * s.k + (2 if al == 'c' else 0), h * s.k + 1.2, None, None, t, max(8, round(pt * s.f * 2) / 2), gras, al=al, marge=(0, 0), nom=nom or 'Texte')
     def image(s, n, x, y, w, h, alt=''): s.L.image(om(n), s.x + x * s.k, s.y + y * s.k, w * s.k, h * s.k, alt or n)
+if AR:
+    for _n in ('rect', 'rond', 'trait', 'texte', 'image'): setattr(ToileWord, _n, _gardew(getattr(ToileWord, _n)))

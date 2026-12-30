@@ -161,6 +161,7 @@ def f6(L, n):
             y = 47 + sum([34, 40, 48, 48, 34][:i]) + i * 2.5; L.boite(12, y, 186, h, r=3); L.pastille(15, y + 2, i + 1, 8); L.forme('rect', 26, y + 1.5, 40, 9, None, None, t, 14, True, marge=(0, 0), nom=t); L.forme('rect', 66, y + 1.5, 130, 9, None, None, a, 10.5, marge=(0, 0), nom='Conseils')
             [ligne(L, 18, y + 18 + j * 8, 174) for j in range(int((h - 14) // 8))] if i != 2 else None
 def f7(L, n, g, noms):
+    langue.LATIN.update(noms or [])
     z = Z[n]; code = f'MA {n:02d}'; L.page(); L.entete(code, 7, f'Grille d\'observation, groupe {g}', 'p-loupe', '16 élèves', 'Pour l\'enseignant, pendant la séance', eleve=False); L.forme('rect', 12, 37, 186, 9, None, None, [[('Je note :  ', {'gras': True}), ('+  réussi seul       ±  réussi avec aide       −  non réussi', {})]], 11, marge=(1, 0), nom='Codes'); C = [('N°', 9), ('Élève', 57), ('Dit la règle', 24), ('L\'explique', 24), ('Fiche 2 sur 4', 24), ('Fiche 3', 24), ('Billet sur 2', 24)]; x = 12
     for j, (t, w) in enumerate(C):
         L.forme('rect', x, 48, w, 10, G3, NOIR, t, 10, True, al='c', marge=(0, 0), nom=t)

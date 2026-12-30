@@ -7,7 +7,7 @@ from docx.oxml import parse_xml
 from docx.oxml.ns import qn
 from PIL import Image, ImageDraw, ImageFont
 from xml.sax.saxutils import escape
-import moteur, ecriture
+import moteur, ecriture, langue; from langue import AR, ARA
 IMG = moteur.IMG; TMP = f'/tmp/gen/nb{os.getpid()}'; os.makedirs(TMP, exist_ok=True); __import__('atexit').register(__import__('shutil').rmtree, TMP, True); E = lambda mm: int(round(mm * 36000))
 NS = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main" xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture" xmlns:wps="http://schemas.microsoft.com/office/word/2010/wordprocessingShape" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"'
 NOIR, G1, G2, G3, BL = '1A1A1A', '555555', 'BDBDBD', 'EDEDED', 'FFFFFF'
@@ -17,7 +17,7 @@ def larg(t, pt, gras=False): return moteur.largeur(t, pt, gras) * .75 * .352778 
 
 class Livret:
     def __init__(s, titre, pied):
-        s.d = Document(); s.n = 0; s.pied = pied; s.alertes = []; sec = s.d.sections[0]; sec.page_width, sec.page_height = Mm(210), Mm(297)
+        s.d = Document(); s.ltr = None; s.bl = {}; s.garde_ = []; s.n = 0; s.pied = pied; s.alertes = []; sec = s.d.sections[0]; sec.page_width, sec.page_height = Mm(210), Mm(297)
         sec.left_margin = sec.right_margin = Mm(12); sec.top_margin = Mm(10); sec.bottom_margin = Mm(8); sec.footer_distance = Mm(4); sec.header_distance = Mm(4); s.d.core_properties.title = titre; s.d.core_properties.author = 'École ELHOUAOUES, soutien scolaire'
         st = s.d.styles['Normal']; st.font.name = 'Arial'; st.font.size = Pt(11); st.element.rPr.rFonts.set(qn('w:eastAsia'), 'Arial'); st.element.rPr.rFonts.set(qn('w:cs'), 'Arial'); st.paragraph_format.space_after = Pt(0); s.np = 0
     def page(s):
@@ -25,18 +25,52 @@ class Livret:
         if s.np > 1: s.p.paragraph_format.page_break_before = True
         s.nom = f'page {s.np}'
         return s
-    def sauver(s, f): s.d.save(f); [print('  !', a) for a in s.alertes]; s.alertes = []
+    def sauver(s, f):
+        for L_ in s.bl.values():
+            a, b = min(x for x, _, _ in L_), max(x + w for x, w, _ in L_)
+            for x, w, e in L_: e.text = str(E(x + 210 - a - b))
+        s.d.save(f); [print('  !', a) for a in s.alertes]; s.alertes = []
     def _ancre(s, x, y, w, h, corps, nom, uri, alt=''):
+        x0 = x; x = 210 - x - w if AR and not s.ltr else x
         s.n += 1; g = f'<a:graphic><a:graphicData uri="{uri}">{corps}</a:graphicData></a:graphic>'
         an = f'<wp:anchor distT="0" distB="0" distL="0" distR="0" simplePos="0" relativeHeight="{251658240 + s.n * 1024}" behindDoc="0" locked="0" layoutInCell="1" allowOverlap="1"><wp:simplePos x="0" y="0"/><wp:positionH relativeFrom="page"><wp:posOffset>{E(x)}</wp:posOffset></wp:positionH><wp:positionV relativeFrom="page"><wp:posOffset>{E(y)}</wp:posOffset></wp:positionV><wp:extent cx="{E(w)}" cy="{E(h)}"/><wp:effectExtent l="0" t="0" r="0" b="0"/><wp:wrapNone/><wp:docPr id="{s.n}" name="{escape(nom)}" descr="{escape(alt, {chr(34): "&quot;"})}"/><wp:cNvGraphicFramePr/>{g}</wp:anchor>'
         dr = f'<w:drawing>{an}</w:drawing>'
         if 'wordprocessingShape' in uri: dr = f'<mc:AlternateContent><mc:Choice Requires="wps">{dr}</mc:Choice></mc:AlternateContent>'
-        s.p._p.append(parse_xml(f'<w:r {NS}><w:rPr><w:noProof/></w:rPr>{dr}</w:r>'))
+        el = parse_xml(f'<w:r {NS}><w:rPr><w:noProof/></w:rPr>{dr}</w:r>'); s.p._p.append(el)
+        if AR and s.ltr: s.bl.setdefault((s.np, s.ltr), []).append((x0, w, el.find('.//' + qn('wp:posOffset'))))
     def forme(s, g, x, y, w, h, fill=BL, trait=NOIR, texte=None, pt=11, gras=False, coul=NOIR, al='g', an='m', ep=1, tirets=False, adj=None, marge=(2.5, 1), nom='Forme', interl=1.0, retour=False):
         """g : roundRect, ellipse, rect, wedgeRoundRectCallout, line, smileyFace. texte : chaîne, ou liste de paragraphes ; un paragraphe = chaîne ou [(texte, {gras, ital, coul, pt})]."""
+        if AR and not s.ltr and adj and 'adj1' in adj: adj = {**adj, 'adj1': -adj['adj1']}
         av = ''.join(f'<a:gd name="{k}" fmla="val {int(v)}"/>' for k, v in (adj or {}).items()); ln = f'<a:ln w="{int(ep * 12700)}"><a:solidFill><a:srgbClr val="{trait}"/></a:solidFill>{"<a:prstDash val=%sdash%s/>" % (chr(34), chr(34)) if tirets == True else "<a:prstDash val=%ssysDot%s/>" % (chr(34), chr(34)) if tirets else ""}</a:ln>' if trait else '<a:ln><a:noFill/></a:ln>'
         fi = f'<a:solidFill><a:srgbClr val="{fill}"/></a:solidFill>' if fill else '<a:noFill/>'; tb = ''
-        if texte is not None:
+        if texte is not None and AR:
+            P = [langue.runs([p] if isinstance(p, str) else p) for p in (texte if isinstance(texte, list) else [texte])]; e = 1; W = w - 2 * marge[0]; HH = h - 2 * marge[1]
+            def mesure(e):
+                haut = large = 0
+                for rs in P:
+                    lig, cur = 1, 0
+                    for t, o in rs:
+                        for m in re.findall(r'\S+\s*', typo(t)):
+                            q, b = o.get('pt', pt) * e, o.get('gras', gras); lw, ln = larg(m, q, b), larg(m.rstrip(), q, b); large = max(large, ln)
+                            if cur + ln > W and cur: lig += 1; cur = 0
+                            cur += lw
+                    haut += lig * max([o.get('pt', pt) * e for _, o in rs] or [pt]) * (1.32 if any(ARA.search(t) for t, _ in rs) else 1.17) * interl * .3528
+                return haut, large
+            while e > .55:
+                a_, b_ = mesure(e)
+                if a_ <= HH + .8 and b_ <= W + .5: break
+                e -= .04
+            if e < .7: s.alertes.append(f'{s.nom} : texte arabe réduit à {e:.2f} {str(texte)[:60]}')
+            ps = []
+            for rs in P:
+                ar = any(ARA.search(t) for t, _ in rs); rr = ''
+                for t, o in rs:
+                    if not t: continue
+                    q = round(o.get('pt', pt) * e * 2); b = o.get('gras', gras); rt = bool(ARA.search(t)); rr += f'<w:r><w:rPr><w:rFonts w:ascii="Arial" w:hAnsi="Arial" w:cs="Arial"/>{"<w:b/><w:bCs/>" if b else ""}<w:color w:val="{o.get("coul", coul)}"/><w:sz w:val="{q}"/><w:szCs w:val="{q}"/>{"<w:rtl/>" if rt else ""}<w:lang w:val="fr-FR" w:bidi="ar-MA"/></w:rPr><w:t xml:space="preserve">{escape(typo(t))}</w:t></w:r>'
+                j = al if s.ltr else dict(g='d', d='g').get(al, al); j = dict(g='d', d='g').get(j, j) if ar else j      # dans un paragraphe de droite à gauche, Word inverse « left » et « right »
+                ps.append(f'<w:p><w:pPr>{"<w:bidi/>" if ar else ""}<w:spacing w:before="0" w:after="0" w:line="{round(240 * interl)}" w:lineRule="auto"/><w:jc w:val="{dict(g="left", c="center", d="right")[j]}"/></w:pPr>{rr}</w:p>')
+            tb = f'<wps:txbx><w:txbxContent>{"".join(ps)}</w:txbxContent></wps:txbx>'
+        elif texte is not None:
             ps = []; haut = 0
             for para in (texte if isinstance(texte, list) else [texte]):
                 runs = [(para, {})] if isinstance(para, str) else para; rr = ''; brut = 0
@@ -57,7 +91,7 @@ class Livret:
         rid, _ = s.d.part.get_or_add_image(f); c = f'<pic:pic><pic:nvPicPr><pic:cNvPr id="{s.n + 1}" name="{os.path.basename(f)}"/><pic:cNvPicPr/></pic:nvPicPr><pic:blipFill><a:blip r:embed="{rid}"/><a:stretch><a:fillRect/></a:stretch></pic:blipFill><pic:spPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="{E(w)}" cy="{E(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></pic:spPr></pic:pic>'
         s._ancre(x, y, w, h, c, alt or 'Image', 'http://schemas.openxmlformats.org/drawingml/2006/picture', alt)
     def fleche(s, x1, y1, x2, y2, ep=1.75):
-        c = f'<wps:wsp><wps:cNvCnPr/><wps:spPr><a:xfrm{" flipV=%s1%s" % (chr(34), chr(34)) if y2 < y1 else ""}><a:off x="0" y="0"/><a:ext cx="{E(x2 - x1)}" cy="{E(abs(y2 - y1))}"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="{int(ep * 12700)}"><a:solidFill><a:srgbClr val="{NOIR}"/></a:solidFill></a:ln></wps:spPr><wps:bodyPr/></wps:wsp>'
+        c = f'<wps:wsp><wps:cNvCnPr/><wps:spPr><a:xfrm{" flipV=%s1%s" % (chr(34), chr(34)) if (y2 < y1) != bool(AR and not s.ltr) else ""}><a:off x="0" y="0"/><a:ext cx="{E(x2 - x1)}" cy="{E(abs(y2 - y1))}"/></a:xfrm><a:prstGeom prst="line"><a:avLst/></a:prstGeom><a:ln w="{int(ep * 12700)}"><a:solidFill><a:srgbClr val="{NOIR}"/></a:solidFill></a:ln></wps:spPr><wps:bodyPr/></wps:wsp>'
         s._ancre(x1, min(y1, y2), x2 - x1, abs(y2 - y1), c, 'Trait de liaison', 'http://schemas.microsoft.com/office/word/2010/wordprocessingShape')
     # ---- composants
     def boite(s, x, y, w, h, texte=None, r=3, **k): s.forme('roundRect', x, y, w, h, texte=texte, adj={'adj': min(50000, r / min(w, h) * 100000)}, nom=k.pop('nom', 'Cadre'), **k)
