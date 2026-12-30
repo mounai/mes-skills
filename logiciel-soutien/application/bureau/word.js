@@ -1,7 +1,10 @@
 /* Exports Word : cahier journal et rapports, avec la même mise en page que les documents livrés. */
 const L = require('./lib-docx'), { p, li, h1, h2, grille, table, larg, cell, lignes, sp, D } = L;
 const saut = () => new D.Paragraph({ pageBreakBefore: true, spacing: { before: 0, after: 0, line: 20, lineRule: 'exact' }, children: [] });
-const cahier = l => l.flatMap((S, i) => [...(i ? [saut()] : []), ...L.cahier(S)]);
+/* cahier journal : dix rubriques, quatre séances par page, date laissée vide */
+const LCJ = { fr: ['Date', 'Discipline', 'Groupe', 'Séance n°', 'Horaire', 'Durée', 'Objet de la leçon', 'Objectif d\'apprentissage', 'Observations', 'Signature de l\'enseignant'], ar: ['التاريخ', 'المادة', 'الفوج', 'رقم الحصة', 'التوقيت', 'المدة', 'موضوع الدرس', 'الهدف التعلمي', 'ملاحظات', 'توقيع الأستاذ'] };
+const cahier = l => l.flatMap((S, i) => { const r = S.rtl, w = larg([1.5, 1.2, 1, 1.2, 1.25, .85]), T = LCJ[r ? 'ar' : 'fr'], so = (a, n) => w.slice(a, a + n).reduce((x, y) => x + y, 0), et = (t, a, n = 1) => cell(t, so(a, n), { span: n > 1 ? n : undefined, bold: true, fill: 'EFEFEF', size: 17, rtl: r, align: L.AlignmentType.CENTER }), v = (t, a) => cell(t || '', w[a], { bold: true, size: 19, rtl: r, align: L.AlignmentType.CENTER }), large = (t, b) => cell(t, so(1, 5), { span: 5, size: 20, bold: b, rtl: r });
+  return [...(i && i % 4 === 0 ? [saut()] : i ? [sp(140)] : []), table(w, [T.slice(0, 6).map((t, k) => et(t, k)), [S.dateSaisie || '..... / ..... / ........', S.discipline, S.groupe, S.rang, S.horaire, S.duree].map(v), [et(T[6], 0), large(S.objet, true)], [et(T[7], 0), large(S.objectif)], [et(T[8], 0, 4), et(T[9], 4, 2)], [cell(S.observations || '', so(0, 4), { span: 4, size: 19, rtl: r }), cell('', so(4, 2), { span: 2 })]], { rtl: r, h: [300, 520, 480, 700, 300, 1000] })]; });
 function rapport(R) {
   const m = R.mode, ar = m === 'ar', bi = m === 'bi', o = { rtl: ar }, X = (t, f) => bi ? (t.fr === t.ar ? [f(t.fr, false)] : [f(t.fr, false), f(t.ar, true)]) : [f(ar ? t.ar : t.fr, ar)], lig = t => bi && t.fr !== t.ar ? [String(t.fr), String(t.ar)] : String(ar ? t.ar : t.fr), k = [];
   k.push(...X(R.titre, (s, r) => p(s, { size: 32, bold: true, rtl: r, align: L.AlignmentType.CENTER, color: '1F4E66', after: 120 })));
