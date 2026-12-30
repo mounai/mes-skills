@@ -1,3 +1,3 @@
 # textes pas encore traduits : bash outils/manque_ar.sh n… → /tmp/w/ar/mN.json (un texte par ligne : [clé, exemple])
-cd "$(dirname $0)/.."; export NODE_PATH=/tmp/gen/node_modules SOUTIEN_LANGUE=ar MANIM_OUT=/tmp/manim/var; mkdir -p /tmp/w/ar
+cd "$(dirname $0)/.."; export NODE_PATH=/tmp/gen/node_modules SOUTIEN_LANGUE=ar MANIM_OUT=/tmp/manim/v; mkdir -p /tmp/w/ar
 printf '%s\n' $* | xargs -P4 -I{} sh -c 'export SOUTIEN_MANQUE=/tmp/w/ar/m{}.json SOUTIEN_IMG=/tmp/w/imgar{}; mkdir -p $SOUTIEN_IMG; cp -r --update=none /tmp/gen/img5/. $SOUTIEN_IMG/; rm -f $SOUTIEN_MANQUE; mkdir -p /tmp/w/ar/{}; for s in seance_ma ma_fiches ma_guide; do python3 $s.py {} /tmp/w/ar/{} > /tmp/w/ar/{}/$s.log 2>&1 || tail -3 /tmp/w/ar/{}/$s.log; done; sort -u $SOUTIEN_MANQUE | wc -l'
