@@ -87,7 +87,10 @@ def tr(t, note=True):
     if not AR or not isinstance(t, str): return t
     if t in LATIN: return t
     r, z = resout(t)
-    if r is not None: return accord(r)
+    if r is not None:
+        p, q = re.findall('…+', t), re.findall('…+', r)          # longueur des pointillés à remplir
+        if len(p) == len(q) and p != q: i = iter(p); r = re.sub('…+', lambda _: next(i), r)
+        return accord(r)
     if note:
         for k in z: m = motif(k); MANQUE.setdefault(m if m != k and '‖' not in k else k, k)
     return t
@@ -95,10 +98,11 @@ LRM, RLM = '\u200e', '\u200f'
 def bidi(t):
     """Garde les calculs de gauche à droite dans un paragraphe arabe."""
     if not ARA.search(t): return t
-    A = rf'(?:{NB}(?:/{NB})?|…+|\?|{UN}(?![A-Za-z]))'
-    def f(m): s = m[0]; return LRM + re.sub(r'([ \u00a0]?[+−×÷=<>≈:/][ \u00a0]?|[ \u00a0])', LRM + r'\1' + LRM, s) + LRM if re.search(r'[^\d]', s) else s
+    S = '[ \u00a0]'; DU = rf'\d+{S}h{S}(?:\d+|…+)(?:{S}min(?![A-Za-z]))?|\d+{S}min{S}\d+{S}s(?![A-Za-z])'          # heures et durées : 8 h 40, 1 h 30 min
+    A = rf'(?:{DU}|{NB}(?:/{NB})?|…+|\?|{UN}(?![A-Za-z]))'
+    def f(m): s = re.sub(rf'(?<=\d) (?=\d{{3}}(?!\d)|{UN}(?![A-Za-z]))|(?<=h) (?=\d)', '\u00a0', m[0]); return LRM + re.sub(r'([ \u00a0]?[+−×÷=<>≈:/][ \u00a0]?|[ \u00a0])', LRM + r'\1' + LRM, s) + LRM if re.search(r'[^\d]', s) else s
     f0 = f; f = lambda m: RLM + f0(m) + RLM
-    t = re.sub(rf'{NB}(?:/{NB})?(?:[ \u00a0]?{UN}(?![A-Za-z²³]))?(?:[ \u00a0]?[+−×÷=<>≈][ \u00a0]?{A}(?:[ \u00a0]{UN}(?![A-Za-z²³]))?)*', f, t)
+    t = re.sub(rf'(?:{DU}|{NB}(?:/{NB})?(?:[ \u00a0]?{UN}(?![A-Za-z²³]))?)(?:[ \u00a0]?[+−×÷=<>≈][ \u00a0]?{A}(?:[ \u00a0]{UN}(?![A-Za-z²³]))?)*', f, t)
     t = re.sub(rf'\b((?:MA|FR)[ \u00a0]){RLM}?(\d+){RLM}?', lambda m: RLM + LRM + m[1] + m[2] + LRM + RLM, t); t = re.sub(rf'{RLM}?(\d+){RLM}?([ABC])(?![A-Za-z])', lambda m: RLM + LRM + m[1] + m[2] + LRM + RLM, t)
     return re.sub(RLM + '+', RLM, re.sub(LRM + '+', LRM, t))
 def droite(paras):

@@ -19,6 +19,7 @@ for disc, n, dos in (('ma', 10, 'bilan-intermediaire'), ('ma', 19, 'bilan-final'
                     x = t.encode()
                 s.writestr(i.filename, x)
             s.close()
+            if a.startswith('cahier'): c = f'{o}/{code} - Groupe {g} - {b}.docx'; subprocess.run([sys.executable, 'bilan_compact.py', disc, str(n), str(g), c, c], cwd=ICI, check=True)      # deux pages
     w = openpyxl.load_workbook(f'{src}/{dos}/Grilles de saisie - français et maths.xlsx')
     for t in w.sheetnames[1:]:
         if not t.startswith('Maths' if disc == 'ma' else 'Français'): del w[t]

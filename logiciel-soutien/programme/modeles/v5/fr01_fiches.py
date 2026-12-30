@@ -116,5 +116,6 @@ def f7(L, g, noms):
 
 if __name__ == '__main__':
     out = sys.argv[1]; noms = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}
-    L = Livret('FR 01 - Fiches de l\'élève', 'FR 01'); [f(L, False) for f in (f1, f2a, f2b, f2c, f3, f4, f5)]; f6(L); [f7(L, g, noms.get(str(g))) for g in (1, 2)]; L.sauver(out + '/FR 01 - Fiches de l\'élève.docx')
-    L = Livret('FR 01 - Corrigé', 'FR 01'); [f(L, True) for f in (f2a, f2b, f2c, f3, f4, f5)]; L.sauver(out + '/FR 01 - Corrigé.docx')
+    import fr_compact; s = fr_compact.seance1()
+    for c, nom in ((False, 'Fiches de l\'élève'), (True, 'Corrigé')): L = Livret(f'FR 01 - {nom}', CODE); fr_compact.deux(L, s, c); L.sauver(f'{out}/FR 01 - {nom}.docx')
+    L = Livret('FR 01 - Matériel et grilles', CODE); f6(L); [f7(L, g, noms.get(str(g))) for g in (1, 2)]; L.sauver(out + '/FR 01 - Matériel et grilles.docx')

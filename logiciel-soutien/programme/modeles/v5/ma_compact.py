@@ -40,7 +40,7 @@ def cas(L, n, k, i, q, r, x, y, w, h, c):
                 if ht(tx, ww * .97, 6.5, False, 1) < ha - 7: txt(L, xx, y + 7.5, ww, ha - 7, tx, 8.5, marge=(0, 0), an='h', interl=1, nom='Étapes')
             txt(L, x + 1, y + h - 6.5, w - 2, 6, '= ' + rep(r).replace('quotient ', '').replace(', reste', ' reste'), 11, True, al='c', marge=(0, 0), nom='Résultat')
         elif lib:
-            txt(L, x + 1.5, y + 6.6, w - 3, 6.6, [[('Je commence', {'gras': True}), (' : ', {}), (aide1(O), {})]], 8, marge=(0, 0), interl=1, nom='Aide'); kk = min((w - 5) / W, (ha - 7.5) / H, .15); dessiner(ToileWord(L, x + (w - W * kk) / 2, y + 14.3, kk), O, cadre=True, vide=True)
+            txt(L, x + 1.5, y + 6.6, w - 3, 6.6, [[('Je commence : ' + aide1(O), {})]], 8, marge=(0, 0), interl=1, nom='Aide'); kk = min((w - 5) / W, (ha - 7.5) / H, .15); dessiner(ToileWord(L, x + (w - W * kk) / 2, y + 14.3, kk), O, cadre=True, vide=True)
         else: carreaux(L, x + 1, y + 7.2, w - 2, h - 7.8, 4.5)
         return
     s_ = signe(q); hq = next((v for v in (5.2, 8.6, 12, 15) if ht([s_], (w - 9) / 1.03, 9.5, True, 1) <= v), 15); txt(L, x + 7, y + .8, w - 8, hq, s_, 9.5, True, marge=(0, 0), interl=1, an='h' if hq > 6 else 'm', nom='Question'); sp = appui(n, k, i, c); bas = y + h - 7; haut = y + hq + 2

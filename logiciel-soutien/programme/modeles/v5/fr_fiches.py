@@ -187,5 +187,6 @@ def f7(L, s, g, noms):
     L.boite(12, 240, 186, 45, [[('Décisions pour la séance suivante', {'gras': True, 'pt': 11.5})], '0 sur 2 : fiche 5 avec l\'enseignant.   1 sur 2 : fiche 5 en autonomie.   2 sur 2 : fiche 2C.', ' ', 'Élèves à revoir : ………………………………………………………………………………………', ' ', '………………………………………………………………………………………………………………'], r=4, pt=11, an='h', marge=(4, 2), interl=1.1)
 if __name__ == '__main__':
     n, out = int(sys.argv[1]), sys.argv[2]; noms = json.load(open(sys.argv[3])) if len(sys.argv) > 3 else {}; s = seance(n); C = s['code']
-    L = Livret(f'{C} - Fiches de l\'élève', C); [f(L, s, False) for f in (f1, f2a, f2b, f2c, f3, f4, f5)]; f6(L, s); [f7(L, s, g, noms.get(str(g))) for g in (1, 2)]; L.sauver(f'{out}/{C} - Fiches de l\'élève.docx')
-    L = Livret(f'{C} - Corrigé', C); [f(L, s, True) for f in (f2a, f2b, f2c, f3, f4, f5)]; L.sauver(f'{out}/{C} - Corrigé.docx')
+    import fr_compact
+    for c, nom in ((False, 'Fiches de l\'élève'), (True, 'Corrigé')): L = Livret(f'{C} - {nom}', C); fr_compact.deux(L, s, c); L.sauver(f'{out}/{C} - {nom}.docx')
+    L = Livret(f'{C} - Matériel et grilles', C); f6(L, s); [f7(L, s, g, noms.get(str(g))) for g in (1, 2)]; L.sauver(f'{out}/{C} - Matériel et grilles.docx')

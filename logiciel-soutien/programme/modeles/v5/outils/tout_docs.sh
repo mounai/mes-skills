@@ -1,0 +1,6 @@
+# documents Word et PDF seulement (fiches, corrigé, matériel, fiche de l'enseignant), sans refaire les PowerPoint : bash outils/tout_docs.sh ma|fr n…  → /tmp/w/docs/…/S??
+cd "$(dirname $0)/.."; export NODE_PATH=/tmp/gen/node_modules; d=$1; shift
+if [ $# -gt 1 ]; then printf '%s\n' $* | xargs -P4 -I{} sh -c "bash outils/tout_docs.sh $d {} 2>&1 | tr '\n' ' '; echo"; exit; fi
+n=$1; N=$(printf %02d $n); [ $d = ma ] && o="/tmp/w/docs/3 Mathématiques/S$N" || o="/tmp/w/docs/2 Français/S$N"; rm -rf "$o"; mkdir -p "$o"; export HOME=/tmp/hd$d$n; mkdir -p $HOME; export SOUTIEN_IMG=/tmp/w/imgd$d$n; mkdir -p $SOUTIEN_IMG; cp -r --update=none /tmp/gen/img5/. $SOUTIEN_IMG/
+if [ $d = ma ]; then python3 ma_fiches.py $n "$o" /tmp/m5/noms.json && python3 ma_guide.py $n "$o"; elif [ $n = 1 ]; then python3 fr01_fiches.py "$o" /tmp/m5/noms.json && python3 fr01_guide.py "$o"; else python3 fr_fiches.py $n "$o" /tmp/m5/noms.json && python3 fr_guide.py $n "$o"; fi || { echo "ECHEC $d $n"; exit; }
+cd "$o"; dotnet /tmp/oxw/out/oxw.dll *.docx | tail -1; python3 -I $(cat /tmp/sofpath)/soffice.py --headless --convert-to pdf *.docx >/dev/null 2>&1; for p in *.pdf; do pdfinfo "$p" | grep Pages; done | tr -s ' \n' ' '; ls | wc -l
