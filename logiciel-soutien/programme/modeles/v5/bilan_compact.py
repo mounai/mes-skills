@@ -7,13 +7,28 @@ import langue
 if MA: langue.runs = lambda p: [(langue.bidi(t), {}) for t in p] if isinstance(p[0], str) else [(langue.bidi(t), o) for t, o in p]
 from feuille import *; import feuille
 from bilan_lire import lire
+def graphe_ar():
+    """Le même diagramme, avec le titre et les jours en arabe seulement."""
+    import json, subprocess
+    from PIL import ImageFont
+    v = {('10', '1'): 'B', ('10', '2'): 'A'}.get((n, g), 'C'); G = json.loads(subprocess.run(['node', '-e', f"console.log(JSON.stringify(require('../../../tests-positionnement/contenu').ma.{v}.graphe))"], capture_output=True, text=True, check=True, cwd=os.path.dirname(os.path.abspath(__file__))).stdout)
+    J = {'Lundi': 'الاثنين', 'Mardi': 'الثلاثاء', 'Mercredi': 'الأربعاء', 'Jeudi': 'الخميس', 'Vendredi': 'الجمعة', 'Samedi': 'السبت', 'Dimanche': 'الأحد', 'Pommes': 'تفاح', 'Oranges': 'برتقال', 'Bananes': 'موز', 'Raisins': 'عنب', **{f'{i}AEP': f'المستوى {i}' for i in range(1, 7)}}
+    ab = [k for k, _ in G['d'] if k not in J]; assert not ab, ab
+    F = lambda t: ImageFont.truetype(subprocess.run(['fc-match', '-f', '%{file}', 'DejaVu Sans'], capture_output=True, text=True).stdout, t); FL = lambda t: ImageFont.truetype(subprocess.run(['fc-match', '-f', '%{file}', 'Liberation Sans'], capture_output=True, text=True).stdout, t)
+    W, H, x0, y0, y1 = 1320, 840, 90, 730, 150; im = Image.new('L', (W, H), 255); d = ImageDraw.Draw(im); mx = max(b for _, b in G['d']); pas = 10 if mx > 12 else 2 if mx > 5 else 1; ht_ = (mx // pas + 1) * pas; Y = lambda b: y0 - (y0 - y1) * b / ht_
+    d.text((W / 2, 55), G['ta'].replace('(kg)', '(بالكيلوغرام)'), 0, F(44), 'mm', direction='rtl')
+    for b in range(0, ht_ + 1, pas): d.line([(x0, Y(b)), (W - 20, Y(b))], 190 if b else 0, 2 if b else 4); d.text((x0 - 14, Y(b)), str(b), 0, FL(34), 'rm')
+    d.line([(x0, y1 - 20), (x0, y0)], 0, 4); e = (W - 20 - x0) / len(G['d'])
+    for i, (k, b) in enumerate(G['d']): c = x0 + e * (i + .5); d.rectangle([c - e * .28, Y(b), c + e * .28, y0], 150, 0, 3); d.text((c, y0 + 45), J[k], 0, F(40), 'mm', direction='rtl')
+    f = f'{TMP}/graphe_ar.png'; im.save(f); return f
 ARA = re.compile('[\u0600-\u06ff]'); I_ = 0
 def fic(b):
     global I_; I_ += 1; f = f'{TMP}/b{I_}.png'; im = Image.open(io.BytesIO(b)).convert('RGBA'); fd = Image.new('RGBA', im.size, 'white'); fd.alpha_composite(im); im = fd.convert('L'); bb = Image.eval(im, lambda v: 255 - v).getbbox(); m = 10; e = Image.new('L', (bb[2] - bb[0] + 2 * m, bb[3] - bb[1] + 2 * m), 255); e.paste(im.crop(bb), (m, m)); e.save(f); return f
 CORR = [('الدَّائِرَةُ', 'الدَّائِرَةَ'), ('الْمُرَبَّعُ', 'الْمُرَبَّعَ'), ('الْمُتَعَامِدَانِ', 'الْمُتَعَامِدَيْنِ'), ('الْمُتَوَازِيَانِ', 'الْمُتَوَازِيَيْنِ'), ('الْمُثَلَّثُ؟', 'الْمُثَلَّثَ؟'), ('الْمُسْتَطِيلُ؟', 'الْمُسْتَطِيلَ؟')]
 def net(t):
     t = re.sub(' +', ' ', t.replace('\u00a0', ' ')).strip()
-    for a, b in CORR: t = t.replace(a, b)
+    for a, b in CORR + ([('يَاسِينَ', 'أَمِينٍ')] if SEULAR else []): t = t.replace(a, b)
+    if SEULAR and ARA.search(t): t = re.sub(r'(\d)AEP', r'الْمُسْتَوَى \1', t)
     return t
 X = [(k, v if k == 'i' else net(v) if k == 'p' else [[('\n'.join(net(z) for z in c.split('\n'))) for c in l] for l in v]) for k, v in lire(src)]; TITRE = X[1][1].split(' · ')[0]
 EX = {}; cur = None
@@ -40,7 +55,7 @@ def txt(x, y, w, h, t, pt=10, gras=False, marge=(1, .3), interl=1.05, boite=Fals
     else: L.forme('rect', x, y, w, h, None, None, P, pt, gras, marge=marge, interl=interl, nom=k.pop('nom', 'Texte'), **k)
 def tete(p):
     L.page(); L.nom = f'page {p}'; L.boite(8, 7, 194, 10, r=3, ep=1.25); L.forme('roundRect', 10, 8.6, 17, 6.8, NOIR, None, f'{disc.upper()} {int(n):02d}', 11, True, BL, 'c', marge=(0, 0), nom='Code')
-    if SEULAR: txt(29, 7.6, 62, 8.8, {'Bilan intermédiaire': 'التقويم المرحلي', 'Bilan final': 'التقويم النهائي'}[TITRE] + f'، الفوج {g}', 11.5, True, marge=(0, 0)); txt(92, 8, 108, 8, 'الاسم والنسب: ……………………………………      التاريخ: …… / ……', 9.5, marge=(0, 0))
+    if SEULAR: txt(29, 7.6, 62, 8.8, {'Bilan intermédiaire': 'التقويم المرحلي', 'Bilan final': 'التقويم النهائي'}[TITRE] + f'، المجموعة {g}', 11.5, True, marge=(0, 0)); txt(92, 8, 108, 8, 'الاسم والنسب: ……………………………………      التاريخ: …… / ……', 9.5, marge=(0, 0))
     else: txt(29, 7.6, 62, 8.8, f'{TITRE}, groupe {g}', 11.5, True, marge=(0, 0)); txt(92, 8, 108, 8, 'Prénom et nom : ……………………………………      Date : …… / ……', 9.5, marge=(0, 0))
     return 19
 def exo(y, i):
@@ -92,7 +107,7 @@ if MA:
     y += 40; r = a[4][0]; txt(8, y, 100 if not SEULAR else 194, 6, r[1] if SEULAR else r[0], 10); SEULAR or txt(108, y, 94, 6, r[1], 11); y += 7; pa = a[5][0]
     if SEULAR: [L.boite(8 + i * 98, y, 96, 8, r=2) for i in (0, 1)]; txt(9, y, 94, 8, 'ج) المحيط: ………… cm', 11); txt(107, y, 94, 8, 'د) المساحة: ………… cm²', 11)
     else: [(cell(8 + i * 98, y, 96, 8, t, 11), txt(8 + i * 98 + 60, y, 34, 8, ['الْمُحِيطُ', 'الْمِسَاحَةُ'][i], 11)) for i, t in enumerate(pa)]
-    y = exo(y + 10.4, 10); im, q = [v for _, v in EX[10][1:]]; L.image(fic(im), 8, y, 88, 56, 'Diagramme')
+    y = exo(y + 10.4, 10); im, q = [v for _, v in EX[10][1:]]; L.image(graphe_ar() if SEULAR else fic(im), 8, y, 88, 56, 'Diagramme')
     for i, (a, b, _) in enumerate(q): yy = y + i * 14.2; L.boite(99, yy, 103, 13.2, r=2); deux(100, yy + .4, 72, a, (f'{LET["abcd"[i]]}) ' if SEULAR else '') + b, 9.5, 12.4); lign(174, yy + 10, 26)
     y = exo(y + 58.6, 11); H = 289 - y
     for k, v in enumerate([v for _, v in EX[11][1:]]):

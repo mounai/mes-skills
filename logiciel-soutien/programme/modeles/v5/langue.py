@@ -31,6 +31,7 @@ NOMS = {'أعشار': 'عشرا', 'أسباع': 'سبعا', 'وحدات': 'وح�
 PLUR = {v: k for k, v in NOMS.items()} | {'درهم': 'دراهم', 'يوم': 'أيام', 'جزء': 'أجزاء', 'متعلم': 'متعلمين', 'تلميذ': 'تلاميذ', 'مكعب': 'مكعبات', 'كتاب': 'كتب', 'قلم': 'أقلام', 'سؤال': 'أسئلة', 'تمرين': 'تمارين', 'مربع': 'مربعات'}
 def accord(t):
     """Nom compté : pluriel de 3 à 10, singulier au-delà."""
+    t = re.sub(r'(?<![\d,/])([12])[ \u00a0]مرات(?![\u0621-\u064a])', lambda m: 'مرة واحدة' if m[1] == '1' else 'مرتان', t)
     def f(m):
         n = m[1].replace('\u00a0', '').replace(' ', '')
         if ',' in n: return m[0]
@@ -49,7 +50,7 @@ def decoupe(k):
 def resout(t):
     """Traduction complète, ou (None, textes manquants)."""
     k = nrm(t)
-    if re.fullmatch('[a-h]', k): return LET[k], []
+    if re.fullmatch('[a-f]', k): return LET[k], []          # g et h restent des unités
     r = _un(t)
     if r is not None: return r, []
     def suite(parts, sep):
@@ -86,6 +87,7 @@ LATIN = set()          # noms propres laissés tels quels
 def tr(t, note=True):
     if not AR or not isinstance(t, str): return t
     if t in LATIN: return t
+    if len(t) > 3 and re.fullmatch(rf'(?:[\d \u00a0+−×÷=<>≈,/()%²]|(?<![A-Za-z])(?:{UN})(?![A-Za-z]))+\.', t): return t[:-1]          # un calcul ou un nombre seul : pas de point final
     r, z = resout(t)
     if r is not None:
         p, q = re.findall('…+', t), re.findall('…+', r)          # longueur des pointillés à remplir
@@ -98,11 +100,11 @@ LRM, RLM = '\u200e', '\u200f'
 def bidi(t):
     """Garde les calculs de gauche à droite dans un paragraphe arabe."""
     if not ARA.search(t): return t
-    S = '[ \u00a0]'; DU = rf'\d+{S}h{S}(?:\d+|…+)(?:{S}min(?![A-Za-z]))?|\d+{S}min{S}\d+{S}s(?![A-Za-z])'          # heures et durées : 8 h 40, 1 h 30 min
-    A = rf'(?:{DU}|{NB}(?:/{NB})?|…+|\?|{UN}(?![A-Za-z]))'
-    def f(m): s = re.sub(rf'(?<=\d) (?=\d{{3}}(?!\d)|{UN}(?![A-Za-z]))|(?<=h) (?=\d)', '\u00a0', m[0]); return LRM + re.sub(r'([ \u00a0]?[+−×÷=<>≈:/][ \u00a0]?|[ \u00a0])', LRM + r'\1' + LRM, s) + LRM if re.search(r'[^\d]', s) else s
+    t = t.replace('« ', '«\u00a0').replace(' »', '\u00a0»'); S = '[ \u00a0]'; DU = rf'\dAEP|\d+:\d\d(?:-\d+:\d\d)?|\d{{4}}-\d{{4}}|\d+{S}h{S}(?:\d+|…+)(?:{S}min(?![A-Za-z]))?|\d+{S}min{S}\d+{S}s(?![A-Za-z])'          # heures et durées : 8 h 40, 1 h 30 min
+    ND = rf'(?:{NB}(?:/(?:{NB}|…+))?|…+/{NB})'; A = rf'(?:{DU}|{ND}|…+|\?|{UN}(?![A-Za-z]))'
+    def f(m): s = re.sub(rf'(?<=\d) (?=\d{{3}}(?!\d)|{UN}(?![A-Za-z]))|(?<=h) (?=\d)', '\u00a0', m[0]); s = s.replace(' ', '\u00a0') if len(s) <= 18 else s; return LRM + re.sub(r'([ \u00a0]?[+−×÷=<>≈:/][ \u00a0]?|(?<=\d)-(?=\d)|[ \u00a0])', LRM + r'\1' + LRM, s) + LRM if re.search(r'[^\d]', s) else s
     f0 = f; f = lambda m: RLM + f0(m) + RLM
-    t = re.sub(rf'(?:{DU}|{NB}(?:/{NB})?(?:[ \u00a0]?{UN}(?![A-Za-z²³]))?)(?:[ \u00a0]?[+−×÷=<>≈][ \u00a0]?{A}(?:[ \u00a0]{UN}(?![A-Za-z²³]))?)*', f, t)
+    t = re.sub(rf'(?:{DU}|{ND}(?:[ \u00a0]?{UN}(?![A-Za-z²³]))?)(?:[ \u00a0]?[+−×÷=<>≈][ \u00a0]?{A}(?:[ \u00a0]{UN}(?![A-Za-z²³]))?)*', f, t)
     t = re.sub(rf'\b((?:MA|FR)[ \u00a0]){RLM}?(\d+){RLM}?', lambda m: RLM + LRM + m[1] + m[2] + LRM + RLM, t); t = re.sub(rf'{RLM}?(\d+){RLM}?([ABC])(?![A-Za-z])', lambda m: RLM + LRM + m[1] + m[2] + LRM + RLM, t)
     return re.sub(RLM + '+', RLM, re.sub(LRM + '+', LRM, t))
 def droite(paras):
@@ -117,6 +119,7 @@ def runs(rs):
         v = tr('‖'.join(T)).split('‖')
         if len(v) == len(T): v = [t if re.fullmatch('…+', t.strip()) else x for t, x in zip(T, v)]
         if len(v) != len(T): raise ValueError(f'morceaux : {T} -> {v}')
+        if v[-1].endswith('.') and not v[-1].endswith('..') and not any(ARA.search(x) or re.search('[A-Za-z]', x) for x in v): v[-1] = v[-1][:-1]          # un calcul seul : pas de point final
         if any(ARA.search(x) for x in v): v = [x if i == len(v) - 1 or not x or x.endswith(' ') or v[i + 1].startswith((' ', '.', '،', '؟', '!')) or T[i][-1:] != ' ' and T[i + 1][:1] != ' ' else x + ' ' for i, x in enumerate(v)]
     return [(x, o) for x, (_, o) in zip(v, L)]
 def fin():

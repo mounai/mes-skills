@@ -1,10 +1,11 @@
 """Dessins du modelage : chaque fonction rend (largeur, hauteur, {étape: objets}) sur une toile PowerPoint ou Word."""
 from calcul import *
-import math
+import math, langue
 NUMC, NUMD = 'C6D6EF', 'F4CFB8'     # parts prises : bleu clair ; deuxième fraction : orange clair
 def ajuste(t, w, h, pt=34, mini=14, gras=True):
     """Plus grande taille (px de diapositive) qui tient dans w × h."""
     t = t if isinstance(t, str) else ' '.join(t)
+    if langue.AR: t = langue.tr(t, False); t = langue.bidi(t).replace(langue.LRM, '').replace(langue.RLM, '') if langue.ARA.search(t) else t          # la coupure des lignes se mesure sur le texte arabe
     while pt > mini:
         lig, cur = 1, 0
         for m in t.split(' '):

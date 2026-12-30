@@ -14,10 +14,10 @@ def Tx(*morceaux, s=44, buff=.24):
     """Écriture en plusieurs couleurs : (texte, couleur)…, tous posés sur la même ligne d'écriture. En arabe, une phrase va de droite à gauche ; un calcul reste de gauche à droite."""
     if LG.AR and any(not LG.neutre(a) for a, _ in morceaux):
         j = LG.tr('‖'.join(a for a, _ in morceaux), False); P = j.split('‖') if LG.ARA.search(j) and j.count('‖') == len(morceaux) - 1 else [LG.tr(a) for a, _ in morceaux]
-        morceaux = [(a, c) for a, (_, c) in zip(P, morceaux)]
+        morceaux = [('؟' if a == '?' and k == len(P) - 1 else a, c) for k, (a, (_, c)) in enumerate(zip(P, morceaux))]
     v = VGroup(*[T(a, s, c) for a, c in morceaux]).arrange(RIGHT, buff=buff); bas = 0
     if any(LG.ARA.search(a) for a, _ in morceaux):
-        x = v.get_right()[0]; i = 0; op = lambda t: not t.strip() or t.strip() in '=:+−×÷<>≈→,.?'
+        x = v.get_right()[0]; i = 0; op = lambda t: not t.strip() or t.strip() in '=:+−×÷<>≈→,.?؟'
         while i < len(v):                      # de droite à gauche ; une suite de nombres et de signes reste de gauche à droite
             j = i + 1
             if not LG.ARA.search(morceaux[i][0]) and not op(morceaux[i][0]):
