@@ -54,7 +54,7 @@ if AR:
             try: return f(s, *a, **k)
             finally: s.L.ltr = av
         return g
-GRIS_NB = {'C6D6EF': 'D9D9D9', 'F4CFB8': 'BDBDBD', ORANGE: '8A8A8A', TEAL: 'C9C9C9', ORF: 'D9D9D9', OR: 'EDEDED', ORANGEC: 'EDEDED', TEALC: 'EDEDED', VERTC: 'EDEDED', BLEUC: 'EDEDED', ROSE: 'EDEDED', ROUGEC: 'FFFFFF'}
+GRIS_NB = {'EBC765': 'D9D9D9', 'DCE1E5': 'FFFFFF', 'C6D6EF': 'D9D9D9', 'F4CFB8': 'BDBDBD', ORANGE: '8A8A8A', TEAL: 'C9C9C9', ORF: 'D9D9D9', OR: 'EDEDED', ORANGEC: 'EDEDED', TEALC: 'EDEDED', VERTC: 'EDEDED', BLEUC: 'EDEDED', ROSE: 'EDEDED', ROUGEC: 'FFFFFF'}
 class ToileWord(Toile):
     """k = millimètres par unité."""
     mini = 8

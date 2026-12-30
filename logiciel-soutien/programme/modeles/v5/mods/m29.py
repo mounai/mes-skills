@@ -28,7 +28,7 @@ M = dict(
  regle=dict(
   rappel=[('1 dm =', '10 cm'), ('Aire du carré = côté ×', 'côté'), ('L\'unité de la surface d\'une classe est', 'le m²')],
   vocab=dict(titre='Quatre unités d\'aire', lignes=[('m²', 'Un carré de 1 m de côté.', 'le sol, un mur', u), ('dm²', 'Un carré de 1 dm de côté.', 'une main ouverte', d_), ('cm²', 'Un carré de 1 cm de côté.', 'un ongle', c_), ('mm²', 'Un carré de 1 mm de côté.', 'une pointe de crayon', t)]),
-  regle=['1 m² = [100] dm² ; 1 dm² = 100 {cm²}.', 'Dans le tableau : [deux] colonnes par {unité}.', 'Vers plus petit : × [100]. Vers plus grand : {÷} 100.'],
+  regle=['1 m² = [100] dm² ; 1 dm² = 100 {cm²}.', 'Dans le tableau : [deux] colonnes par {unité}.', 'Vers plus petit : × [100]. Vers plus grand : {÷} 100.'],
   formule=[('1 m²', 0), ('=', 0), ('100 dm²', 1), ('=', 0), ('10 000 cm²', 1)], meth=['1. Je place le nombre.', '2. Je cherche la nouvelle unité.', '3. Deux chiffres par unité.'], pbm='Je mets tout en dm², puis je divise.',
   questions=[('Pourquoi × 100 et pas × 10 ?', '10 sur la longueur, 10 sur la largeur.'), ('Combien de cm² dans 1 m² ?', '10 000 cm².'), ('Pourquoi deux colonnes ?', 'Pour écrire deux chiffres par unité.'), ('Quelle unité pour un cahier ?', 'Le dm² ou le cm².'), ('Vers plus petit, que fait-on ?', 'On multiplie : il faut plus de carreaux.'), ('Comment vérifier ?', 'Unité plus petite : nombre plus grand.')],
   remed=dict(consigne='Je compte des grands carrés.', tete=['dm²', 'je compte', 'cm²'], coul=[u, b, v], lignes=[['1 dm²', '1 × 100', '100 cm²'], ['3 dm²', '3 × 100', '300 cm²'], ['10 dm²', '10 × 100', '1 000 cm²']], fin='un grand carré = 100 petits carrés', dire=['1 grand carré : combien de petits ?', '3 grands carrés ?', '10 grands carrés ?', 'Je pense au carré de la fiche 6.'])),

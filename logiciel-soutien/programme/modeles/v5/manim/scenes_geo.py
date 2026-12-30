@@ -59,7 +59,8 @@ class Geo(Corr):
 def rapporteur(o, r=2.75):
     g = VGroup(AnnularSector(inner_radius=.02, outer_radius=r, angle=PI, start_angle=0, color='#CDE8E8', fill_opacity=.55, stroke_width=0).shift(o), Arc(r, 0, PI, color=TEAL_D, stroke_width=4).move_arc_center_to(o), Line(o - RIGHT * r, o + RIGHT * r, color=TEAL_D, stroke_width=4))
     for i in range(0, 181, 5): u = dirv(i); g.add(Line(o + u * (r - (.26 if i % 10 == 0 else .14)), o + u * r, color=TEAL_D, stroke_width=3 if i % 10 == 0 else 1.5))
-    for i in range(0, 181, 10): g.add(T(i, 19 if i % 30 else 23, ENCRE).move_to(o + dirv(i) * (r - .47)))
+    for i in range(0, 181, 10):
+        g.add(T(i, (19 if i % 30 else 23) if r > 3 else 13 if i % 30 else 18, ENCRE).move_to(o + dirv(i) * (r - .47) + (UP * .17 if i in (0, 180) else 0 * UP)))
     return g
 class Angle_(Corr):
     """mode mesure, trace ou nature ; a en degrés."""

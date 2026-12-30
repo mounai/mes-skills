@@ -10,7 +10,7 @@ def grande(o, a, b):
 FIXE = {(12, 'v'): '18,50 + 6,80 ; 25,30 + 14,20', (6, 'p'): '50 ÷ 6', (6, 'v'): ''}          # calculs choisis à la main
 def liste(n, z, ex):
     L = {}
-    if n in (3, 15): return L                       # calculs de tête : pas d'opération posée
+    if n in (3, 15) or n > 20: return L             # calculs de tête, et modules (corrections écrites dans corr_mods.py)
     def met(place, t, mode): [L.setdefault(f'C{n:02d}{place}{i + 1 if place in "pvs" else ""}' if len(place) == 1 else f'C{n:02d}{place}', [*o, mode]) for i, o in enumerate([o for o in ops(t) if grande(*o)][:2 if place in 'pv' else 1])]
     for i, (q, r) in enumerate(z['guide']): met(f'g{i + 1}', q, 'rangs')
     for i, (q, r) in enumerate(z['B']): met(f'b{i + 1}', q, 'vite')
